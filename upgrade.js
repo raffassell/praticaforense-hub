@@ -1,0 +1,332 @@
+/* ==========================================================================
+   PRATICAFORENSE HUB — UPGRADE (Supabase + Editor Atti + Guide + Procura)
+   ========================================================================== */
+(function () {
+  const SUPABASE_URL = 'https://zihfxvobthmbxxsotsgh.supabase.co/rest/v1';
+  const SUPABASE_KEY = 'sb_publishable_W3vR13XB6atCmOv34Vl8CQ_T092hzPI';
+  const SB_HEADERS = {
+    apikey: SUPABASE_KEY,
+    Authorization: 'Bearer ' + SUPABASE_KEY,
+    'Content-Type': 'application/json',
+    Prefer: 'return=representation'
+  };
+
+  let customGlossaryTerms = [];
+
+  const GLOSSARY_EXAMPLES = {
+    rg: 'Es. "R.G. 1842/2026" è il numero con cui controlli la causa sul portale PST.',
+    pct: 'Es. Salvi l\'atto da Word in PDF, lo firmi con la chiavetta e lo depositi via Consolle.',
+    cartabia: 'Es. Se notifichi la citazione il 1° marzo, la 1ª udienza non può essere prima di fine giugno (+120 gg liberi).',
+    cu: 'Es. Per una causa da € 15.000 paghi il Contributo Unificato via PagoPA prima di iscrivere a ruolo.',
+    precetto: 'Es. Dopo la sentenza, notifichi il precetto dando 10 giorni per pagare prima del pignoramento.',
+    partecivile: 'Es. La vittima di una truffa si costituisce parte civile in udienza preliminare per chiedere i danni.',
+    art408: 'Es. Se il PM chiede l\'archiviazione della tua querela, hai 20 giorni per fare opposizione al GIP.',
+    fumus: 'Es. Chiedi un art. 700 c.p.c. per bloccare subito lavori che stanno danneggiando il muro del vicino.'
+  };
+
+  function initUpgrades() {
+    // 1. Sposta "Guide & Glossario" al 3° posto (subito dopo I 4 Codici)
+    const btnCodici = document.querySelector('button[data-tab="codici"]');
+    const btnRoadmap = document.querySelector('button[data-tab="roadmap"]');
+    if (btnCodici && btnRoadmap) {
+      btnCodici.insertAdjacentElement('afterend', btnRoadmap);
+      const textNode = Array.from(btnRoadmap.childNodes).find(n => n.nodeType === 3 && n.textContent.trim());
+      if (textNode) textNode.textContent = ' Guide & Glossario';
+    }
+
+    // 2. Rimuove la sezione "Roadmap della Pratica Forense (6 Fasi)"
+    document.querySelectorAll('#tab-roadmap h2').forEach(h2 => {
+      if (h2.textContent.includes('Roadmap della Pratica Forense')) {
+        const card = h2.closest('#tab-roadmap > div');
+        if (card) card.remove();
+      }
+    });
+
+    // 3. Separa "Procura alle Liti & Nomina" in una 3ª scheda dentro Atti & PEC
+    const btnPec = document.getElementById('subtab-btn-pec');
+    const panelPec = document.getElementById('atti-sub-pec');
+    const cardProcura = document.getElementById('atti-procura-card');
+    if (btnPec && panelPec && cardProcura && !document.getElementById('subtab-btn-procura')) {
+      btnPec.textContent = 'Relata PEC';
+      const btnProcura = document.createElement('button');
+      btnProcura.type = 'button';
+      btnProcura.id = 'subtab-btn-procura';
+      btnProcura.textContent = 'Procura alle Liti & Nomina';
+      btnProcura.className = 'px-4 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+      btnProcura.onclick = () => window.switchAttiSubtab('procura');
+      btnPec.insertAdjacentElement('afterend', btnProcura);
+
+      cardProcura.id = 'atti-sub-procura';
+      cardProcura.classList.add('hidden');
+      panelPec.insertAdjacentElement('afterend', cardProcura);
+    }
+
+    // 4. Migliora Font e Foglio Legale dell'Editor Atti (parti fisse vs variabili)
+    const oldPre = document.getElementById('modal-tpl-preview');
+    if (oldPre && oldPre.tagName === 'PRE') {
+      const legend = document.createElement('div');
+      legend.className = 'flex flex-wrap items-center gap-3 text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-2';
+      legend.innerHTML = `
+        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-900 dark:bg-white inline-block"></span> Parte fissa di rito</span>
+        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-200 border border-amber-400 inline-block"></span> Campo variabile</span>`;
+      oldPre.parentNode.insertBefore(legend, oldPre);
+
+      const newDiv = document.createElement('div');
+      newDiv.id = 'modal-tpl-preview';
+      newDiv.style.fontFamily = "Georgia, 'Times New Roman', serif";
+      newDiv.className = 'flex-1 whitespace-pre-wrap text-[14.5px] leading-7 p-6 rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 shadow-inner max-h-[540px] overflow-y-auto';
+      oldPre.replaceWith(newDiv);
+    }
+
+    // 5. Aggiunge il form "+ Nuovo Termine" nel Glossario
+    const countEl = document.getElementById('full-glossary-count');
+    if (countEl && !document.getElementById('gl-term')) {
+      const formWrap = document.createElement('details');
+      formWrap.className = 'rounded-xl bg-amber-50/60 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/30 p-4';
+      formWrap.innerHTML = `
+        <summary class="font-semibold text-sm text-amber-900 dark:text-amber-300 cursor-pointer select-none">
+          + Aggiungi un nuovo termine al Glossario (salvato in cloud)
+        </summary>
+        <form onsubmit="handleAddGlossaryTerm(event)" class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <input type="text" id="gl-term" required placeholder="Termine (es. Decadenza)" class="px-3.5 py-2 rounded-xl text-sm bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white" />
+          <select id="gl-cat" class="px-3.5 py-2 rounded-xl text-sm bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
+            <option value="Civile">Civile</option>
+            <option value="Penale">Penale</option>
+            <option value="Esecuzione">Esecuzione</option>
+            <option value="Atti">Atti</option>
+            <option value="Telematico/Studio">Telematico/Studio</option>
+            <option value="Basi">Basi</option>
+          </select>
+          <input type="text" id="gl-ref" placeholder="Riferimento (es. Art. 2964 c.c.)" class="px-3.5 py-2 rounded-xl text-sm bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white" />
+          <textarea id="gl-desc" required rows="2" placeholder="Definizione chiara..." class="sm:col-span-2 lg:col-span-3 px-3.5 py-2 rounded-xl text-sm bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"></textarea>
+          <input type="text" id="gl-esempio" placeholder="Esempio pratico (es. Se non ti opponi entro 40 gg...)" class="sm:col-span-2 px-3.5 py-2 rounded-xl text-sm bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white" />
+          <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 hover:opacity-90 transition">Salva Termine</button>
+        </form>`;
+      countEl.parentNode.insertBefore(formWrap, countEl);
+    }
+
+    window.renderFullGlossary();
+    syncFromSupabase();
+  }
+
+  // Sovrascrive switchAttiSubtab per gestire tutte e 3 le schede
+  window.switchAttiSubtab = function (view) {
+    const map = {
+      templates: { btn: 'subtab-btn-templates', panel: 'atti-sub-templates' },
+      pec: { btn: 'subtab-btn-pec', panel: 'atti-sub-pec' },
+      procura: { btn: 'subtab-btn-procura', panel: 'atti-sub-procura' }
+    };
+    Object.keys(map).forEach(k => {
+      const btn = document.getElementById(map[k].btn);
+      const panel = document.getElementById(map[k].panel);
+      if (!btn || !panel) return;
+      if (k === view) {
+        btn.className = 'px-4 py-2 rounded-lg text-sm font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm transition';
+        panel.classList.remove('hidden');
+      } else {
+        btn.className = 'px-4 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+        panel.classList.add('hidden');
+      }
+    });
+  };
+
+  // Sovrascrive l'anteprima degli atti evidenziando parti fisse e variabili
+  window.updateTemplatePreview = function () {
+    const tpl = uiState.activeTemplate;
+    if (!tpl) return;
+    const rawValues = {};
+    const markedValues = {};
+    tpl.fields.forEach(f => {
+      const el = document.getElementById('tpl-in-' + f.key);
+      const val = el ? el.value : f.def;
+      rawValues[f.key] = val;
+      markedValues[f.key] = `§§VAR_START§§${val}§§VAR_END§§`;
+    });
+
+    const rendered = tpl.render(markedValues, uiState.entityMode);
+    const html = escapeHtml(rendered)
+      .replace(/§§VAR_START§§([\s\S]*?)§§VAR_END§§/g,
+        '<span class="bg-amber-100 dark:bg-amber-500/25 text-amber-950 dark:text-amber-200 px-1 rounded border-b border-amber-400">$1</span>')
+      .replace(/^((?:ILL\.M[OA]|ECC\.M[OA]|AL |ALLA |ATTO DI |COMPARSA DI |RICORSO |ISTANZA |PARERE |FATTO E DIRITTO|PREMESSO|ESPOSIZIONE|MOTIVI|CITA|CHIEDE|INTIMA E FA PRECETTO|DENUNCIA - QUERELA|DICHIARA|APPELLO|CONCLUSIONI|P\.Q\.M\.|ALLEGATI).*)$/gm,
+        '<strong class="font-bold text-slate-950 dark:text-white tracking-wide">$1</strong>');
+
+    const previewEl = document.getElementById('modal-tpl-preview');
+    previewEl.innerHTML = html;
+    previewEl.dataset.plainText = tpl.render(rawValues, uiState.entityMode);
+  };
+
+  window.downloadActiveTemplate = function (ext) {
+    if (!uiState.activeTemplate) return;
+    const el = document.getElementById('modal-tpl-preview');
+    downloadFile(el.dataset.plainText || el.innerText, uiState.activeTemplate.title, ext);
+  };
+
+  // Glossario con esempi e termini cloud
+  window.renderFullGlossary = function () {
+    const cats = ['Tutti', 'Basi', 'Civile', 'Penale', 'Esecuzione', 'Atti', 'Soggetti', 'Telematico/Studio', 'Esame'];
+    document.getElementById('full-glossary-filters').innerHTML = cats.map(c => {
+      const active = uiState.fullGlossaryFilter === c;
+      return `<button type="button" onclick="setFullGlossaryFilter('${c}')" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
+        active
+          ? 'bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 border-slate-900 dark:border-amber-500'
+          : 'bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-amber-500'
+      }">${c}</button>`;
+    }).join('');
+
+    const all = [...customGlossaryTerms, ...GLOSSARY_TERMS];
+    const q = (document.getElementById('full-glossary-search').value || '').toLowerCase().trim();
+    const list = all.filter(g => {
+      const matchCat = uiState.fullGlossaryFilter === 'Tutti' || g.cat === uiState.fullGlossaryFilter;
+      const matchQ = !q || g.term.toLowerCase().includes(q) || g.desc.toLowerCase().includes(q) || (g.ref || '').toLowerCase().includes(q) || (g.esempio || '').toLowerCase().includes(q);
+      return matchCat && matchQ;
+    }).sort((a, b) => a.term.localeCompare(b.term, 'it', { sensitivity: 'base' }));
+
+    const countEl = document.getElementById('full-glossary-count');
+    if (countEl) countEl.textContent = `${list.length} di ${all.length} termini (${customGlossaryTerms.length} aggiunti da te)`;
+
+    const grid = document.getElementById('full-glossary-grid');
+    if (list.length === 0) {
+      grid.innerHTML = '<div class="col-span-full text-center py-8 text-sm text-slate-500">Nessun termine trovato.</div>';
+      return;
+    }
+
+    grid.innerHTML = list.map(g => {
+      const ex = g.esempio || GLOSSARY_EXAMPLES[g.id] || '';
+      return `
+      <div class="rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 p-4 space-y-1.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <strong class="text-sm text-slate-900 dark:text-white">${escapeHtml(g.term)}</strong>
+          <div class="flex items-center gap-1.5">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">${escapeHtml(g.cat)}</span>
+            ${g.isCustom ? `<button type="button" onclick="deleteGlossaryTerm(${g.sbId})" class="text-[11px] font-semibold text-rose-600 hover:underline">Elimina</button>` : ''}
+          </div>
+        </div>
+        ${g.ref ? `<div class="text-[11px] font-mono text-slate-500 dark:text-slate-400">${escapeHtml(g.ref)}</div>` : ''}
+        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(g.desc)}</p>
+        ${ex ? `<p class="text-xs text-emerald-800 dark:text-emerald-300 bg-emerald-50/70 dark:bg-emerald-500/10 rounded-lg px-2.5 py-1.5"><strong>Esempio:</strong> ${escapeHtml(ex)}</p>` : ''}
+        ${g.note ? `<p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed border-l-2 border-amber-400/70 pl-2.5">${escapeHtml(g.note)}</p>` : ''}
+      </div>`;
+    }).join('');
+  };
+
+  // Sincronizzazione Supabase (Udienze, Massime, Glossario)
+  async function syncFromSupabase() {
+    try {
+      const [uRes, mRes, gRes] = await Promise.all([
+        fetch(`${SUPABASE_URL}/udienze?order=id.desc`, { headers: SB_HEADERS }),
+        fetch(`${SUPABASE_URL}/massime?order=id.desc`, { headers: SB_HEADERS }),
+        fetch(`${SUPABASE_URL}/glossario_custom?order=id.desc`, { headers: SB_HEADERS })
+      ]);
+      if (uRes.ok) { appState.udienze = await uRes.json(); renderUdienze(); }
+      if (mRes.ok) {
+        const mData = await mRes.json();
+        if (mData.length > 0) { appState.massime = mData; renderMassime(); }
+      }
+      if (gRes.ok) {
+        const gData = await gRes.json();
+        customGlossaryTerms = gData.map(x => ({
+          id: 'custom_' + x.id, sbId: x.id, isCustom: true,
+          term: x.term, cat: x.cat, ref: x.ref || '', desc: x.descrizione, esempio: x.esempio || '', note: x.note || ''
+        }));
+        window.renderFullGlossary();
+      }
+      saveState();
+    } catch (e) {
+      console.warn('Supabase non raggiungibile, uso cache locale.');
+    }
+  }
+
+  window.handleAddUdienza = async function (e) {
+    e.preventDefault();
+    const row = {
+      semestre: Number(document.getElementById('ud-sem').value),
+      data: document.getElementById('ud-data').value,
+      autorita: document.getElementById('ud-autorita').value.trim(),
+      rg: document.getElementById('ud-rg').value.trim(),
+      parti: document.getElementById('ud-parti').value.trim(),
+      attivita: document.getElementById('ud-attivita').value.trim()
+    };
+    const res = await fetch(`${SUPABASE_URL}/udienze`, { method: 'POST', headers: SB_HEADERS, body: JSON.stringify(row) });
+    const saved = res.ok ? (await res.json())[0] : { ...row, id: Date.now() };
+    appState.udienze.unshift(saved);
+    saveState();
+    renderUdienze();
+    e.target.reset();
+    document.getElementById('ud-data').value = new Date().toISOString().split('T')[0];
+    showToast('Udienza salvata in cloud!');
+  };
+
+  window.deleteUdienza = async function (id) {
+    await fetch(`${SUPABASE_URL}/udienze?id=eq.${id}`, { method: 'DELETE', headers: SB_HEADERS }).catch(() => {});
+    appState.udienze = appState.udienze.filter(u => u.id !== id);
+    saveState();
+    renderUdienze();
+    showToast('Udienza eliminata.');
+  };
+
+  window.handleAddMassima = async function (e) {
+    e.preventDefault();
+    const row = {
+      materia: document.getElementById('mas-materia').value,
+      estremi: document.getElementById('mas-estremi').value.trim(),
+      titolo: document.getElementById('mas-titolo').value.trim(),
+      tags: (document.getElementById('mas-tags').value || '').split(',').map(t => t.trim()).filter(Boolean),
+      testo: document.getElementById('mas-testo').value.trim(),
+      note: document.getElementById('mas-note').value.trim()
+    };
+    const res = await fetch(`${SUPABASE_URL}/massime`, { method: 'POST', headers: SB_HEADERS, body: JSON.stringify(row) });
+    const saved = res.ok ? (await res.json())[0] : { ...row, id: 'm_' + Date.now() };
+    appState.massime.unshift(saved);
+    saveState();
+    renderMassime();
+    e.target.reset();
+    showToast('Massima salvata in cloud!');
+  };
+
+  window.deleteMassima = async function (id) {
+    if (typeof id === 'number') {
+      await fetch(`${SUPABASE_URL}/massime?id=eq.${id}`, { method: 'DELETE', headers: SB_HEADERS }).catch(() => {});
+    }
+    appState.massime = appState.massime.filter(m => String(m.id) !== String(id));
+    saveState();
+    renderMassime();
+    showToast('Massima rimossa.');
+  };
+
+  window.handleAddGlossaryTerm = async function (e) {
+    e.preventDefault();
+    const row = {
+      term: document.getElementById('gl-term').value.trim(),
+      cat: document.getElementById('gl-cat').value,
+      ref: document.getElementById('gl-ref').value.trim(),
+      descrizione: document.getElementById('gl-desc').value.trim(),
+      esempio: document.getElementById('gl-esempio').value.trim()
+    };
+    const res = await fetch(`${SUPABASE_URL}/glossario_custom`, { method: 'POST', headers: SB_HEADERS, body: JSON.stringify(row) });
+    if (res.ok) {
+      const x = (await res.json())[0];
+      customGlossaryTerms.unshift({
+        id: 'custom_' + x.id, sbId: x.id, isCustom: true,
+        term: x.term, cat: x.cat, ref: x.ref || '', desc: x.descrizione, esempio: x.esempio || '', note: ''
+      });
+      window.renderFullGlossary();
+      e.target.reset();
+      showToast('Nuovo termine salvato in cloud!');
+    } else {
+      showToast('Errore salvataggio termine su Supabase.');
+    }
+  };
+
+  window.deleteGlossaryTerm = async function (sbId) {
+    await fetch(`${SUPABASE_URL}/glossario_custom?id=eq.${sbId}`, { method: 'DELETE', headers: SB_HEADERS }).catch(() => {});
+    customGlossaryTerms = customGlossaryTerms.filter(g => g.sbId !== sbId);
+    window.renderFullGlossary();
+    showToast('Termine eliminato.');
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initUpgrades);
+  } else {
+    initUpgrades();
+  }
+})();
