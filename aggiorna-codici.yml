@@ -1,0 +1,40 @@
+name: Aggiorna testo dei 4 codici
+
+# Scarica da Normattiva c.c., c.p.c., c.p. e c.p.p. e salva i JSON in data/codici/
+# Avvio manuale: tab "Actions" del repository → "Aggiorna testo dei 4 codici" → "Run workflow".
+# Poi si aggiorna da sola il 1° di ogni mese.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 4 1 * *"
+
+permissions:
+  contents: write
+
+jobs:
+  codici:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installa normattiva2md
+        run: pip install normattiva2md
+
+      - name: Scarica e converte i codici
+        run: python tools/genera_codici.py
+
+      - name: Salva i JSON nel repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add data/codici/*.json
+          if git diff --cached --quiet; then
+            echo "Nessuna modifica ai codici."
+          else
+            git commit -m "Aggiorna testo dei codici da Normattiva"
+            git push
+          fi
