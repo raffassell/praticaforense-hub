@@ -1,48 +1,35 @@
 #!/usr/bin/env python3
 """
-Scarica da Normattiva il testo vigente dei 4 codici e crea i file
-data/codici/cc.json, cpc.json, cp.json, cpp.json usati dal sito per
-l'anteprima articolo (rubrica + testo).
+Scarica i 4 codici italiani in formato Markdown dal repository open-data
+GitHub `lexifina/italy-law` (testi Normattiva Open Data) e genera i file
+data/codici/cc.json, cpc.json, cp.json e cpp.json usati dal sito.
 """
 import argparse
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 import tempfile
-import xml.etree.ElementTree as ET
+from collections import defaultdict
 from datetime import date
 
-N2L = "https://www.normattiva.it/uri-res/N2Ls?"
+REPO_URL = "https://github.com/lexifina/italy-law.git"
+REPO_WEB = "https://github.com/lexifina/italy-law"
+
 CODICI = {
-    "cc": ("Codice Civile", [
-        N2L + "urn:nir:stato:regio.decreto:1942-03-16;262:2",
-        N2L + "urn:nir:stato:regio.decreto:1942-03-16;262",
-        N2L + "urn:nir:stato:codice.civile:1942-03-16;262"]),
-    "cpc": ("Codice di Procedura Civile", [
-        N2L + "urn:nir:stato:regio.decreto:1940-10-28;1443:1",
-        N2L + "urn:nir:stato:regio.decreto:1940-10-28;1443",
-        N2L + "urn:nir:stato:codice.procedura.civile:1940-10-28;1443"]),
-    "cp": ("Codice Penale", [
-        N2L + "urn:nir:stato:regio.decreto:1930-10-19;1398:1",
-        N2L + "urn:nir:stato:regio.decreto:1930-10-19;1398",
-        N2L + "urn:nir:stato:codice.penale:1930-10-19;1398"]),
-    "cpp": ("Codice di Procedura Penale", [
-        N2L + "urn:nir:stato:decreto.del.presidente.della.repubblica:1988-09-22;447",
-        N2L + "urn:nir:stato:decreto.del.presidente.della.repubblica:1988-09-22;447:1",
-        N2L + "urn:nir:stato:codice.procedura.penale:1988-09-22;447"]),
+    "cc": ("Codice Civile", "1942/262"),
+    "cpc": ("Codice di Procedura Civile", "1940/1443"),
+    "cp": ("Codice Penale", "1930/1398"),
+    "cpp": ("Codice di Procedura Penale", "1988/447"),
 }
 
-LATINI = ["bis", "ter", "quater", "quinquies", "sexies", "septies", "octies",
-          "novies", "nonies", "decies", "undecies", "duodecies", "terdecies",
-          "quaterdecies", "quinquiesdecies", "sexiesdecies", "septiesdecies"]
-
-BLOCCHI = {"paragraph", "point", "list", "intro", "content", "wrapUp", "alinea",
-           "subparagraph", "blockList", "item", "p", "table", "tr"}
-
-
-def tag(el):
-    return el.tag.rsplit("}", 1)[-1]
+LATINI = [
+    "bis", "ter", "quater", "quinquies", "sexies", "septies", "octies",
+    "novies", "nonies", "decies", "undecies", "duodecies", "terdecies",
+    "quaterdecies", "quinquiesdecies", "sexiesdecies", "septiesdecies",
+]
 
 
 def pulisci(s):
@@ -56,163 +43,169 @@ def pulisci(s):
 def normalizza_num(raw):
     s = raw.strip().lower()
     s = re.sub(r"^art(icolo)?\.?\s*", "", s)
-    s = s.rstrip(". ")
+    s = s.rstrip(". :-—–")
     s = re.sub(r"\s+", "-", s)
-    m = re.match(r"^(\d+)-?(" + "|".join(sorted(LATINI, key=len, reverse=True)) + r")?(\.\d+)?$", s)
+    m = re.match(
+        r"^0*(\d+)-?(" + "|".join(sorted(LATINI, key=len, reverse=True)) + r")?(?:[.\-](\d+))?$",
+        s,
+    )
     if m:
         out = m.group(1)
         if m.group(2):
             out += "-" + m.group(2)
         if m.group(3):
-            out += m.group(3)
+            out += "." + m.group(3)
         return out
-    return s
+    return re.sub(r"^0+(?=\d)", "", s)
 
 
-def testo_articolo(article):
-    righe = []
-    corrente = []
+def parse_md(path):
+    with open(path, encoding="utf-8", errors="replace") as f:
+        text = f.read()
 
-    def chiudi():
-        if corrente:
-            t = "".join(corrente).strip()
-            if t:
-                righe.append(t)
-            corrente.clear()
+    # Rimuove eventuale frontmatter YAML (--- ... ---)
+    if text.startswith("---"):
+        parts = text.split("---", 2)
+        if len(parts) == 3:
+            text = parts[2]
 
-    def visita(el, top=False):
-        t = tag(el)
-        if t in ("num", "heading") and top:
-            return
-        if t in ("authorialNote", "noteRef", "eol"):
-            if el.tail:
-                corrente.append(el.tail)
-            return
-        if t in BLOCCHI:
-            chiudi()
-        if t == "num":
-            corrente.append((el.text or "").strip() + " ")
-        else:
-            if el.text:
-                corrente.append(el.text)
-            for c in el:
-                visita(c)
-        if t in BLOCCHI:
-            chiudi()
-        if el.tail and not top:
-            corrente.append(el.tail)
+    # Rimuove eventuale sezione finale di note/aggiornamenti
+    text = re.split(r"\n(?:##+\s*(?:Note|Aggiornament[oi])|---\s*\n\s*(?:AGGIORNAMENTO|Note))", text, maxsplit=1, flags=re.I)[0]
 
-    for child in article:
-        if tag(child) in ("num", "heading"):
+    lines = [l.rstrip() for l in text.strip().splitlines()]
+    num = ""
+    rubrica = ""
+    body_start = 0
+
+    # Estrae numero articolo e rubrica dalla prima intestazione Markdown
+    for i, line in enumerate(lines):
+        s = line.strip()
+        if not s:
             continue
-        visita(child)
-    chiudi()
-    out = []
-    for r in righe:
-        if out and re.fullmatch(r"\d+(-[a-z]+)?\.?|[a-z]{1,3}\)", out[-1].strip()):
-            out[-1] = out[-1].strip() + " " + r
-        else:
-            out.append(r)
-    return pulisci("\n".join(out))
+        if s.startswith("#"):
+            h = re.sub(r"^#+\s*", "", s).strip()
+            m = re.match(r"^(?:Art(?:icolo)?\.?\s*)?([0-9]+(?:[\s\-][a-z]+)?(?:\.\d+)?)\.?\s*(?:[—–:\-]\s*(.*))?$", h, re.I)
+            if m:
+                num = normalizza_num(m.group(1))
+                if m.group(2):
+                    rubrica = m.group(2).strip()
+                body_start = i + 1
+                break
+        break
+
+    # Fallback sul nome del file (es. art-2043.md -> 2043)
+    if not num:
+        stem = os.path.splitext(os.path.basename(path))[0]
+        num = normalizza_num(re.sub(r"^art[\-_]?", "", stem, flags=re.I))
+
+    # Se la rubrica non era nel titolo, controlla la prima riga utile successiva
+    rest = lines[body_start:]
+    while rest and not rest[0].strip():
+        rest.pop(0)
+
+    if not rubrica and rest:
+        first = rest[0].strip()
+        if first.startswith("##") or (first.startswith("(") and first.endswith(")")) or (first.startswith("**") and first.endswith("**")) or (first.startswith("*") and first.endswith("*")):
+            cand = re.sub(r"^#+\s*", "", first).strip("*_ ")
+            if cand.startswith("(") and cand.endswith(")"):
+                cand = cand[1:-1].strip()
+            if len(cand) <= 220:
+                rubrica = cand
+                rest.pop(0)
+
+    if rubrica.startswith("(") and rubrica.endswith(")"):
+        rubrica = rubrica[1:-1].strip()
+
+    body = "\n".join(rest)
+    # Rimuove eventuale formattazione Markdown residua
+    body = re.sub(r"\*\*(.*?)\*\*", r"\1", body)
+    body = re.sub(r"(?<!\*)\*(?!\*)(.*?)(?<!\*)\*(?!\*)", r"\1", body)
+
+    return num, pulisci(rubrica), pulisci(body)
 
 
-def parse_xml(path):
-    tree = ET.parse(path)
-    articoli = {}
-    for el in tree.iter():
-        if tag(el) != "article":
-            continue
-        num_el = next((c for c in el if tag(c) == "num"), None)
-        if num_el is None:
-            continue
-        num = normalizza_num("".join(num_el.itertext()))
-        if not num:
-            continue
-        head_el = next((c for c in el if tag(c) == "heading"), None)
-        rubrica = pulisci("".join(head_el.itertext())) if head_el is not None else ""
-        if rubrica.startswith("(") and rubrica.endswith(")"):
-            rubrica = rubrica[1:-1].strip()
-        testo = testo_articolo(el)
-        if num not in articoli:
-            articoli[num] = {"r": rubrica, "t": testo}
-    return articoli
+def run_git(args, cwd=None):
+    res = subprocess.run(
+        ["git"] + args,
+        cwd=cwd,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return res.stdout
 
 
-def scarica_articoli(url):
-    from normattiva2md.normattiva_api import (
-        extract_params_from_normattiva_url, download_akoma_ntoso,
-        download_akoma_ntoso_via_opendata, download_akoma_ntoso_via_export)
-
-    params, session = extract_params_from_normattiva_url(url, quiet=True)
-
-    metodi = [
-        ("akoma_ntoso", lambda dest: bool(params and download_akoma_ntoso(params, dest, session, quiet=True))),
-        ("opendata", lambda dest: download_akoma_ntoso_via_opendata(url, dest, session=session, quiet=True)[0]),
-        ("export", lambda dest: download_akoma_ntoso_via_export(url, dest, session=session, quiet=True)[0]),
-    ]
-
-    for nome_metodo, fn in metodi:
-        fd, tmp = tempfile.mkstemp(suffix=".xml")
-        os.close(fd)
-        try:
-            if not fn(tmp):
-                continue
-            art = parse_xml(tmp)
-            if len(art) >= 200:
-                print(f"  · [{nome_metodo}] trovati {len(art)} articoli da {url}", flush=True)
-                return art
-            print(f"  · [{nome_metodo}] solo {len(art)} articoli da {url}", flush=True)
-        except Exception as e:
-            print(f"  · [{nome_metodo}] errore con {url}: {e}", flush=True)
-        finally:
-            if os.path.exists(tmp):
-                os.remove(tmp)
-    return {}
+def trova_cartella_codice(all_files, token):
+    # Raggruppa i file art-*.md per cartella e sceglie quella con più articoli
+    by_dir = defaultdict(list)
+    for f in all_files:
+        fl = f.lower()
+        if token in fl and fl.endswith(".md") and "/art-" in fl:
+            by_dir[os.path.dirname(f)].append(f)
+    if not by_dir:
+        return None, []
+    best_dir = max(by_dir, key=lambda d: len(by_dir[d]))
+    return best_dir, sorted(by_dir[best_dir])
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--xml", help="parsa un XML locale invece di scaricare")
-    ap.add_argument("--out", help="file JSON di output (con --xml)")
     ap.add_argument("--dir", default="data/codici", help="cartella di output")
     ap.add_argument("--solo", help="es. cc,cp per scaricare solo alcuni codici")
     a = ap.parse_args()
 
-    if a.xml:
-        art = parse_xml(a.xml)
-        with open(a.out or "prova.json", "w", encoding="utf-8") as f:
-            json.dump({"meta": {"fonte": a.xml}, "articoli": art}, f, ensure_ascii=False, indent=0)
-        print(f"{len(art)} articoli estratti")
-        return
-
     os.makedirs(a.dir, exist_ok=True)
     scelti = a.solo.split(",") if a.solo else list(CODICI)
-    errori = 0
-    for key in scelti:
-        nome, urls = CODICI[key]
-        print(f"→ {nome}: download da Normattiva…", flush=True)
-        salvato = False
-        for url in urls:
-            art = scarica_articoli(url)
-            if len(art) >= 200:
-                out = {
-                    "meta": {
-                        "codice": nome,
-                        "fonte": url,
-                        "aggiornato": date.today().isoformat(),
-                        "avvertenza": "Testo tratto da Normattiva, senza carattere di ufficialità."
-                    },
-                    "articoli": art
-                }
-                with open(os.path.join(a.dir, f"{key}.json"), "w", encoding="utf-8") as f:
-                    json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
-                print(f"  ✓ {len(art)} articoli salvati in {a.dir}/{key}.json", flush=True)
-                salvato = True
-                break
-        if not salvato:
-            print(f"  ✗ {nome} non aggiornato", file=sys.stderr)
-            errori += 1
-    sys.exit(1 if errori == len(scelti) else 0)
+
+    tmpdir = tempfile.mkdtemp(prefix="italy-law-")
+    try:
+        print(f"→ Lettura indice da {REPO_WEB}…", flush=True)
+        run_git(["clone", "--depth", "1", "--filter=blob:none", "--no-checkout", REPO_URL, tmpdir])
+        all_files = run_git(["ls-tree", "-r", "--name-only", "HEAD"], cwd=tmpdir).splitlines()
+
+        mappa_cartelle = {}
+        for key in scelti:
+            nome, token = CODICI[key]
+            cartella, files = trova_cartella_codice(all_files, token)
+            if cartella and len(files) >= 200:
+                mappa_cartelle[key] = (nome, cartella, files)
+                print(f"  · {nome}: trovati {len(files)} articoli in {cartella}", flush=True)
+            else:
+                print(f"  ✗ {nome}: cartella non trovata (token {token}, trovati {len(files)} file)", file=sys.stderr)
+
+        if not mappa_cartelle:
+            sys.exit(1)
+
+        dirs_to_fetch = list({v[1] for v in mappa_cartelle.values()})
+        print(f"→ Download delle {len(dirs_to_fetch)} cartelle dei codici…", flush=True)
+        run_git(["sparse-checkout", "set"] + dirs_to_fetch, cwd=tmpdir)
+        run_git(["checkout"], cwd=tmpdir)
+
+        for key, (nome, cartella, files) in mappa_cartelle.items():
+            articoli = {}
+            for rel_path in files:
+                full_path = os.path.join(tmpdir, rel_path)
+                if not os.path.isfile(full_path):
+                    continue
+                num, rubrica, testo = parse_md(full_path)
+                if num and num not in articoli:
+                    articoli[num] = {"r": rubrica, "t": testo}
+
+            out = {
+                "meta": {
+                    "codice": nome,
+                    "fonte": f"{REPO_WEB}/tree/main/{cartella}",
+                    "aggiornato": date.today().isoformat(),
+                    "avvertenza": "Testo tratto da Normattiva Open Data (via lexifina/italy-law), senza carattere di ufficialità.",
+                },
+                "articoli": articoli,
+            }
+            dest = os.path.join(a.dir, f"{key}.json")
+            with open(dest, "w", encoding="utf-8") as f:
+                json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+            print(f"  ✓ {len(articoli)} articoli salvati in {dest}", flush=True)
+    finally:
+        shutil.rmtree(tmpdir, ignore_errors=True)
 
 
 if __name__ == "__main__":
