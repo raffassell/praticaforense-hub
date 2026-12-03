@@ -1,5 +1,6 @@
 /* ==========================================================================
-   PRATICAFORENSE HUB — UPGRADE (Supabase + Editor Atti + Guide + Procura)
+   PRATICAFORENSE HUB — UPGRADE v2
+   (Supabase + Editor Atti + Scheda Glossario + Iter & Termini + Procura)
    ========================================================================== */
 (function () {
   const SUPABASE_URL = 'https://zihfxvobthmbxxsotsgh.supabase.co/rest/v1';
@@ -25,16 +26,43 @@
   };
 
   function initUpgrades() {
-    // 1. Sposta "Guide & Glossario" al 3° posto (subito dopo I 4 Codici)
+    // 1. Sposta "Guide & Iter" al 3° posto (subito dopo I 4 Codici)
     const btnCodici = document.querySelector('button[data-tab="codici"]');
     const btnRoadmap = document.querySelector('button[data-tab="roadmap"]');
     if (btnCodici && btnRoadmap) {
       btnCodici.insertAdjacentElement('afterend', btnRoadmap);
       const textNode = Array.from(btnRoadmap.childNodes).find(n => n.nodeType === 3 && n.textContent.trim());
-      if (textNode) textNode.textContent = ' Guide & Glossario';
+      if (textNode) textNode.textContent = ' Guide & Iter';
     }
 
-    // 2. Rimuove la sezione "Roadmap della Pratica Forense (6 Fasi)"
+    // 2. Crea una scheda dedicata "Glossario" subito dopo "Guide & Iter"
+    const fullGlossaryEl = document.getElementById('full-glossary-section');
+    const mainEl = document.querySelector('main');
+    if (btnRoadmap && fullGlossaryEl && mainEl && !document.getElementById('tab-glossario')) {
+      const btnGlossario = document.createElement('button');
+      btnGlossario.type = 'button';
+      btnGlossario.dataset.tab = 'glossario';
+      btnGlossario.onclick = () => window.switchTab('glossario');
+      btnGlossario.className = 'nav-pill shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition';
+      btnGlossario.innerHTML = `
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+        </svg>
+        Glossario`;
+      btnRoadmap.insertAdjacentElement('afterend', btnGlossario);
+
+      const secGlossario = document.createElement('section');
+      secGlossario.id = 'tab-glossario';
+      secGlossario.className = 'tab-panel hidden animate-fade space-y-6';
+      secGlossario.appendChild(fullGlossaryEl);
+      mainEl.appendChild(secGlossario);
+
+      window.openFullGlossary = function () {
+        window.switchTab('glossario');
+      };
+    }
+
+    // 3. Rimuove la sezione "Roadmap della Pratica Forense (6 Fasi)"
     document.querySelectorAll('#tab-roadmap h2').forEach(h2 => {
       if (h2.textContent.includes('Roadmap della Pratica Forense')) {
         const card = h2.closest('#tab-roadmap > div');
@@ -42,7 +70,10 @@
       }
     });
 
-    // 3. Separa "Procura alle Liti & Nomina" in una 3ª scheda dentro Atti & PEC
+    // 4. Riordina "Iter Processuale" e stacca i "Termini Perentori" in una card dedicata
+    enhanceIterAndTerms();
+
+    // 5. Separa "Procura alle Liti & Nomina" in una 3ª scheda dentro Atti & PEC
     const btnPec = document.getElementById('subtab-btn-pec');
     const panelPec = document.getElementById('atti-sub-pec');
     const cardProcura = document.getElementById('atti-procura-card');
@@ -61,7 +92,7 @@
       panelPec.insertAdjacentElement('afterend', cardProcura);
     }
 
-    // 4. Migliora Font e Foglio Legale dell'Editor Atti (parti fisse vs variabili)
+    // 6. Migliora Font e Foglio Legale dell'Editor Atti (parti fisse vs variabili)
     const oldPre = document.getElementById('modal-tpl-preview');
     if (oldPre && oldPre.tagName === 'PRE') {
       const legend = document.createElement('div');
@@ -78,7 +109,7 @@
       oldPre.replaceWith(newDiv);
     }
 
-    // 5. Aggiunge il form "+ Nuovo Termine" nel Glossario
+    // 7. Aggiunge il form "+ Nuovo Termine" nel Glossario
     const countEl = document.getElementById('full-glossary-count');
     if (countEl && !document.getElementById('gl-term')) {
       const formWrap = document.createElement('details');
@@ -107,6 +138,107 @@
 
     window.renderFullGlossary();
     syncFromSupabase();
+  }
+
+  function enhanceIterAndTerms() {
+    const iterH2 = Array.from(document.querySelectorAll('#tab-roadmap h2'))
+      .find(h => h.textContent.includes('Iter Processuale'));
+    if (!iterH2) return;
+    const iterCard = iterH2.closest('#tab-roadmap > div');
+    if (!iterCard || iterCard.dataset.enhanced) return;
+    iterCard.dataset.enhanced = '1';
+
+    // Badge colorati e più aria tra le fasi dentro ogni accordion dell'Iter
+    const badges = [
+      { label: 'BASI', cls: 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-200' },
+      { label: 'CIVILE', cls: 'bg-blue-100 text-blue-800 dark:bg-blue-500/20 dark:text-blue-300' },
+      { label: 'PENALE', cls: 'bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300' },
+      { label: 'ESECUZIONE', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300' },
+      { label: 'ATTI', cls: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-500/20 dark:text-indigo-300' },
+      { label: 'REDAZIONE', cls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300' },
+      { label: 'ESEMPI', cls: 'bg-purple-100 text-purple-800 dark:bg-purple-500/20 dark:text-purple-300' }
+    ];
+
+    iterCard.querySelectorAll('details').forEach((det, idx) => {
+      det.classList.add('shadow-sm');
+      const summarySpan = det.querySelector('summary > span:first-child');
+      if (summarySpan && badges[idx]) {
+        const b = badges[idx];
+        summarySpan.innerHTML = `<span class="inline-block mr-2.5 px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wider align-middle ${b.cls}">${b.label}</span>${summarySpan.textContent}`;
+      }
+      const body = det.querySelector(':scope > div');
+      if (body && (idx === 1 || idx === 2 || idx === 3)) {
+        body.classList.remove('space-y-2.5', 'space-y-3');
+        body.classList.add('space-y-3', 'pt-4');
+        body.querySelectorAll(':scope > p').forEach(p => {
+          p.className = 'p-3.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 border-l-4 border-l-amber-500/80 leading-relaxed';
+        });
+      }
+    });
+
+    // Stacca la Tabella Riepilogativa dei Termini Perentori in una card separata con filtri
+    const termsH3 = Array.from(iterCard.querySelectorAll('h3'))
+      .find(h => h.textContent.includes('Termini Perentori'));
+    if (termsH3) {
+      const termsBlock = termsH3.parentElement;
+      const newTermsCard = document.createElement('div');
+      newTermsCard.className = 'bg-white dark:bg-[#111827] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-6 space-y-5';
+      newTermsCard.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300 mb-1.5">SCADENZE TASSATIVE</span>
+            <h2 class="font-serif text-2xl font-bold text-slate-900 dark:text-white">Tabella Riepilogativa dei Termini Perentori</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Tutte le scadenze vitali divise per ambito, con filtri rapidi.</p>
+          </div>
+          <div id="terms-filter-bar" class="flex flex-wrap gap-2"></div>
+        </div>`;
+
+      const tableWrap = termsBlock.querySelector('div.overflow-x-auto');
+      if (tableWrap) {
+        tableWrap.querySelectorAll('tbody tr').forEach(tr => {
+          const tds = tr.querySelectorAll('td');
+          if (tds.length >= 3) {
+            tds[0].className = 'py-4 px-4 font-semibold text-slate-900 dark:text-white text-xs sm:text-sm';
+            tds[1].className = 'py-4 px-4 whitespace-nowrap';
+            tds[1].innerHTML = `<span class="inline-block px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-500/30">${tds[1].textContent.trim()}</span>`;
+            const amb = tds[2].textContent.trim();
+            const isPen = amb.toLowerCase().includes('penale');
+            const isEsec = amb.toLowerCase().includes('esecuzione');
+            tr.dataset.ambito = isPen ? 'Penale' : (isEsec ? 'Esecuzione' : 'Civile');
+            const ambCls = isPen
+              ? 'bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300'
+              : (isEsec ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300' : 'bg-blue-100 text-blue-800 dark:bg-blue-500/20 dark:text-blue-300');
+            tds[2].className = 'py-4 px-4';
+            tds[2].innerHTML = `<span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${ambCls}">${amb}</span>`;
+          }
+        });
+        newTermsCard.appendChild(tableWrap);
+      }
+
+      termsBlock.remove();
+      iterCard.insertAdjacentElement('afterend', newTermsCard);
+
+      // Filtri rapidi per la tabella termini
+      const filterBar = newTermsCard.querySelector('#terms-filter-bar');
+      const renderTermFilters = (active) => {
+        filterBar.innerHTML = ['Tutti', 'Civile', 'Penale', 'Esecuzione'].map(cat => `
+          <button type="button" data-cat="${cat}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${
+            active === cat
+              ? 'bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 border-slate-900 dark:border-amber-500'
+              : 'bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-amber-500'
+          }">${cat}</button>`).join('');
+        filterBar.querySelectorAll('button').forEach(btn => {
+          btn.onclick = () => {
+            const c = btn.dataset.cat;
+            newTermsCard.querySelectorAll('tbody tr').forEach(tr => {
+              tr.classList.toggle('hidden', c !== 'Tutti' && tr.dataset.ambito !== c);
+            });
+            renderTermFilters(c);
+          };
+        });
+      };
+      renderTermFilters('Tutti');
+    }
   }
 
   // Sovrascrive switchAttiSubtab per gestire tutte e 3 le schede
