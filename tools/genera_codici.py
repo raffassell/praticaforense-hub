@@ -3,16 +3,6 @@
 Scarica da Normattiva il testo vigente dei 4 codici e crea i file
 data/codici/cc.json, cpc.json, cp.json, cpp.json usati dal sito per
 l'anteprima articolo (rubrica + testo).
-
-Uso (lo fa da solo la GitHub Action .github/workflows/aggiorna-codici.yml):
-    pip install normattiva2md
-    python tools/genera_codici.py
-
-Per provare il parser su un XML Akoma Ntoso già scaricato:
-    python tools/genera_codici.py --xml file.xml --out prova.json
-
-Formato di ogni JSON:
-    { "meta": {...}, "articoli": { "2043": {"r": "rubrica", "t": "testo"}, ... } }
 """
 import argparse
 import json
@@ -24,19 +14,18 @@ import xml.etree.ElementTree as ET
 from datetime import date
 
 N2L = "https://www.normattiva.it/uri-res/N2Ls?"
-# Per ogni codice più URN alternativi: si usa il primo che restituisce un testo completo.
 CODICI = {
     "cc": ("Codice Civile", [
-        N2L + "urn:nir:stato:regio.decreto:1942-03-16;262",
         N2L + "urn:nir:stato:regio.decreto:1942-03-16;262:2",
+        N2L + "urn:nir:stato:regio.decreto:1942-03-16;262",
         N2L + "urn:nir:stato:codice.civile:1942-03-16;262"]),
     "cpc": ("Codice di Procedura Civile", [
-        N2L + "urn:nir:stato:regio.decreto:1940-10-28;1443",
         N2L + "urn:nir:stato:regio.decreto:1940-10-28;1443:1",
+        N2L + "urn:nir:stato:regio.decreto:1940-10-28;1443",
         N2L + "urn:nir:stato:codice.procedura.civile:1940-10-28;1443"]),
     "cp": ("Codice Penale", [
-        N2L + "urn:nir:stato:regio.decreto:1930-10-19;1398",
         N2L + "urn:nir:stato:regio.decreto:1930-10-19;1398:1",
+        N2L + "urn:nir:stato:regio.decreto:1930-10-19;1398",
         N2L + "urn:nir:stato:codice.penale:1930-10-19;1398"]),
     "cpp": ("Codice di Procedura Penale", [
         N2L + "urn:nir:stato:decreto.del.presidente.della.repubblica:1988-09-22;447",
@@ -65,7 +54,6 @@ def pulisci(s):
 
 
 def normalizza_num(raw):
-    """'Art. 171-ter.' -> '171-ter' ; 'Art. 2043' -> '2043' ; 'Art. 473-bis.30' -> '473-bis.30'"""
     s = raw.strip().lower()
     s = re.sub(r"^art(icolo)?\.?\s*", "", s)
     s = s.rstrip(". ")
@@ -119,7 +107,6 @@ def testo_articolo(article):
             continue
         visita(child)
     chiudi()
-    # unisce numeri di comma rimasti da soli sulla riga
     out = []
     for r in righe:
         if out and re.fullmatch(r"\d+(-[a-z]+)?\.?|[a-z]{1,3}\)", out[-1].strip()):
@@ -146,23 +133,41 @@ def parse_xml(path):
         if rubrica.startswith("(") and rubrica.endswith(")"):
             rubrica = rubrica[1:-1].strip()
         testo = testo_articolo(el)
-        # se lo stesso numero compare due volte (es. disposizioni di attuazione), tiene il primo
         if num not in articoli:
             articoli[num] = {"r": rubrica, "t": testo}
     return articoli
 
 
-def scarica_xml(url, dest):
+def scarica_articoli(url):
     from normattiva2md.normattiva_api import (
         extract_params_from_normattiva_url, download_akoma_ntoso,
         download_akoma_ntoso_via_opendata, download_akoma_ntoso_via_export)
+
     params, session = extract_params_from_normattiva_url(url, quiet=True)
-    if params and download_akoma_ntoso(params, dest, session, quiet=True):
-        return True
-    ok, _, session = download_akoma_ntoso_via_opendata(url, dest, session=session, quiet=True)
-    if not ok:
-        ok, _, session = download_akoma_ntoso_via_export(url, dest, session=session, quiet=True)
-    return ok
+
+    metodi = [
+        ("akoma_ntoso", lambda dest: bool(params and download_akoma_ntoso(params, dest, session, quiet=True))),
+        ("opendata", lambda dest: download_akoma_ntoso_via_opendata(url, dest, session=session, quiet=True)[0]),
+        ("export", lambda dest: download_akoma_ntoso_via_export(url, dest, session=session, quiet=True)[0]),
+    ]
+
+    for nome_metodo, fn in metodi:
+        fd, tmp = tempfile.mkstemp(suffix=".xml")
+        os.close(fd)
+        try:
+            if not fn(tmp):
+                continue
+            art = parse_xml(tmp)
+            if len(art) >= 200:
+                print(f"  · [{nome_metodo}] trovati {len(art)} articoli da {url}", flush=True)
+                return art
+            print(f"  · [{nome_metodo}] solo {len(art)} articoli da {url}", flush=True)
+        except Exception as e:
+            print(f"  · [{nome_metodo}] errore con {url}: {e}", flush=True)
+        finally:
+            if os.path.exists(tmp):
+                os.remove(tmp)
+    return {}
 
 
 def main():
@@ -188,28 +193,22 @@ def main():
         print(f"→ {nome}: download da Normattiva…", flush=True)
         salvato = False
         for url in urls:
-            fd, tmp = tempfile.mkstemp(suffix=".xml")
-            os.close(fd)
-            try:
-                if not scarica_xml(url, tmp):
-                    print(f"  · nessun XML da {url}")
-                    continue
-                art = parse_xml(tmp)
-                if len(art) < 200:
-                    print(f"  · solo {len(art)} articoli da {url}, provo il prossimo indirizzo")
-                    continue
-                out = {"meta": {"codice": nome, "fonte": url, "aggiornato": date.today().isoformat(),
-                                "avvertenza": "Testo tratto da Normattiva, senza carattere di ufficialità."},
-                       "articoli": art}
+            art = scarica_articoli(url)
+            if len(art) >= 200:
+                out = {
+                    "meta": {
+                        "codice": nome,
+                        "fonte": url,
+                        "aggiornato": date.today().isoformat(),
+                        "avvertenza": "Testo tratto da Normattiva, senza carattere di ufficialità."
+                    },
+                    "articoli": art
+                }
                 with open(os.path.join(a.dir, f"{key}.json"), "w", encoding="utf-8") as f:
                     json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
-                print(f"  ✓ {len(art)} articoli salvati in {a.dir}/{key}.json")
+                print(f"  ✓ {len(art)} articoli salvati in {a.dir}/{key}.json", flush=True)
                 salvato = True
                 break
-            except Exception as e:  # un errore su un indirizzo non blocca gli altri
-                print(f"  · errore con {url}: {e}")
-            finally:
-                os.remove(tmp)
         if not salvato:
             print(f"  ✗ {nome} non aggiornato", file=sys.stderr)
             errori += 1
