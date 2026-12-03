@@ -1,17 +1,15 @@
 /* ==========================================================================
-   PRATICAFORENSE HUB — UPGRADE v2
-   (Supabase + Editor Atti + Scheda Glossario + Iter & Termini + Procura)
+   PRATICAFORENSE HUB — UPGRADE v3
+   (Login Supabase + RLS + Editor Atti + Scheda Glossario + Iter & Procura)
    ========================================================================== */
 (function () {
-  const SUPABASE_URL = 'https://zihfxvobthmbxxsotsgh.supabase.co/rest/v1';
+  const SUPABASE_BASE = 'https://zihfxvobthmbxxsotsgh.supabase.co';
+  const SUPABASE_URL = SUPABASE_BASE + '/rest/v1';
+  const SUPABASE_AUTH = SUPABASE_BASE + '/auth/v1';
   const SUPABASE_KEY = 'sb_publishable_W3vR13XB6atCmOv34Vl8CQ_T092hzPI';
-  const SB_HEADERS = {
-    apikey: SUPABASE_KEY,
-    Authorization: 'Bearer ' + SUPABASE_KEY,
-    'Content-Type': 'application/json',
-    Prefer: 'return=representation'
-  };
+  const SESSION_KEY = 'pf_sb_session_v1';
 
+  let sbSession = null;
   let customGlossaryTerms = [];
 
   const GLOSSARY_EXAMPLES = {
@@ -25,7 +23,144 @@
     fumus: 'Es. Chiedi un art. 700 c.p.c. per bloccare subito lavori che stanno danneggiando il muro del vicino.'
   };
 
-  function initUpgrades() {
+  function getAuthHeaders() {
+    return {
+      apikey: SUPABASE_KEY,
+      Authorization: 'Bearer ' + (sbSession ? sbSession.access_token : SUPABASE_KEY),
+      'Content-Type': 'application/json',
+      Prefer: 'return=representation'
+    };
+  }
+
+  function loadSession() {
+    try {
+      const raw = localStorage.getItem(SESSION_KEY);
+      if (raw) sbSession = JSON.parse(raw);
+    } catch (e) {
+      sbSession = null;
+    }
+  }
+
+  function saveSession(data) {
+    sbSession = {
+      access_token: data.access_token,
+      refresh_token: data.refresh_token,
+      expires_at: Date.now() + ((data.expires_in || 3600) - 60) * 1000,
+      email: (data.user && data.user.email) || ''
+    };
+    localStorage.setItem(SESSION_KEY, JSON.stringify(sbSession));
+  }
+
+  function clearSession() {
+    sbSession = null;
+    localStorage.removeItem(SESSION_KEY);
+  }
+
+  async function ensureValidSession() {
+    if (!sbSession || !sbSession.refresh_token) return false;
+    if (Date.now() < sbSession.expires_at) return true;
+    try {
+      const res = await fetch(`${SUPABASE_AUTH}/token?grant_type=refresh_token`, {
+        method: 'POST',
+        headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refresh_token: sbSession.refresh_token })
+      });
+      if (!res.ok) {
+        clearSession();
+        return false;
+      }
+      saveSession(await res.json());
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function showLoginOverlay() {
+    let ov = document.getElementById('pf-login-overlay');
+    if (ov) { ov.classList.remove('hidden'); return; }
+    ov = document.createElement('div');
+    ov.id = 'pf-login-overlay';
+    ov.className = 'fixed inset-0 z-[100] bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4';
+    ov.innerHTML = `
+      <div class="w-full max-w-sm bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-5">
+        <div class="text-center space-y-1">
+          <div class="w-11 h-11 mx-auto rounded-xl bg-slate-900 dark:bg-amber-500 text-amber-400 dark:text-slate-950 flex items-center justify-center font-serif font-bold text-lg">PF</div>
+          <h2 class="font-serif text-xl font-bold text-slate-900 dark:text-white">PraticaForense Hub</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Accesso riservato — inserisci le tue credenziali</p>
+        </div>
+        <form id="pf-login-form" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Email</label>
+            <input type="email" id="pf-login-email" required autocomplete="email" placeholder="tua@email.it"
+              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Password</label>
+            <input type="password" id="pf-login-pass" required autocomplete="current-password" placeholder="••••••••"
+              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:border-amber-500" />
+          </div>
+          <p id="pf-login-err" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400"></p>
+          <button type="submit" id="pf-login-btn"
+            class="w-full py-2.5 rounded-xl text-sm font-semibold bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 hover:opacity-90 transition">
+            Accedi
+          </button>
+        </form>
+      </div>`;
+    document.body.appendChild(ov);
+
+    document.getElementById('pf-login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('pf-login-err');
+      const btn = document.getElementById('pf-login-btn');
+      errEl.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Accesso in corso...';
+      try {
+        const res = await fetch(`${SUPABASE_AUTH}/token?grant_type=password`, {
+          method: 'POST',
+          headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: document.getElementById('pf-login-email').value.trim(),
+            password: document.getElementById('pf-login-pass').value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error_description || data.msg || 'Email o password errati.');
+        saveSession(data);
+        ov.classList.add('hidden');
+        addLogoutButton();
+        syncFromSupabase();
+        showToast('Accesso effettuato!');
+      } catch (err) {
+        errEl.textContent = 'Credenziali non valide. Riprova.';
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Accedi';
+      }
+    });
+  }
+
+  function addLogoutButton() {
+    if (document.getElementById('pf-logout-btn')) return;
+    const themeBtn = document.getElementById('theme-toggle-btn');
+    if (!themeBtn || !themeBtn.parentElement) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'pf-logout-btn';
+    btn.title = 'Esci dall\'account';
+    btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300 hover:bg-rose-100 transition';
+    btn.textContent = 'Esci';
+    btn.onclick = () => {
+      clearSession();
+      showLoginOverlay();
+      showToast('Disconnesso.');
+    };
+    themeBtn.parentElement.appendChild(btn);
+  }
+
+  async function initUpgrades() {
     // 1. Sposta "Guide & Iter" al 3° posto (subito dopo I 4 Codici)
     const btnCodici = document.querySelector('button[data-tab="codici"]');
     const btnRoadmap = document.querySelector('button[data-tab="roadmap"]');
@@ -57,9 +192,7 @@
       secGlossario.appendChild(fullGlossaryEl);
       mainEl.appendChild(secGlossario);
 
-      window.openFullGlossary = function () {
-        window.switchTab('glossario');
-      };
+      window.openFullGlossary = function () { window.switchTab('glossario'); };
     }
 
     // 3. Rimuove la sezione "Roadmap della Pratica Forense (6 Fasi)"
@@ -70,7 +203,7 @@
       }
     });
 
-    // 4. Riordina "Iter Processuale" e stacca i "Termini Perentori" in una card dedicata
+    // 4. Riordina "Iter Processuale" e stacca i "Termini Perentori"
     enhanceIterAndTerms();
 
     // 5. Separa "Procura alle Liti & Nomina" in una 3ª scheda dentro Atti & PEC
@@ -92,7 +225,7 @@
       panelPec.insertAdjacentElement('afterend', cardProcura);
     }
 
-    // 6. Migliora Font e Foglio Legale dell'Editor Atti (parti fisse vs variabili)
+    // 6. Migliora Font e Foglio Legale dell'Editor Atti
     const oldPre = document.getElementById('modal-tpl-preview');
     if (oldPre && oldPre.tagName === 'PRE') {
       const legend = document.createElement('div');
@@ -137,7 +270,16 @@
     }
 
     window.renderFullGlossary();
-    syncFromSupabase();
+
+    // 8. Verifica autenticazione Supabase
+    loadSession();
+    const ok = await ensureValidSession();
+    if (ok) {
+      addLogoutButton();
+      syncFromSupabase();
+    } else {
+      showLoginOverlay();
+    }
   }
 
   function enhanceIterAndTerms() {
@@ -148,7 +290,6 @@
     if (!iterCard || iterCard.dataset.enhanced) return;
     iterCard.dataset.enhanced = '1';
 
-    // Badge colorati e più aria tra le fasi dentro ogni accordion dell'Iter
     const badges = [
       { label: 'BASI', cls: 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-200' },
       { label: 'CIVILE', cls: 'bg-blue-100 text-blue-800 dark:bg-blue-500/20 dark:text-blue-300' },
@@ -176,7 +317,6 @@
       }
     });
 
-    // Stacca la Tabella Riepilogativa dei Termini Perentori in una card separata con filtri
     const termsH3 = Array.from(iterCard.querySelectorAll('h3'))
       .find(h => h.textContent.includes('Termini Perentori'));
     if (termsH3) {
@@ -218,7 +358,6 @@
       termsBlock.remove();
       iterCard.insertAdjacentElement('afterend', newTermsCard);
 
-      // Filtri rapidi per la tabella termini
       const filterBar = newTermsCard.querySelector('#terms-filter-bar');
       const renderTermFilters = (active) => {
         filterBar.innerHTML = ['Tutti', 'Civile', 'Penale', 'Esecuzione'].map(cat => `
@@ -241,7 +380,6 @@
     }
   }
 
-  // Sovrascrive switchAttiSubtab per gestire tutte e 3 le schede
   window.switchAttiSubtab = function (view) {
     const map = {
       templates: { btn: 'subtab-btn-templates', panel: 'atti-sub-templates' },
@@ -262,7 +400,6 @@
     });
   };
 
-  // Sovrascrive l'anteprima degli atti evidenziando parti fisse e variabili
   window.updateTemplatePreview = function () {
     const tpl = uiState.activeTemplate;
     if (!tpl) return;
@@ -293,7 +430,6 @@
     downloadFile(el.dataset.plainText || el.innerText, uiState.activeTemplate.title, ext);
   };
 
-  // Glossario con esempi e termini cloud
   window.renderFullGlossary = function () {
     const cats = ['Tutti', 'Basi', 'Civile', 'Penale', 'Esecuzione', 'Atti', 'Soggetti', 'Telematico/Studio', 'Esame'];
     document.getElementById('full-glossary-filters').innerHTML = cats.map(c => {
@@ -341,13 +477,14 @@
     }).join('');
   };
 
-  // Sincronizzazione Supabase (Udienze, Massime, Glossario)
   async function syncFromSupabase() {
+    if (!(await ensureValidSession())) { showLoginOverlay(); return; }
     try {
+      const h = getAuthHeaders();
       const [uRes, mRes, gRes] = await Promise.all([
-        fetch(`${SUPABASE_URL}/udienze?order=id.desc`, { headers: SB_HEADERS }),
-        fetch(`${SUPABASE_URL}/massime?order=id.desc`, { headers: SB_HEADERS }),
-        fetch(`${SUPABASE_URL}/glossario_custom?order=id.desc`, { headers: SB_HEADERS })
+        fetch(`${SUPABASE_URL}/udienze?order=id.desc`, { headers: h }),
+        fetch(`${SUPABASE_URL}/massime?order=id.desc`, { headers: h }),
+        fetch(`${SUPABASE_URL}/glossario_custom?order=id.desc`, { headers: h })
       ]);
       if (uRes.ok) { appState.udienze = await uRes.json(); renderUdienze(); }
       if (mRes.ok) {
@@ -364,12 +501,13 @@
       }
       saveState();
     } catch (e) {
-      console.warn('Supabase non raggiungibile, uso cache locale.');
+      console.warn('Supabase non raggiungibile.');
     }
   }
 
   window.handleAddUdienza = async function (e) {
     e.preventDefault();
+    if (!(await ensureValidSession())) { showLoginOverlay(); return; }
     const row = {
       semestre: Number(document.getElementById('ud-sem').value),
       data: document.getElementById('ud-data').value,
@@ -378,8 +516,9 @@
       parti: document.getElementById('ud-parti').value.trim(),
       attivita: document.getElementById('ud-attivita').value.trim()
     };
-    const res = await fetch(`${SUPABASE_URL}/udienze`, { method: 'POST', headers: SB_HEADERS, body: JSON.stringify(row) });
-    const saved = res.ok ? (await res.json())[0] : { ...row, id: Date.now() };
+    const res = await fetch(`${SUPABASE_URL}/udienze`, { method: 'POST', headers: getAuthHeaders(), body: JSON.stringify(row) });
+    if (!res.ok) { showToast('Errore salvataggio: controlla l\'accesso.'); return; }
+    const saved = (await res.json())[0];
     appState.udienze.unshift(saved);
     saveState();
     renderUdienze();
@@ -389,7 +528,8 @@
   };
 
   window.deleteUdienza = async function (id) {
-    await fetch(`${SUPABASE_URL}/udienze?id=eq.${id}`, { method: 'DELETE', headers: SB_HEADERS }).catch(() => {});
+    if (!(await ensureValidSession())) { showLoginOverlay(); return; }
+    await fetch(`${SUPABASE_URL}/udienze?id=eq.${id}`, { method: 'DELETE', headers: getAuthHeaders() }).catch(() => {});
     appState.udienze = appState.udienze.filter(u => u.id !== id);
     saveState();
     renderUdienze();
@@ -398,6 +538,7 @@
 
   window.handleAddMassima = async function (e) {
     e.preventDefault();
+    if (!(await ensureValidSession())) { showLoginOverlay(); return; }
     const row = {
       materia: document.getElementById('mas-materia').value,
       estremi: document.getElementById('mas-estremi').value.trim(),
@@ -406,8 +547,9 @@
       testo: document.getElementById('mas-testo').value.trim(),
       note: document.getElementById('mas-note').value.trim()
     };
-    const res = await fetch(`${SUPABASE_URL}/massime`, { method: 'POST', headers: SB_HEADERS, body: JSON.stringify(row) });
-    const saved = res.ok ? (await res.json())[0] : { ...row, id: 'm_' + Date.now() };
+    const res = await fetch(`${SUPABASE_URL}/massime`, { method: 'POST', headers: getAuthHeaders(), body: JSON.stringify(row) });
+    if (!res.ok) { showToast('Errore salvataggio: controlla l\'accesso.'); return; }
+    const saved = (await res.json())[0];
     appState.massime.unshift(saved);
     saveState();
     renderMassime();
@@ -416,8 +558,9 @@
   };
 
   window.deleteMassima = async function (id) {
+    if (!(await ensureValidSession())) { showLoginOverlay(); return; }
     if (typeof id === 'number') {
-      await fetch(`${SUPABASE_URL}/massime?id=eq.${id}`, { method: 'DELETE', headers: SB_HEADERS }).catch(() => {});
+      await fetch(`${SUPABASE_URL}/massime?id=eq.${id}`, { method: 'DELETE', headers: getAuthHeaders() }).catch(() => {});
     }
     appState.massime = appState.massime.filter(m => String(m.id) !== String(id));
     saveState();
@@ -427,6 +570,7 @@
 
   window.handleAddGlossaryTerm = async function (e) {
     e.preventDefault();
+    if (!(await ensureValidSession())) { showLoginOverlay(); return; }
     const row = {
       term: document.getElementById('gl-term').value.trim(),
       cat: document.getElementById('gl-cat').value,
@@ -434,7 +578,7 @@
       descrizione: document.getElementById('gl-desc').value.trim(),
       esempio: document.getElementById('gl-esempio').value.trim()
     };
-    const res = await fetch(`${SUPABASE_URL}/glossario_custom`, { method: 'POST', headers: SB_HEADERS, body: JSON.stringify(row) });
+    const res = await fetch(`${SUPABASE_URL}/glossario_custom`, { method: 'POST', headers: getAuthHeaders(), body: JSON.stringify(row) });
     if (res.ok) {
       const x = (await res.json())[0];
       customGlossaryTerms.unshift({
@@ -445,12 +589,13 @@
       e.target.reset();
       showToast('Nuovo termine salvato in cloud!');
     } else {
-      showToast('Errore salvataggio termine su Supabase.');
+      showToast('Errore salvataggio termine.');
     }
   };
 
   window.deleteGlossaryTerm = async function (sbId) {
-    await fetch(`${SUPABASE_URL}/glossario_custom?id=eq.${sbId}`, { method: 'DELETE', headers: SB_HEADERS }).catch(() => {});
+    if (!(await ensureValidSession())) { showLoginOverlay(); return; }
+    await fetch(`${SUPABASE_URL}/glossario_custom?id=eq.${sbId}`, { method: 'DELETE', headers: getAuthHeaders() }).catch(() => {});
     customGlossaryTerms = customGlossaryTerms.filter(g => g.sbId !== sbId);
     window.renderFullGlossary();
     showToast('Termine eliminato.');
