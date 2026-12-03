@@ -307,7 +307,7 @@
       <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-6 space-y-5">
         <div>
           <h2 class="font-serif text-2xl font-bold text-slate-900 dark:text-white">Ricerca Istantanea per Articolo &amp; Anteprima Rapida</h2>
-          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Digita il numero dell'articolo (es. 163, 171-ter, 640, 408, 2043) e seleziona il codice: visualizzerai subito la rubrica (argomento) e il contenuto della norma.</p>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Digita il numero dell'articolo (es. 163, 171-ter, 640, 408, 2043) e scegli il codice: sotto compaiono subito la rubrica (l'argomento) e il testo vigente dell'articolo.</p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
@@ -445,15 +445,12 @@
             Database Template Atti
           </button>
           <button type="button" id="subtab-btn-pec" onclick="switchAttiSubtab('pec')" class="px-4 py-2 rounded-lg text-sm font-semibold transition">
-            Generatore Relata PEC (L. 53/1994)
-          </button>
-          <button type="button" id="subtab-btn-procura" onclick="switchAttiSubtab('procura')" class="px-4 py-2 rounded-lg text-sm font-semibold transition">
-            Generatore Procura alle Liti (Art. 83 c.p.c.)
+            Relata PEC &amp; Procura alle Liti
           </button>
         </div>
       </div>
 
-      <!-- Vista A: Database 11 Template -->
+      <!-- Vista A: Database Template -->
       <div id="atti-sub-templates" class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-6 space-y-6">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
@@ -471,8 +468,9 @@
         <div id="templates-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
       </div>
 
-      <!-- Vista B: Generatore Relata PEC -->
-      <div id="atti-sub-pec" class="hidden bg-white dark:bg-[#111827] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-6">
+      <!-- Vista B: Generatore Relata PEC + Generatore Procura (uno sotto l'altro) -->
+      <div id="atti-sub-pec" class="hidden space-y-6">
+      <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <div>
             <h2 class="font-serif text-2xl font-bold text-slate-900 dark:text-white">Generatore Relata di Notifica PEC (L. 53/1994)</h2>
@@ -541,8 +539,8 @@
         </div>
       </div>
 
-      <!-- Vista C: Generatore Procura alle Liti / Nomina Difensore -->
-      <div id="atti-sub-procura" class="hidden bg-white dark:bg-[#111827] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-6">
+      <!-- Generatore Procura alle Liti / Nomina Difensore (sotto la relata) -->
+      <div id="atti-procura-card" class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <div>
             <h2 class="font-serif text-2xl font-bold text-slate-900 dark:text-white">Generatore Procura alle Liti &amp; Nomina Difensore</h2>
@@ -570,6 +568,14 @@
                 <option value="civile_soc">Procura Civile in calce / separata — Società / Ente (art. 83 c.p.c.)</option>
                 <option value="penale_fiducia">Nomina Difensore di Fiducia Penale (art. 96 c.p.p.)</option>
                 <option value="penale_pc">Procura Speciale Parte Civile Penale (artt. 76 e 100 c.p.p.)</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label for="proc-posizione" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Collocazione della procura</label>
+              <select id="proc-posizione" onchange="updateProcuraGenerator()" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:border-amber-500">
+                <option value="calce">In calce all'atto (mandato steso in calce, dopo la firma dell'avvocato)</option>
+                <option value="margine">A margine dell'atto</option>
+                <option value="separata">Su foglio separato (da allegare all'atto / al deposito telematico)</option>
               </select>
             </div>
             <div>
@@ -614,6 +620,7 @@
           </div>
         </div>
       </div>
+      </div><!-- /atti-sub-pec -->
 
     </section>
 
@@ -1074,6 +1081,109 @@
               <p><strong>Schema 7 Punti del Parere Legale (Manuale Cap. 7):</strong> 1) Breve sintesi dei fatti e quesito; 2) Qualificazione e ordine delle questioni; 3) Regola applicabile; 4) Orientamenti e argomenti (tesi e controtresi); 5) Applicazione al caso; 6) Obiezione e risposta; 7) Conclusione motivata e indicazioni operative per il cliente.</p>
             </div>
           </details>
+
+          <!-- Accordion E: Atti Processuali (Manuale Cap. 4) -->
+          <details class="group rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 overflow-hidden">
+            <summary class="flex items-center justify-between gap-4 p-4 sm:p-5 font-semibold text-slate-900 dark:text-white cursor-pointer select-none">
+              <span>E. Gli Atti Processuali: chi scrive cosa nel Civile e nel Penale</span>
+              <span class="text-amber-600 dark:text-amber-400 font-bold text-lg group-open:rotate-45 transition-transform">+</span>
+            </summary>
+            <div class="px-5 pb-5 pt-3 text-xs sm:text-sm text-slate-600 dark:text-slate-300 border-t border-slate-200/70 dark:border-slate-800 leading-relaxed">
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <div class="space-y-3">
+                  <div class="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Processo civile: 3 macro-categorie</div>
+                  <p><strong>A) Atti delle parti.</strong><br>
+                    <em>Introduttivi:</em> Atto di citazione (l’attore chiama in giudizio il convenuto e fissa l’udienza, rito ordinario) · Ricorso (si deposita prima in cancelleria: rito lavoro, semplificato, Cassazione) · Comparsa di risposta (il convenuto si costituisce e si difende) · Nota di iscrizione a ruolo.<br>
+                    <em>Endoprocessuali:</em> Memorie integrative ex art. 171-ter · Comparse conclusionali · Memorie di replica · Istanze (es. istanza di rinvio).<br>
+                    <em>Impugnazione:</em> Atto di citazione/ricorso in appello · Ricorso per Cassazione (pura legittimità) · Controricorso (difesa del resistente in Cassazione).</p>
+                  <p><strong>B) Provvedimenti del giudice (art. 131 c.p.c.).</strong> Sentenza (decide, motivazione approfondita) · Ordinanza (istruttoria/ordinatoria, motivata succintamente, di regola modificabile) · Decreto (amministrativo/di coordinamento, spesso senza contraddittorio preventivo).</p>
+                  <p><strong>C) Atti degli ausiliari e dell’ufficio.</strong> Processo verbale (del cancelliere, attesta attività e dichiarazioni in udienza) · Comunicazione (il cancelliere informa le parti) · Notificazione (consegna dell’atto tramite Ufficiale Giudiziario o PEC) · Relata di notifica (prova l’avvenuta consegna).</p>
+                  <p class="rounded-lg bg-white dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 p-3"><strong>Requisiti di ogni atto (art. 125 c.p.c.):</strong> 1) ufficio giudiziario; 2) generalità delle parti e C.F. del difensore; 3) oggetto e ragioni della domanda; 4) conclusioni chiare; 5) sottoscrizione. Oggi quasi tutto si deposita col PCT.</p>
+                </div>
+                <div class="space-y-3">
+                  <div class="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Processo penale: l’azione è dello Stato</div>
+                  <p><strong>1) Atti del PM.</strong> Informazione di garanzia · Richiesta di archiviazione · Avviso di conclusione indagini (art. 415-bis) · Richiesta di rinvio a giudizio · Decreto di citazione diretta a giudizio (reati meno gravi, senza udienza preliminare).</p>
+                  <p><strong>2) Atti della Polizia Giudiziaria.</strong> Informativa di reato (art. 347) · Verbale di sommarie informazioni · Verbale di perquisizione e sequestro · Verbale di arresto in flagranza o fermo.</p>
+                  <p><strong>3) Atti di indagato, imputato e difensore.</strong> Nomina del difensore di fiducia · Memorie e istanze · Investigazioni difensive · Lista testimoniale.</p>
+                  <p><strong>4) Provvedimenti del giudice (GIP, GUP, dibattimento).</strong> Sentenza · Ordinanza (anche sulla libertà personale, es. custodia cautelare) · Decreto (es. decreto penale di condanna).</p>
+                  <p><strong>5) Atti dei privati offesi dal reato.</strong> Denuncia (reati perseguibili d’ufficio) · Querela (richiesta di punizione per reati non perseguibili d’ufficio) · Costituzione di parte civile.</p>
+                  <p><strong>6) Atti di impugnazione.</strong> Atto di appello · Ricorso per Cassazione (violazioni di legge o vizi di motivazione).</p>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <!-- Accordion F: Quale atto devo scrivere? (Manuale Cap. 8) -->
+          <details class="group rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 overflow-hidden">
+            <summary class="flex items-center justify-between gap-4 p-4 sm:p-5 font-semibold text-slate-900 dark:text-white cursor-pointer select-none">
+              <span>F. Redazione Atti: quale atto devo scrivere e come si indicano le parti</span>
+              <span class="text-amber-600 dark:text-amber-400 font-bold text-lg group-open:rotate-45 transition-transform">+</span>
+            </summary>
+            <div class="px-5 pb-5 pt-3 text-xs sm:text-sm text-slate-600 dark:text-slate-300 border-t border-slate-200/70 dark:border-slate-800 leading-relaxed">
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <div class="space-y-3">
+                  <div class="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Prima di scrivere, rispondi a 5 domande</div>
+                  <ol class="list-decimal pl-5 space-y-1">
+                    <li>In che fase del processo siamo? (1°, 2° o 3° grado)</li>
+                    <li>Assistiamo l’attore o il convenuto?</li>
+                    <li>Davanti a quale giudice? (Giudice di Pace o Tribunale)</li>
+                    <li>Qual è la materia e il rito applicabile?</li>
+                    <li>Qual è il valore della controversia (per individuare il giudice competente)?</li>
+                  </ol>
+                  <div class="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 pt-2">Poi scegli l’atto</div>
+                  <ul class="space-y-1.5">
+                    <li><strong>1° grado, siamo attori:</strong> Atto di citazione → Tribunale, rito ordinario · Ricorso → Giudice di Pace (a volte Tribunale), rito semplificato.</li>
+                    <li><strong>1° grado, siamo convenuti:</strong> Comparsa di costituzione e risposta.</li>
+                    <li><strong>Processo già pendente:</strong> le 3 memorie ex art. 171-ter (trattazione) · la comparsa conclusionale (fase decisoria) · istanze, note 127-ter, ecc.</li>
+                    <li><strong>Dopo la sentenza:</strong> restano Appello e Cassazione.</li>
+                  </ul>
+                  <p>Database completo di atti: <a href="https://www.ilpraticantemedioevale.it/database" target="_blank" rel="noopener" class="font-semibold text-amber-700 dark:text-amber-400 hover:underline">ilpraticantemedioevale.it/database ↗</a> · Modelli compilabili nella sezione <button type="button" onclick="switchTab('atti')" class="font-semibold text-amber-700 dark:text-amber-400 hover:underline">Atti &amp; PEC</button>.</p>
+                </div>
+                <div class="space-y-3">
+                  <div class="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Come si indicano le parti</div>
+                  <pre class="whitespace-pre-wrap font-mono text-[11px] sm:text-xs p-3 rounded-lg bg-white dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300">ROSSI MARIO, nato a — il —, C.F. (—), residente a — in —
+
+L’avvocato: UGO BIAZZO (C.F. —), con studio legale presso — in via —, PEC —</pre>
+                  <p class="rounded-lg bg-amber-50/70 dark:bg-amber-500/10 border border-amber-200/70 dark:border-amber-500/20 p-3"><strong>Attenzione:</strong> mai spazi tra un elemento e l’altro quando si scrive.</p>
+                  <p><strong>Procura alle liti:</strong> il “permesso” firmato dal cliente per farsi difendere.<br><strong>Mandato steso in calce:</strong> la procura non è un documento separato né scritta “a margine”, ma è redatta e firmata alla fine dell’atto, subito dopo la firma dell’avvocato. Puoi generarla nella sezione Atti &amp; PEC, sotto la relata.</p>
+                  <p><strong>Parere vs atto giudiziario:</strong> l’atto è per il giudice o la controparte e mette in luce solo ciò che dà ragione al cliente (formule “Premesso” / “Chiede”); il parere è una consulenza privata, neutrale e realistica, con leggi a favore e rischi concreti.</p>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <!-- Accordion G: Esempi pratici guidati (Manuale Cap. 3, 11, 12) -->
+          <details class="group rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 overflow-hidden">
+            <summary class="flex items-center justify-between gap-4 p-4 sm:p-5 font-semibold text-slate-900 dark:text-white cursor-pointer select-none">
+              <span>G. Esempi Pratici Guidati: il caso Kevin (penale) e il caso Mario contro Giulio (civile)</span>
+              <span class="text-amber-600 dark:text-amber-400 font-bold text-lg group-open:rotate-45 transition-transform">+</span>
+            </summary>
+            <div class="px-5 pb-5 pt-3 text-xs sm:text-sm text-slate-600 dark:text-slate-300 border-t border-slate-200/70 dark:border-slate-800 leading-relaxed space-y-5">
+              <div class="rounded-lg bg-white dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 p-4">
+                <div class="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 mb-1.5">Esempio: il tentato omicidio e la scelta della parte civile</div>
+                <p>Un aggressore tenta di spararti ma ti salvi: tentato omicidio. Il PM avvia le indagini come “avvocato della collettività”. Se scegli di non costituirti parte civile resti “persona offesa”, ma senza un tuo avvocato in aula per i danni. In udienza siede un Collegio di 3 giudici (per l’alta posta in gioco); ricevi una citazione come testimone con obbligo di presentarti. Dopo l’istruttoria il Collegio si ritira in camera di consiglio e legge il dispositivo: se l’imputato è colpevole va in carcere, mentre tu torni a casa senza risarcimento, come da tua scelta iniziale.</p>
+              </div>
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <div class="space-y-2.5">
+                  <div class="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Roadmap penale: il caso Kevin</div>
+                  <p><strong>Fase 1 — Indagini e notizia di reato.</strong> Dopo l’aggressione a Luca con un machete, la Polizia iscrive Kevin nel registro degli indagati per lesioni aggravate / tentato omicidio e gli notifica l’avviso di garanzia per gli accertamenti tecnici irripetibili sulla lama.</p>
+                  <p><strong>Fase 2 — Chiusura indagini e udienza preliminare.</strong> Il PM notifica l’avviso 415-bis e chiede il rinvio a giudizio; il GUP emette il decreto che fissa il dibattimento. In alternativa, la difesa chiede il rito abbreviato: decisione allo stato degli atti con lo sconto di un terzo.</p>
+                  <p><strong>Fase 3 — Dibattimento o abbreviato.</strong> Nel dibattimento si sentono testimoni, perito medico-legale e testi della difesa. Con l’abbreviato il GUP decide sui verbali e sui referti già nel fascicolo del PM.</p>
+                  <p><strong>Fase 4 — Sentenza.</strong> Il Tribunale condanna Kevin a 4 anni di reclusione nel rito ordinario; con l’abbreviato il GUP applica lo sconto di un terzo sulla pena base.</p>
+                </div>
+                <div class="space-y-2.5">
+                  <div class="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Roadmap civile: Mario contro Giulio (credito di 15.000 €)</div>
+                  <p><strong>Fase 0 — Mediazione.</strong> Il credito nasce da una locazione: Mario notifica l’invito in mediazione. Se si accordano, il verbale firmato è Titolo Esecutivo; se Giulio non si presenta o l’accordo fallisce, il verbale negativo soddisfa la condizione di procedibilità.</p>
+                  <p><strong>Fase 1 — Atti introduttivi.</strong> Mario notifica la citazione per l’udienza del 10 novembre, iscrive la causa a ruolo pagando il Contributo Unificato; Giulio deposita la comparsa entro i 70 giorni contestando la pretesa.</p>
+                  <p><strong>Fase 2 — Memorie 171-ter.</strong> Mario precisa i danni nella 1ª memoria e indica due testimoni nella 2ª; Giulio con la 3ª ne contesta la rilevanza.</p>
+                  <p><strong>Fase 3 — Udienza 183.</strong> Il Giudice ammette la prova testimoniale e nomina un CTU per stimare i danni.</p>
+                  <p><strong>Fase 4 — Istruttoria.</strong> I testimoni confermano il credito e il CTU deposita la perizia.</p>
+                  <p><strong>Fase 5 — Decisione.</strong> Nelle conclusionali (60 giorni) gli avvocati riassumono l’esito della CTU.</p>
+                  <p><strong>Fase 6 — Sentenza ed esecuzione.</strong> Giulio è condannato a pagare 15.000 €; non paga, quindi Mario notifica il precetto e pignora il suo conto corrente.</p>
+                </div>
+              </div>
+            </div>
+          </details>
         </div>
 
         <!-- Tabella Riepilogativa dei Termini Perentori (dal Manuale Cap. 9) -->
@@ -1119,10 +1229,11 @@
 
         <div class="relative">
           <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16Z"/></svg>
-          <input type="text" id="full-glossary-search" oninput="renderFullGlossary()" placeholder="Filtra nel glossario completo..."
+          <input type="text" id="full-glossary-search" oninput="renderFullGlossary()" placeholder="Filtra nel glossario completo (termine, articolo, parola chiave)..."
             class="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:border-amber-500" />
         </div>
 
+        <div id="full-glossary-count" class="text-xs font-semibold text-slate-500 dark:text-slate-400"></div>
         <div id="full-glossary-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </div>
 
@@ -1290,133 +1401,216 @@
   <!-- ===================================================================== -->
   <script>
     /* -----------------------------------------------------------------------
-       1. DATI STATICI (GLOSSARIO, ARTICOLI SALVAVITA, 11 TEMPLATE, MASSIME)
+       1. DATI STATICI (GLOSSARIO, ARTICOLI SALVAVITA, TEMPLATE, MASSIME)
        ----------------------------------------------------------------------- */
     const GLOSSARY_TERMS = [
       // --- TERMINI CHIAVE IN HOMEPAGE & BASE ---
-      { id: 'rg', term: 'R.G. / R.G.N.R. / R.G.Es.', cat: 'Telematico/Studio', home: true, ref: 'Cancelleria & Procura', desc: 'R.G. (Ruolo Generale) è la "targa" della pratica civile o penale dopo l'esercizio dell'azione. R.G.N.R. (Registro Generale Notizie di Reato, Mod. 21) identifica il fascicolo in Procura durante le indagini. R.G.Es. (Registro Generale Esecuzioni) identifica le procedure esecutive civili.', note: 'Percorso tipico: iscrizione a ruolo -> numero RG -> udienze e rinvii (stesso RG) -> sentenza (nuovo numero).' },
-      { id: 'pct', term: 'PCT & Domicilio Digitale', cat: 'Telematico/Studio', home: true, ref: 'D.M. 44/2011 & Art. 125 c.p.c.', desc: 'Il Processo Civile Telematico gestisce depositi e comunicazioni via PEC e PST. Il domicilio digitale coincide con la PEC del difensore risultante dal ReGIndE.', note: 'L'atto principale da depositare deve essere sempre un PDF nativo testuale firmato digitalmente.' },
-      { id: 'cartabia', term: 'Termini Cartabia 120/70 gg', cat: 'Civile', home: true, ref: 'Artt. 163-bis e 166 c.p.c.', desc: 'Nel rito ordinario riformato intercorrono almeno 120 giorni liberi tra la notifica della citazione e la prima udienza; il convenuto deve costituirsi almeno 70 giorni prima dell'udienza.', note: 'Le tre memorie integrative ex art. 171-ter scadono a -40, -20 e -10 giorni prima dell'udienza.' },
-      { id: 'cu', term: 'Contributo Unificato', cat: 'Telematico/Studio', home: true, ref: 'D.P.R. 115/2002', desc: 'Tributo obbligatorio per l'iscrizione a ruolo di una causa civile, calcolato per scaglioni di valore o per materia fissa, versato tramite PagoPA.', note: 'Oltre al CU, per la maggior parte delle iscrizioni a ruolo si versa l'anticipazione forfettaria da € 27,00.' },
-      { id: 'precetto', term: 'Titolo Esecutivo & Precetto', cat: 'Civile', home: true, ref: 'Artt. 474 e 480 c.p.c.', desc: 'Il Titolo Esecutivo (sentenza di condanna, decreto ingiuntivo definitivo, verbale di mediazione) abilita all'esecuzione forzata. L'Atto di Precetto è l'ultimo avviso formale dell'avvocato: intima di pagare entro almeno 10 giorni, pena pignoramento.', note: 'Il precetto ha una validità vitale di 90 giorni dalla notifica: decorso tale termine perde efficacia e va rinnovato.' },
-      { id: 'partecivile', term: 'Costituzione di Parte Civile', cat: 'Penale', home: true, ref: 'Artt. 74–78 c.p.p.', desc: 'Atto con cui la vittima/danneggiato entra nel processo penale (all'apertura dell'Udienza Preliminare o prima del dibattimento) per chiedere il risarcimento o una provvisionale.', note: 'La richiesta della pena detentiva spetta esclusivamente al PM; la Parte Civile tutela solo gli interessi risarcitori.' },
-      { id: 'art408', term: 'Archiviazione & Avviso art. 408 c.p.p.', cat: 'Penale', home: true, ref: 'Artt. 408–410 c.p.p.', desc: 'Richiesta del PM al GIP di chiudere le indagini quando l'accusa è infondata o mancano prove. La persona offesa avvisata può proporre opposizione indicando investigazioni suppletive.', note: 'Il termine è di 20 giorni (30 giorni per delitti commessi con violenza alla persona e furto in abitazione).' },
-      { id: 'fumus', term: 'Fumus Boni Iuris & Periculum in Mora', cat: 'Civile', home: true, ref: 'Procedimenti Cautelari (es. art. 700 c.p.c.)', desc: 'I due presupposti indispensabili per ottenere un provvedimento d'urgenza o un sequestro: Fumus = probabile fondatezza del diritto; Periculum = pericolo concreto che il ritardo causi un danno grave e irreparabile.', note: 'Regola dello studio: servono ENTRAMBI contemporaneamente per ottenere tutela cautelare.' },
+      { id: 'rg', term: 'R.G. / R.G.N.R. / R.G.Es.', cat: 'Telematico/Studio', home: true, ref: 'Cancelleria & Procura', desc: 'R.G. (Ruolo Generale) è la "targa" della pratica civile o penale dopo l’esercizio dell’azione. R.G.N.R. (Registro Generale Notizie di Reato, Mod. 21) identifica il fascicolo in Procura durante le indagini. R.G.Es. (Registro Generale Esecuzioni) identifica le procedure esecutive civili.', note: 'Percorso tipico: iscrizione a ruolo -> numero RG -> udienze e rinvii (stesso RG) -> sentenza (nuovo numero).' },
+      { id: 'pct', term: 'PCT & Domicilio Digitale', cat: 'Telematico/Studio', home: true, ref: 'D.M. 44/2011 & Art. 125 c.p.c.', desc: 'Il Processo Civile Telematico gestisce depositi e comunicazioni via PEC e PST. Il domicilio digitale coincide con la PEC del difensore risultante dal ReGIndE.', note: 'L’atto principale da depositare deve essere sempre un PDF nativo testuale firmato digitalmente.' },
+      { id: 'cartabia', term: 'Termini Cartabia 120/70 gg', cat: 'Civile', home: true, ref: 'Artt. 163-bis e 166 c.p.c.', desc: 'Nel rito ordinario riformato intercorrono almeno 120 giorni liberi tra la notifica della citazione e la prima udienza; il convenuto deve costituirsi almeno 70 giorni prima dell’udienza.', note: 'Le tre memorie integrative ex art. 171-ter scadono a -40, -20 e -10 giorni prima dell’udienza.' },
+      { id: 'cu', term: 'Contributo Unificato', cat: 'Telematico/Studio', home: true, ref: 'D.P.R. 115/2002', desc: 'Tributo obbligatorio per l’iscrizione a ruolo di una causa civile, calcolato per scaglioni di valore o per materia fissa, versato tramite PagoPA.', note: 'Oltre al CU, per la maggior parte delle iscrizioni a ruolo si versa l’anticipazione forfettaria da € 27,00.' },
+      { id: 'precetto', term: 'Titolo Esecutivo & Precetto', cat: 'Esecuzione', home: true, ref: 'Artt. 474 e 480 c.p.c.', desc: 'Il Titolo Esecutivo (sentenza di condanna, decreto ingiuntivo definitivo, verbale di mediazione) abilita all’esecuzione forzata. L’Atto di Precetto è l’ultimo avviso formale dell’avvocato: intima di pagare entro almeno 10 giorni, pena pignoramento.', note: 'Il precetto ha una validità vitale di 90 giorni dalla notifica: decorso tale termine perde efficacia e va rinnovato.' },
+      { id: 'partecivile', term: 'Costituzione di Parte Civile', cat: 'Penale', home: true, ref: 'Artt. 74–78 c.p.p.', desc: 'Atto con cui la vittima/danneggiato entra nel processo penale (all’apertura dell’Udienza Preliminare o prima del dibattimento) per chiedere il risarcimento o una provvisionale.', note: 'La richiesta della pena detentiva spetta esclusivamente al PM; la Parte Civile tutela solo gli interessi risarcitori.' },
+      { id: 'art408', term: 'Archiviazione & Avviso art. 408 c.p.p.', cat: 'Penale', home: true, ref: 'Artt. 408–410 c.p.p.', desc: 'Richiesta del PM al GIP di chiudere le indagini quando l’accusa è infondata o mancano prove. La persona offesa avvisata può proporre opposizione indicando investigazioni suppletive.', note: 'Il termine è di 20 giorni (30 giorni per delitti commessi con violenza alla persona e furto in abitazione).' },
+      { id: 'fumus', term: 'Fumus Boni Iuris & Periculum in Mora', cat: 'Civile', home: true, ref: 'Procedimenti Cautelari (es. art. 700 c.p.c.)', desc: 'I due presupposti indispensabili per ottenere un provvedimento d’urgenza o un sequestro: Fumus = probabile fondatezza del diritto; Periculum = pericolo concreto che il ritardo causi un danno grave e irreparabile.', note: 'Regola dello studio: servono ENTRAMBI contemporaneamente per ottenere tutela cautelare.' },
 
       // --- TERMINI DAL MANUALE DI SOPRAVVIVENZA & APPROFONDIMENTI ---
       { id: 'sostanziale_proc', term: 'Codici Sostanziali vs Codici di Procedura', cat: 'Telematico/Studio', home: false, ref: 'Manuale Cap. 1.1', desc: 'Il Codice Sostanziale (c.c. / c.p.) risponde a "cosa dice la legge?" (diritti, doveri, illeciti, reati, pene). Il Codice di Procedura (c.p.c. / c.p.p.) risponde a "come si fa il processo?" (competenza, termini, forme degli atti, prove).', note: 'In udienza e negli atti vanno sempre coordinati: norma sostanziale per il diritto + norma processuale per il rimedio.' },
       { id: 'giudicato', term: 'Passaggio in Giudicato', cat: 'Civile', home: false, ref: 'Art. 324 c.p.c. & Art. 648 c.p.p.', desc: 'Condizione di una sentenza (o decreto ingiuntivo non opposto) che non è più impugnabile con i mezzi ordinari: diventa definitiva e fa stato ad ogni effetto tra le parti.', note: 'In 1° e 2° grado si entra nel merito dei fatti; in 3° grado (Cassazione) si controlla solo la corretta applicazione della legge.' },
       { id: 'competenza_gdp_trib', term: 'Competenza Giudice di Pace vs Tribunale', cat: 'Civile', home: false, ref: 'Artt. 7 e 9 c.p.c. (Manuale Cap. 1.2)', desc: 'Giudice di Pace: cause su beni mobili fino a € 10.000; incidenti stradali fino a € 25.000; sempre competente per multe, uso servizi condominiali e immissioni. Tribunale: cause oltre tali limiti e sempre competente per lavoro, famiglia, stato delle persone ed eredità.', note: 'Monocratico = 1 magistrato (cause/reati meno gravi); Collegiale = 3 magistrati (cause/reati più gravi).' },
-      { id: 'citazione_ricorso', term: 'Atto di Citazione vs Ricorso', cat: 'Civile', home: false, ref: 'Artt. 163 e 281-undecies c.p.c.', desc: 'Atto di Citazione (rito ordinario): l'Attore notifica prima al Convenuto fissando già la data d'udienza, poi iscrive a ruolo. Ricorso (riti speciali/urgenza/GdP): il Ricorrente deposita prima in Tribunale e il Giudice fissa l'udienza con decreto da notificare al Resistente.', note: 'Parti: Attore vs Convenuto (Citazione); Ricorrente vs Resistente (Ricorso).' },
-      { id: 'difesa_patrocinio', term: 'Avvocato di Fiducia, d'Ufficio & Gratuito Patrocinio', cat: 'Penale', home: false, ref: 'Art. 97 c.p.p. & D.P.R. 115/2002', desc: 'Avvocato di fiducia: scelto liberamente dalla parte. Avvocato d'ufficio: nominato dallo Stato per garantire la difesa tecnica nel penale (va comunque pagato dal cliente, salvo gratuito patrocinio). Gratuito patrocinio: assistenza legale a carico dello Stato per i non abbienti.', note: 'Non confondere mai l'avvocato d'ufficio con il gratuito patrocinio!' },
+      { id: 'citazione_ricorso', term: 'Atto di Citazione vs Ricorso', cat: 'Civile', home: false, ref: 'Artt. 163 e 281-undecies c.p.c.', desc: 'Atto di Citazione (rito ordinario): l’Attore notifica prima al Convenuto fissando già la data d’udienza, poi iscrive a ruolo. Ricorso (riti speciali/urgenza/GdP): il Ricorrente deposita prima in Tribunale e il Giudice fissa l’udienza con decreto da notificare al Resistente.', note: 'Parti: Attore vs Convenuto (Citazione); Ricorrente vs Resistente (Ricorso).' },
+      { id: 'difesa_patrocinio', term: 'Avvocato di Fiducia, d’Ufficio & Gratuito Patrocinio', cat: 'Penale', home: false, ref: 'Art. 97 c.p.p. & D.P.R. 115/2002', desc: 'Avvocato di fiducia: scelto liberamente dalla parte. Avvocato d’ufficio: nominato dallo Stato per garantire la difesa tecnica nel penale (va comunque pagato dal cliente, salvo gratuito patrocinio). Gratuito patrocinio: assistenza legale a carico dello Stato per i non abbienti.', note: 'Non confondere mai l’avvocato d’ufficio con il gratuito patrocinio!' },
       { id: 'sanzione_ammenda_multa', term: 'Sanzione, Ammenda e Multa', cat: 'Penale', home: false, ref: 'Artt. 17–26 c.p. (Manuale Cap. 1.4)', desc: 'Sanzione: termine generale per qualsiasi conseguenza negativa di una violazione. Ammenda: pena pecuniaria penale per le contravvenzioni (reati meno gravi). Multa: pena pecuniaria penale per i delitti (reati più gravi).', note: 'Le "multe" stradali nel linguaggio comune sono tecnicamente sanzioni amministrative pecuniarie.' },
-      { id: 'note127ter', term: 'Note ex art. 127-ter c.p.c. (Trattazione Scritta)', cat: 'Civile', home: false, ref: 'Art. 127-ter c.p.c.', desc: 'Lo "smart working" delle udienze: sostituisce la comparizione fisica con il deposito telematico di brevi note scritte (1-2 pagine) entro un termine perentorio, purché non servano testimoni o discussione orale obbligatoria.', note: 'Sono un "camaleonte" processuale: non si possono inserire prove nuove rispetto alla fase in corso.' },
+      { id: 'note127ter', term: 'Note ex art. 127-ter c.p.c. (Trattazione Scritta)', cat: 'Civile', home: false, ref: 'Art. 127-ter c.p.c.', desc: 'Lo "smart working" delle udienze: sostituisce la comparizione fisica con il deposito telematico di brevi note scritte (1-2 pagine) entro un termine perentorio, purché non servano testimoni o discussione orale obbligatoria.', note: 'Sono un "camaleonte" processuale: prendono la forma dell’udienza che sostituiscono e non si possono inserire prove nuove. Esempi: udienza ex art. 183 (“mi riporto ai miei atti e chiedo l’ammissione delle prove”), udienze di mero rinvio (problemi di notifica, nomina CTU), precisazione delle conclusioni (oggi il 90% si fa così).' },
       { id: 'mem171', term: 'Memorie Integrative ex art. 171-ter c.p.c.', cat: 'Civile', home: false, ref: 'Art. 171-ter c.p.c.', desc: '3 giri di memorie scritte prima della 1ª udienza: a -40 giorni (precisazioni domande/eccezioni), -20 giorni (repliche e mezzi di prova/testi) e -10 giorni (prova contraria). Congelano il quadro processuale (preclusioni).', note: 'I termini a ritroso che cadono di sabato o festivo si anticipano al giorno feriale precedente.' },
-      { id: 'inibitoria', term: 'Istanza di Inibitoria (art. 283 c.p.c.)', cat: 'Civile', home: false, ref: 'Art. 283 c.p.c.', desc: 'Poiché la sentenza di 1° grado è provvisoriamente esecutiva, chi propone appello può chiedere alla Corte d'Appello di sospenderne l'efficacia esecutiva dimostrando gravi e fondati motivi (periculum in mora).', note: 'La Corte decide alla prima udienza con Ordinanza sull'inibitoria.' },
+      { id: 'inibitoria', term: 'Istanza di Inibitoria (art. 283 c.p.c.)', cat: 'Civile', home: false, ref: 'Art. 283 c.p.c.', desc: 'Poiché la sentenza di 1° grado è provvisoriamente esecutiva, chi propone appello può chiedere alla Corte d’Appello di sospenderne l’efficacia esecutiva dimostrando gravi e fondati motivi (periculum in mora).', note: 'La Corte decide alla prima udienza con Ordinanza sull’inibitoria.' },
       { id: 'atp', term: 'ATP (Accertamento Tecnico Preventivo)', cat: 'Civile', home: false, ref: 'Art. 696 e 696-bis c.p.c.', desc: '"Causa lampo" preventiva: si chiede al Giudice la nomina immediata di un perito per verificare lo stato di luoghi, cose o persone prima che la situazione cambi o le prove spariscano.', note: 'Nella versione ex art. 696-bis c.p.c. ha anche finalità conciliativa.' },
-      { id: 'decreto_ingiuntivo', term: 'Decreto Ingiuntivo & Opposizione (art. 645 c.p.c.)', cat: 'Civile', home: false, ref: 'Artt. 633 e 645 c.p.c.', desc: 'Ordine di pagamento emesso dal Giudice inaudita altera parte su prova scritta forte (fattura, contratto). Il debitore ha 40 giorni tassativi dalla notifica per opporsi, trasformandolo in causa ordinaria.', note: 'Nell'opposizione il debitore è "attore formale", ma il creditore resta "attore sostanziale" con l'onere della prova.' },
-      { id: 'opposizione_esec', term: 'Opposizione agli Atti Esecutivi (art. 617 c.p.c.)', cat: 'Civile', home: false, ref: 'Art. 617 c.p.c.', desc: 'Rimedio con cui si contesta la regolarità formale del processo esecutivo (il "come", non il "se" si ha diritto di procedere), chiedendo la nullità di un atto viziato da errori procedurali.', note: 'Va proposta nel termine perentorio di 20 giorni dal compimento o conoscenza dell'atto viziato.' },
-      { id: 'caparra', term: 'Caparra Confirmatoria vs Penitenziale', cat: 'Civile', home: false, ref: 'Artt. 1385 e 1386 c.c.', desc: 'Confirmatoria (1385 c.c.): rafforza l'impegno; se chi la dà è inadempiente l'altro recede trattenendola, se inadempiente chi l'ha ricevuta restituisce il doppio (salva esecuzione/risoluzione). Penitenziale (1386 c.c.): corrispettivo pattuito per il diritto di recesso senza altro risarcimento.', note: 'Distinzione classica in pareri e contratti preliminari.' },
+      { id: 'decreto_ingiuntivo', term: 'Decreto Ingiuntivo & Opposizione (art. 645 c.p.c.)', cat: 'Civile', home: false, ref: 'Artt. 633 e 645 c.p.c.', desc: 'Ordine di pagamento emesso dal Giudice inaudita altera parte su prova scritta forte (fattura, contratto). Il debitore ha 40 giorni tassativi dalla notifica per opporsi, trasformandolo in causa ordinaria.', note: 'Nell’opposizione il debitore è "attore formale", ma il creditore resta "attore sostanziale" con l’onere della prova.' },
+      { id: 'opposizione_esec', term: 'Opposizione agli Atti Esecutivi (art. 617 c.p.c.)', cat: 'Esecuzione', home: false, ref: 'Art. 617 c.p.c.', desc: 'Rimedio con cui si contesta la regolarità formale del processo esecutivo (il "come", non il "se" si ha diritto di procedere), chiedendo la nullità di un atto viziato da errori procedurali.', note: 'Va proposta nel termine perentorio di 20 giorni dal compimento o conoscenza dell’atto viziato.' },
+      { id: 'caparra', term: 'Caparra Confirmatoria vs Penitenziale', cat: 'Civile', home: false, ref: 'Artt. 1385 e 1386 c.c.', desc: 'Confirmatoria (1385 c.c.): rafforza l’impegno; se chi la dà è inadempiente l’altro recede trattenendola, se inadempiente chi l’ha ricevuta restituisce il doppio (salva esecuzione/risoluzione). Penitenziale (1386 c.c.): corrispettivo pattuito per il diritto di recesso senza altro risarcimento.', note: 'Distinzione classica in pareri e contratti preliminari.' },
       { id: 'culpa_vig_elig', term: 'Culpa in Vigilando & Culpa in Eligendo', cat: 'Civile', home: false, ref: 'Artt. 2048 e 2049 c.c.', desc: 'Culpa in vigilando: responsabilità per omesso controllo su soggetti sottoposti a sorveglianza (es. scuola/genitori su minori). Culpa in eligendo: responsabilità per aver scelto collaboratori/dipendenti che cagionano danni nello svolgimento delle mansioni.', note: 'Fondano ipotesi di responsabilità aggravata o oggettiva.' },
-      { id: 'ctu_ctp', term: 'C.T.U. & C.T.P.', cat: 'Civile', home: false, ref: 'Artt. 61 e 201 c.p.c.', desc: 'C.T.U. (Consulente Tecnico d'Ufficio): perito neutrale nominato dal Giudice che giura di adempiere fedelmente. C.T.P. (Consulente Tecnico di Parte): esperto nominato dall'avvocato per affiancare il cliente, controllare il CTU e presentare osservazioni.', note: 'Le osservazioni del CTP alla bozza di CTU sono decisive per orientare la decisione finale.' },
-      { id: 'visura_ipotecaria', term: 'Visura Ipotecaria', cat: 'Civile', home: false, ref: 'Art. 498 c.p.c. & Registri Immobiliari', desc: 'Documento dell'Agenzia delle Entrate che fotografa la storia giuridica di un immobile o patrimonio: trascrizioni (vendite, pignoramenti), iscrizioni (ipoteche) e annotazioni (cancellazioni).', note: 'Indispensabile nelle esecuzioni immobiliari per individuare i creditori iscritti da avvisare ex art. 498 c.p.c.' },
+      { id: 'ctu_ctp', term: 'C.T.U. & C.T.P.', cat: 'Civile', home: false, ref: 'Artt. 61 e 201 c.p.c.', desc: 'C.T.U. (Consulente Tecnico d’Ufficio): perito neutrale nominato dal Giudice che giura di adempiere fedelmente. C.T.P. (Consulente Tecnico di Parte): esperto nominato dall’avvocato per affiancare il cliente, controllare il CTU e presentare osservazioni.', note: 'Le osservazioni del CTP alla bozza di CTU sono decisive per orientare la decisione finale.' },
+      { id: 'visura_ipotecaria', term: 'Visura Ipotecaria', cat: 'Esecuzione', home: false, ref: 'Art. 498 c.p.c. & Registri Immobiliari', desc: 'Documento dell’Agenzia delle Entrate che fotografa la storia giuridica di un immobile o patrimonio: trascrizioni (vendite, pignoramenti), iscrizioni (ipoteche) e annotazioni (cancellazioni).', note: 'Indispensabile nelle esecuzioni immobiliari per individuare i creditori iscritti da avvisare ex art. 498 c.p.c.' },
       { id: 'mediazione', term: 'Mediazione (Obbligatoria, Facoltativa, Demandata, Contrattuale)', cat: 'Civile', home: false, ref: 'D.Lgs. 28/2010 (Manuale Cap. 6.2)', desc: 'Obbligatoria: condizione di procedibilità ex lege (condominio, locazioni, risarcimento danno sanitario/diffamazione, successioni). Facoltativa: scelta dalle parti. Demandata: ordinata dal Giudice in corso di causa. Contrattuale: prevista da clausola del contratto.', note: 'Il verbale di accordo sottoscritto dagli avvocati costituisce Titolo Esecutivo.' },
-      { id: 'negoziazione', term: 'Negoziazione Assistita', cat: 'Civile', home: false, ref: 'D.L. 132/2014', desc: 'Procedura stragiudiziale tramite avvocati obbligatoria per risarcimento danni da circolazione stradale e pagamento somme fino a € 50.000.', note: 'L'invito alla negoziazione interrompe la prescrizione.' },
-      { id: 'contumacia', term: 'Contumacia', cat: 'Civile', home: false, ref: 'Artt. 290–294 c.p.c.', desc: 'Condizione della parte regolarmente citata che non si costituisce in giudizio. Non equivale ad ammissione dei fatti: l'attore deve comunque provare la fondatezza della domanda.', note: 'Alcuni atti (domande nuove, interrogatorio formale) vanno notificati personalmente al contumace.' },
+      { id: 'negoziazione', term: 'Negoziazione Assistita', cat: 'Civile', home: false, ref: 'D.L. 132/2014', desc: 'Procedura stragiudiziale tramite avvocati obbligatoria per risarcimento danni da circolazione stradale e pagamento somme fino a € 50.000.', note: 'L’invito alla negoziazione interrompe la prescrizione.' },
+      { id: 'contumacia', term: 'Contumacia', cat: 'Civile', home: false, ref: 'Artt. 290–294 c.p.c.', desc: 'Condizione della parte regolarmente citata che non si costituisce in giudizio. Non equivale ad ammissione dei fatti: l’attore deve comunque provare la fondatezza della domanda.', note: 'Alcuni atti (domande nuove, interrogatorio formale) vanno notificati personalmente al contumace.' },
       { id: 'giudiziale_stragiud', term: 'Giudiziale vs Stragiudiziale', cat: 'Telematico/Studio', home: false, ref: 'Manuale Cap. 10', desc: 'Giudiziale: attività svolta dinanzi a un Giudice in un processo. Stragiudiziale: attività svolta fuori dal Tribunale (diffide, contratti, pareri legali, transazioni, mediazioni).', note: 'Una buona diffida o transazione stragiudiziale evita spesso anni di causa.' },
-      { id: 'relata_notifica', term: 'Notificazione & Relata di Notifica', cat: 'Telematico/Studio', home: false, ref: 'Artt. 137 ss. c.p.c. & L. 53/1994', desc: 'La notificazione è la consegna formale di un atto al destinatario tramite Ufficiale Giudiziario o PEC per garantire il contraddittorio. La relata di notifica è la certificazione che attesta data, luogo e modalità dell'avvenuta consegna.', note: 'Nella notifica PEC in proprio la relata è redatta e firmata digitalmente dall'avvocato.' },
-      { id: 'procura', term: 'Procura alle Liti & Mandato in Calce', cat: 'Telematico/Studio', home: false, ref: 'Art. 83 c.p.c. & Art. 100 c.p.p.', desc: 'Il "permesso" firmato dal cliente con cui conferisce al difensore il potere di rappresentarlo e difenderlo in giudizio, con autentica della firma da parte dell'avvocato. Si dice "in calce" quando è apposta alla fine dell'atto.', note: 'Nel PCT si scansiona con firma autografa del cliente e firma digitale del difensore (o firma digitale di entrambi).' },
-      { id: 'termine_perentorio', term: 'Termine Perentorio', cat: 'Civile', home: false, ref: 'Art. 152 c.p.c.', desc: 'Scadenza vitale stabilita a pena di decadenza: se viene superata senza compiere l'atto, si perde definitivamente il potere processuale (es. appello, opposizione a D.I., lista testi). Non è prorogabile.', note: 'Segna sempre i termini perentori con doppio alert in agenda.' },
-      { id: 'mi_rimetto', term: 'Formule di Udienza: "Mi rimetto al Giudice" & "Ex art."', cat: 'Telematico/Studio', home: false, ref: 'Prassi d'Aula (Manuale Cap. 10)', desc: '"Mi rimetto al Giudice" (o "a giustizia"): formula elegante per dichiarare di non opporsi a una richiesta lasciando la valutazione al magistrato. "Ex art.": locuzione latina che significa "ai sensi dell'articolo...".', note: 'In udienza usa sempre un linguaggio sintetico, formale e preciso.' },
-      { id: 'avvocatura_stato', term: 'Avvocatura dello Stato', cat: 'Telematico/Studio', home: false, ref: 'R.D. 1611/1933', desc: 'Organo legale che rappresenta e difende in giudizio le Amministrazioni dello Stato (Ministeri, Agenzie fiscali) sia nelle cause civili/amministrative che per chiedere il risarcimento dei danni nei processi penali.', note: 'Quando citi un Ministero, la notifica va eseguita presso l'Avvocatura Distrettuale dello Stato competente.' },
+      { id: 'relata_notifica', term: 'Notificazione & Relata di Notifica', cat: 'Telematico/Studio', home: false, ref: 'Artt. 137 ss. c.p.c. & L. 53/1994', desc: 'La notificazione è la consegna formale di un atto al destinatario tramite Ufficiale Giudiziario o PEC per garantire il contraddittorio. La relata di notifica è la certificazione che attesta data, luogo e modalità dell’avvenuta consegna.', note: 'Nella notifica PEC in proprio la relata è redatta e firmata digitalmente dall’avvocato.' },
+      { id: 'procura', term: 'Procura alle Liti & Mandato in Calce', cat: 'Telematico/Studio', home: false, ref: 'Art. 83 c.p.c. & Art. 100 c.p.p.', desc: 'Il "permesso" firmato dal cliente con cui conferisce al difensore il potere di rappresentarlo e difenderlo in giudizio, con autentica della firma da parte dell’avvocato. Si dice "in calce" quando è apposta alla fine dell’atto.', note: 'Nel PCT si scansiona con firma autografa del cliente e firma digitale del difensore (o firma digitale di entrambi).' },
+      { id: 'termine_perentorio', term: 'Termine Perentorio', cat: 'Civile', home: false, ref: 'Art. 152 c.p.c.', desc: 'Scadenza vitale stabilita a pena di decadenza: se viene superata senza compiere l’atto, si perde definitivamente il potere processuale (es. appello, opposizione a D.I., lista testi). Non è prorogabile.', note: 'Segna sempre i termini perentori con doppio alert in agenda.' },
+      { id: 'mi_rimetto', term: 'Formule di Udienza: "Mi rimetto al Giudice" & "Ex art."', cat: 'Telematico/Studio', home: false, ref: 'Prassi d’Aula (Manuale Cap. 10)', desc: '"Mi rimetto al Giudice" (o "a giustizia"): formula elegante per dichiarare di non opporsi a una richiesta lasciando la valutazione al magistrato. "Ex art.": locuzione latina che significa "ai sensi dell’articolo...".', note: 'In udienza usa sempre un linguaggio sintetico, formale e preciso.' },
+      { id: 'avvocatura_stato', term: 'Avvocatura dello Stato', cat: 'Telematico/Studio', home: false, ref: 'R.D. 1611/1933', desc: 'Organo legale che rappresenta e difende in giudizio le Amministrazioni dello Stato (Ministeri, Agenzie fiscali) sia nelle cause civili/amministrative che per chiedere il risarcimento dei danni nei processi penali.', note: 'Quando citi un Ministero, la notifica va eseguita presso l’Avvocatura Distrettuale dello Stato competente.' },
 
       // --- TERMINI PENALI DAL MANUALE ---
-      { id: 'informazione_garanzia', term: 'Informazione di Garanzia (art. 369 c.p.p.)', cat: 'Penale', home: false, ref: 'Art. 369 c.p.p. (Manuale Cap. 3)', desc: 'Non è una condanna né un'accusa definitiva: è la comunicazione con cui il PM avvisa l'indagato che si procede nei suoi confronti, inviata quando deve compiersi un atto garantito a cui il difensore ha diritto di assistere (es. perquisizione, accertamento irripetibile).', note: 'Invita l'indagato a nominare un difensore di fiducia.' },
-      { id: 'denuncia_querela', term: 'Denuncia, Querela & Condizioni di Procedibilità', cat: 'Penale', home: false, ref: 'Artt. 333 e 336 c.p.p.', desc: 'Denuncia: segnala reati perseguibili d'ufficio (chiunque può presentarla). Querela: dichiarazione con cui la persona offesa chiede la punizione per reati non procedibili d'ufficio (di regola entro 3 mesi dalla notizia del fatto).', note: 'Senza querela (o istanza/richiesta/autorizzazione), l'azione penale non può proseguire.' },
-      { id: 'indagato_imputato', term: 'Indagato vs Imputato', cat: 'Penale', home: false, ref: 'Art. 60 c.p.p.', desc: 'Indagato (persona sottoposta alle indagini): durante la fase delle indagini preliminari in Procura. Imputato: dal momento in cui il PM esercita l'azione penale (es. richiesta di rinvio a giudizio o citazione diretta).', note: 'All'indagato si estendono comunque tutte le garanzie e i diritti dell'imputato (art. 61 c.p.p.).' },
-      { id: 'gip_gup', term: 'G.I.P. vs G.U.P.', cat: 'Penale', home: false, ref: 'Artt. 328 e 416 c.p.p.', desc: 'G.I.P. (Giudice per le Indagini Preliminari): interviene su richiesta durante le indagini con funzione di garanzia (misure cautelari, intercettazioni, incidente probatorio, archiviazione). G.U.P. (Giudice dell'Udienza Preliminare): filtra la richiesta di rinvio a giudizio emettendo sentenza di non luogo a procedere o decreto che dispone il giudizio.', note: 'GIP e GUP non possono essere la stessa persona fisica nel medesimo procedimento (incompatibilità).' },
-      { id: 'art415bis', term: 'Avviso Conclusione Indagini (art. 415-bis c.p.p.)', cat: 'Penale', home: false, ref: 'Art. 415-bis c.p.p.', desc: 'Notificato all'indagato e al difensore prima della richiesta di rinvio a giudizio: mette a disposizione l'intero fascicolo delle indagini e concede 20 giorni per memorie, documenti, indagini difensive o interrogatorio.', note: 'È il momento chiave per valutare riti alternativi o chiedere l'archiviazione prima del processo.' },
-      { id: 'decreto_penale', term: 'Decreto Penale di Condanna (Opposizione 15 gg)', cat: 'Penale', home: false, ref: 'Artt. 459–461 c.p.p.', desc: 'Rito speciale per reati minori puniti con sola pena pecuniaria: il GIP condanna senza udienza con riduzione della pena fino alla metà. L'imputato ha 15 giorni tassativi per proporre opposizione.', note: 'Con l'opposizione si può chiedere giudizio immediato, abbreviato, patteggiamento o oblazione.' },
-      { id: 'riti_alternativi', term: 'Riti Alternativi: Abbreviato, Patteggiamento, Messa alla Prova', cat: 'Penale', home: false, ref: 'Artt. 438, 444 c.p.p. & Art. 168-bis c.p.', desc: 'Giudizio Abbreviato: decisione allo stato degli atti senza dibattimento, con sconto fisso di 1/3 della pena in caso di condanna. Patteggiamento: accordo sulla pena tra difesa e PM con sconto fino a 1/3. Messa alla Prova: sospensione del processo con lavori di pubblica utilità; se ha esito positivo estingue il reato.', note: 'Vanno chiesti prima della conclusione dell'udienza preliminare (o in apertura del dibattimento nei riti diretti).' },
-      { id: 'oblazione_riparatorie', term: 'Oblazione & Condotte Riparatorie', cat: 'Penale', home: false, ref: 'Artt. 162, 162-bis e 162-ter c.p.', desc: 'Oblazione: causa di estinzione delle contravvenzioni mediante pagamento volontario di una somma prima dell'apertura del dibattimento. Condotte riparatorie (162-ter c.p.): estinzione dei reati a querela remissibile tramite integrale risarcimento/riparazione del danno.', note: 'Strumenti difensivi rapidi per evitare condanne penali e macchie sul casellario.' },
-      { id: 'lista_testi', term: 'Lista Testimoniale (7 giorni liberi)', cat: 'Penale', home: false, ref: 'Art. 468 c.p.p.', desc: 'Elenco dei testimoni, periti e consulenti tecnici che le parti intendono sentire in dibattimento, con indicazione delle circostanze su cui verterà l'esame. Va depositata almeno 7 giorni liberi prima dell'udienza.', note: '7 giorni liberi = non si conta né il giorno del deposito né quello dell'udienza. A pena di inammissibilità!' },
-      { id: 'nemo_tenetur', term: 'Nemo Tenetur Se Detegere & Istruzione Dibattimentale', cat: 'Penale', home: false, ref: 'Artt. 496–503 c.p.p.', desc: 'Nessuno è obbligato ad autoincriminarsi: l'esame dell'imputato è facoltativo e il suo silenzio non può essere valutato contro di lui. Ordine fisso prove: 1) Testi PM; 2) Controesame Difesa; 3) Testi Difesa; 4) Controesame PM; 5) Esame imputato.', note: 'Nella discussione finale l'imputato ha sempre diritto all'ultima parola prima che il giudice si ritiri.' },
-      { id: 'sospensione_condizionale', term: 'Sospensione Condizionale della Pena', cat: 'Penale', home: false, ref: 'Artt. 163–168 c.p.', desc: 'Sospende l'esecuzione della pena per condanne fino a 2 anni (3 anni minori; 2 anni e 6 mesi under 21 / over 70) se il giudice presume che il reo si asterrà dal commettere ulteriori reati. Dura 5 anni per i delitti e 2 anni per le contravvenzioni: se non si commettono nuovi reati, il reato si estingue.', note: 'Per pene residue fino a 4 anni si può chiedere al Tribunale di Sorveglianza una misura alternativa (es. affidamento in prova).' },
-      { id: 'posizione_garanzia', term: 'Posizione di Garanzia (Art. 40, cpv., c.p.)', cat: 'Penale', home: false, ref: 'Art. 40, co. 2, c.p. (Manuale Cap. 10)', desc: '"Non impedire un evento che si ha l'obbligo giuridico di impedire equivale a cagionarlo" (reati omissivi impropri). Si distingue in Obbligo di Protezione (tutelare un soggetto fragile, es. medico-paziente, genitori-figli) e Obbligo di Controllo (neutralizzare fonti di pericolo, es. proprietario di animale o immobile pericolante).', note: 'Concetto fondamentale nella redazione di pareri penali su colpa medica o infortuni.' },
-      { id: 'elem_ogg_sogg', term: 'Elemento Oggettivo & Elemento Soggettivo del Reato', cat: 'Penale', home: false, ref: 'Artt. 42 e 43 c.p.', desc: 'Elemento Oggettivo: ciò che accade nel mondo reale (condotta attiva o omissiva + evento + nesso di causalità). Elemento Soggettivo: l'atteggiamento psicologico dell'agente (dolo = volontà; colpa = negligenza, imprudenza, imperizia o inosservanza di leggi; preterintenzione).', note: 'Nel penale la colpa è l'eccezione (deve essere prevista espressamente dalla legge); nel civile la colpa è la regola (art. 2043 c.c.).' },
-      { id: 'capo_imputazione', term: 'Capo d'Imputazione', cat: 'Penale', home: false, ref: 'Art. 417 c.p.p.', desc: 'Enunciazione formale del fatto contestato dal PM all'imputato: contiene generalità, descrizione chiara del fatto storico, articoli di legge violati, circostanze aggravanti e indicazione di tempo e luogo del commesso reato.', note: 'Delimita l'oggetto del processo (principio di correlazione tra accusa e sentenza).' },
-      { id: 'fonti_confidenziali', term: 'Fonti Confidenziali (Art. 203 c.p.p.)', cat: 'Penale', home: false, ref: 'Artt. 195 e 203 c.p.p.', desc: 'Soggetti estranei alle forze dell'ordine che forniscono notizie riservate agli investigatori. Servono solo come spunto investigativo: non hanno valore di prova in dibattimento e la polizia non può deporre sul loro contenuto se non ne rivela il nome.', note: 'Tutela del principio del contraddittorio nella formazione della prova.' },
-      { id: 'tradurre_detenuto', term: 'Tradurre (un detenuto) & Forze dell'Ordine / Pubbliche', cat: 'Penale', home: false, ref: 'Manuale Cap. 10', desc: 'Tradurre: scortare o trasferire fisicamente un detenuto dal carcere al tribunale (eseguito dalla Polizia Penitenziaria su ordine del Giudice). Forze dell'Ordine: Polizia di Stato, Carabinieri, Guardia di Finanza, Polizia Penitenziaria. Forze Pubbliche: include anche Vigili del Fuoco, Polizia Locale e Guardia Costiera.', note: 'Terminologia tecnica ricorrente nei verbali d'udienza penale.' },
+      { id: 'informazione_garanzia', term: 'Informazione di Garanzia (art. 369 c.p.p.)', cat: 'Penale', home: false, ref: 'Art. 369 c.p.p. (Manuale Cap. 3)', desc: 'Non è una condanna né un’accusa definitiva: è la comunicazione con cui il PM avvisa l’indagato che si procede nei suoi confronti, inviata quando deve compiersi un atto garantito a cui il difensore ha diritto di assistere (es. perquisizione, accertamento irripetibile).', note: 'Invita l’indagato a nominare un difensore di fiducia.' },
+      { id: 'denuncia_querela', term: 'Denuncia, Querela & Condizioni di Procedibilità', cat: 'Penale', home: false, ref: 'Artt. 333 e 336 c.p.p.', desc: 'Denuncia: segnala reati perseguibili d’ufficio (chiunque può presentarla). Querela: dichiarazione con cui la persona offesa chiede la punizione per reati non procedibili d’ufficio (di regola entro 3 mesi dalla notizia del fatto).', note: 'Senza querela (o istanza/richiesta/autorizzazione), l’azione penale non può proseguire.' },
+      { id: 'indagato_imputato', term: 'Indagato vs Imputato', cat: 'Penale', home: false, ref: 'Art. 60 c.p.p.', desc: 'Indagato (persona sottoposta alle indagini): durante la fase delle indagini preliminari in Procura. Imputato: dal momento in cui il PM esercita l’azione penale (es. richiesta di rinvio a giudizio o citazione diretta).', note: 'All’indagato si estendono comunque tutte le garanzie e i diritti dell’imputato (art. 61 c.p.p.).' },
+      { id: 'gip_gup', term: 'G.I.P. vs G.U.P.', cat: 'Penale', home: false, ref: 'Artt. 328 e 416 c.p.p.', desc: 'G.I.P. (Giudice per le Indagini Preliminari): interviene su richiesta durante le indagini con funzione di garanzia (misure cautelari, intercettazioni, incidente probatorio, archiviazione). G.U.P. (Giudice dell’Udienza Preliminare): filtra la richiesta di rinvio a giudizio emettendo sentenza di non luogo a procedere o decreto che dispone il giudizio.', note: 'GIP e GUP non possono essere la stessa persona fisica nel medesimo procedimento (incompatibilità).' },
+      { id: 'art415bis', term: 'Avviso Conclusione Indagini (art. 415-bis c.p.p.)', cat: 'Penale', home: false, ref: 'Art. 415-bis c.p.p.', desc: 'Notificato all’indagato e al difensore prima della richiesta di rinvio a giudizio: mette a disposizione l’intero fascicolo delle indagini e concede 20 giorni per memorie, documenti, indagini difensive o interrogatorio.', note: 'È il momento chiave per valutare riti alternativi o chiedere l’archiviazione prima del processo.' },
+      { id: 'decreto_penale', term: 'Decreto Penale di Condanna (Opposizione 15 gg)', cat: 'Penale', home: false, ref: 'Artt. 459–461 c.p.p.', desc: 'Rito speciale per reati minori puniti con sola pena pecuniaria: il GIP condanna senza udienza con riduzione della pena fino alla metà. L’imputato ha 15 giorni tassativi per proporre opposizione.', note: 'Con l’opposizione si può chiedere giudizio immediato, abbreviato, patteggiamento o oblazione.' },
+      { id: 'riti_alternativi', term: 'Riti Alternativi: Abbreviato, Patteggiamento, Messa alla Prova', cat: 'Penale', home: false, ref: 'Artt. 438, 444 c.p.p. & Art. 168-bis c.p.', desc: 'Giudizio Abbreviato: decisione allo stato degli atti senza dibattimento, con sconto fisso di 1/3 della pena in caso di condanna. Patteggiamento: accordo sulla pena tra difesa e PM con sconto fino a 1/3. Messa alla Prova: sospensione del processo con lavori di pubblica utilità; se ha esito positivo estingue il reato.', note: 'Vanno chiesti prima della conclusione dell’udienza preliminare (o in apertura del dibattimento nei riti diretti).' },
+      { id: 'oblazione_riparatorie', term: 'Oblazione & Condotte Riparatorie', cat: 'Penale', home: false, ref: 'Artt. 162, 162-bis e 162-ter c.p.', desc: 'Oblazione: causa di estinzione delle contravvenzioni mediante pagamento volontario di una somma prima dell’apertura del dibattimento. Condotte riparatorie (162-ter c.p.): estinzione dei reati a querela remissibile tramite integrale risarcimento/riparazione del danno.', note: 'Strumenti difensivi rapidi per evitare condanne penali e macchie sul casellario.' },
+      { id: 'lista_testi', term: 'Lista Testimoniale (7 giorni liberi)', cat: 'Penale', home: false, ref: 'Art. 468 c.p.p.', desc: 'Elenco dei testimoni, periti e consulenti tecnici che le parti intendono sentire in dibattimento, con indicazione delle circostanze su cui verterà l’esame. Va depositata almeno 7 giorni liberi prima dell’udienza.', note: '7 giorni liberi = non si conta né il giorno del deposito né quello dell’udienza. A pena di inammissibilità!' },
+      { id: 'nemo_tenetur', term: 'Nemo Tenetur Se Detegere & Istruzione Dibattimentale', cat: 'Penale', home: false, ref: 'Artt. 496–503 c.p.p.', desc: 'Nessuno è obbligato ad autoincriminarsi: l’esame dell’imputato è facoltativo e il suo silenzio non può essere valutato contro di lui. Ordine fisso prove: 1) Testi PM; 2) Controesame Difesa; 3) Testi Difesa; 4) Controesame PM; 5) Esame imputato.', note: 'Nella discussione finale l’imputato ha sempre diritto all’ultima parola prima che il giudice si ritiri.' },
+      { id: 'sospensione_condizionale', term: 'Sospensione Condizionale della Pena', cat: 'Penale', home: false, ref: 'Artt. 163–168 c.p.', desc: 'Sospende l’esecuzione della pena per condanne fino a 2 anni (3 anni minori; 2 anni e 6 mesi under 21 / over 70) se il giudice presume che il reo si asterrà dal commettere ulteriori reati. Dura 5 anni per i delitti e 2 anni per le contravvenzioni: se non si commettono nuovi reati, il reato si estingue.', note: 'Per pene residue fino a 4 anni si può chiedere al Tribunale di Sorveglianza una misura alternativa (es. affidamento in prova).' },
+      { id: 'posizione_garanzia', term: 'Posizione di Garanzia (Art. 40, cpv., c.p.)', cat: 'Penale', home: false, ref: 'Art. 40, co. 2, c.p. (Manuale Cap. 10)', desc: '"Non impedire un evento che si ha l’obbligo giuridico di impedire equivale a cagionarlo" (reati omissivi impropri). Si distingue in Obbligo di Protezione (tutelare un soggetto fragile, es. medico-paziente, genitori-figli) e Obbligo di Controllo (neutralizzare fonti di pericolo, es. proprietario di animale o immobile pericolante).', note: 'Concetto fondamentale nella redazione di pareri penali su colpa medica o infortuni.' },
+      { id: 'elem_ogg_sogg', term: 'Elemento Oggettivo & Elemento Soggettivo del Reato', cat: 'Penale', home: false, ref: 'Artt. 42 e 43 c.p.', desc: 'Elemento Oggettivo: ciò che accade nel mondo reale (condotta attiva o omissiva + evento + nesso di causalità). Elemento Soggettivo: l’atteggiamento psicologico dell’agente (dolo = volontà; colpa = negligenza, imprudenza, imperizia o inosservanza di leggi; preterintenzione).', note: 'Nel penale la colpa è l’eccezione (deve essere prevista espressamente dalla legge); nel civile la colpa è la regola (art. 2043 c.c.).' },
+      { id: 'capo_imputazione', term: 'Capo d’Imputazione', cat: 'Penale', home: false, ref: 'Art. 417 c.p.p.', desc: 'Enunciazione formale del fatto contestato dal PM all’imputato: contiene generalità, descrizione chiara del fatto storico, articoli di legge violati, circostanze aggravanti e indicazione di tempo e luogo del commesso reato.', note: 'Delimita l’oggetto del processo (principio di correlazione tra accusa e sentenza).' },
+      { id: 'fonti_confidenziali', term: 'Fonti Confidenziali (Art. 203 c.p.p.)', cat: 'Penale', home: false, ref: 'Artt. 195 e 203 c.p.p.', desc: 'Soggetti estranei alle forze dell’ordine che forniscono notizie riservate agli investigatori. Servono solo come spunto investigativo: non hanno valore di prova in dibattimento e la polizia non può deporre sul loro contenuto se non ne rivela il nome.', note: 'Tutela del principio del contraddittorio nella formazione della prova.' },
+      { id: 'tradurre_detenuto', term: 'Tradurre (un detenuto) & Forze dell’Ordine / Pubbliche', cat: 'Penale', home: false, ref: 'Manuale Cap. 10', desc: 'Tradurre: scortare o trasferire fisicamente un detenuto dal carcere al tribunale (eseguito dalla Polizia Penitenziaria su ordine del Giudice). Forze dell’Ordine: Polizia di Stato, Carabinieri, Guardia di Finanza, Polizia Penitenziaria. Forze Pubbliche: include anche Vigili del Fuoco, Polizia Locale e Guardia Costiera.', note: 'Terminologia tecnica ricorrente nei verbali d’udienza penale.' },
 
       // --- ESAME & PRATICA ---
-      { id: 'notificapec', term: 'Notifica in Proprio PEC', cat: 'Telematico/Studio', home: false, ref: 'Legge n. 53/1994', desc: 'Notifica eseguita direttamente dall'avvocato via PEC verso indirizzi presenti in pubblici elenchi (INI-PEC, ReGIndE, IPA, INAD), senza passare dall'Ufficiale Giudiziario.', note: 'La prova si fornisce depositando i file .eml/.msg delle ricevute di accettazione e consegna.' },
-      { id: 'patrocinio', term: 'Patrocinio Sostitutivo', cat: 'Esame', home: false, ref: 'Art. 41, co. 12, L. 247/2012', desc: 'Abilitazione ottenibile dopo 6 mesi di pratica che permette di sostituire il dominus in udienza entro precisi limiti di competenza civile e penale.', note: 'Dura al massimo 5 anni ed è subordinata all'impegno solenne davanti al COA.' },
-      { id: 'parere', term: 'Parere Motivato vs Parere Pro Veritate', cat: 'Esame', home: false, ref: 'Manuale Cap. 7 & Esame di Stato', desc: 'Consulenza scritta con cui l'avvocato analizza fatti, norme, giurisprudenza e rischi per consigliare il cliente prima di una causa. Il parere pro veritate è ancora più oggettivo e imparziale, usato quando serve terzietà verso terzi o autorità.', note: 'A differenza dell'atto giudiziario (difensivo/persuasivo), il parere spiega in modo realistico sia i punti di forza che i rischi.' },
-      { id: 'deontologia', term: 'Codice Deontologico Forense', cat: 'Esame', home: false, ref: 'C.N.F. 2014', desc: 'Raccolta dei doveri etici e professionali dell'avvocato (lealtà, segreto, conflitto di interessi, rapporti con colleghi e magistrati).', note: 'È materia obbligatoria alla prova orale dell'Esame di Stato.' }
+      { id: 'notificapec', term: 'Notifica in Proprio PEC', cat: 'Telematico/Studio', home: false, ref: 'Legge n. 53/1994', desc: 'Notifica eseguita direttamente dall’avvocato via PEC verso indirizzi presenti in pubblici elenchi (INI-PEC, ReGIndE, IPA, INAD), senza passare dall’Ufficiale Giudiziario.', note: 'La prova si fornisce depositando i file .eml/.msg delle ricevute di accettazione e consegna.' },
+      { id: 'patrocinio', term: 'Patrocinio Sostitutivo', cat: 'Esame', home: false, ref: 'Art. 41, co. 12, L. 247/2012', desc: 'Abilitazione ottenibile dopo 6 mesi di pratica che permette di sostituire il dominus in udienza entro precisi limiti di competenza civile e penale.', note: 'Dura al massimo 5 anni ed è subordinata all’impegno solenne davanti al COA.' },
+      { id: 'parere', term: 'Parere Motivato vs Parere Pro Veritate', cat: 'Esame', home: false, ref: 'Manuale Cap. 7 & Esame di Stato', desc: 'Consulenza scritta con cui l’avvocato analizza fatti, norme, giurisprudenza e rischi per consigliare il cliente prima di una causa. Il parere pro veritate è ancora più oggettivo e imparziale, usato quando serve terzietà verso terzi o autorità.', note: 'A differenza dell’atto giudiziario (difensivo/persuasivo), il parere spiega in modo realistico sia i punti di forza che i rischi.' },
+      { id: 'deontologia', term: 'Codice Deontologico Forense', cat: 'Esame', home: false, ref: 'C.N.F. 2014', desc: 'Raccolta dei doveri etici e professionali dell’avvocato (lealtà, segreto, conflitto di interessi, rapporti con colleghi e magistrati).', note: 'È materia obbligatoria alla prova orale dell’Esame di Stato.' },
+
+      // --- TERMINI AGGIUNTI DAL MANUALE DI SOPRAVVIVENZA (glossario + capitoli 1-12) ---
+      {"id": "gradi_giudizio", "term": "I tre gradi di giudizio", "cat": "Basi", "home": false, "ref": "Manuale Cap. 1.1", "desc": "1° grado: Giudice di Pace o Tribunale. 2° grado: Appello, si entra di nuovo nel merito della causa. 3° grado: Cassazione, NON si entra nel merito ma si controlla solo la corretta applicazione della legge (legittimità).", "note": "Quando una sentenza non è più impugnabile passa in giudicato e diventa definitiva."},
+      {"id": "monocratico_collegiale", "term": "Giudice Monocratico vs Collegiale", "cat": "Basi", "home": false, "ref": "Manuale Cap. 1.2", "desc": "Monocratico: 1 magistrato, per reati e cause meno gravi. Collegiale: 3 magistrati, per reati e cause molto gravi.", "note": "Esempio: per un tentato omicidio siede un Collegio di 3 giudici."},
+      {"id": "attore_convenuto", "term": "Attore / Convenuto", "cat": "Basi", "home": false, "ref": "Manuale Cap. 1.3", "desc": "Nel rito ordinario civile, che inizia con Atto di Citazione, chi fa causa è l’Attore e chi viene chiamato in giudizio è il Convenuto.", "note": "Nel ricorso le stesse parti si chiamano Ricorrente e Resistente."},
+      {"id": "ricorrente_resistente", "term": "Ricorrente / Resistente", "cat": "Basi", "home": false, "ref": "Manuale Cap. 1.3 e 10", "desc": "Ricorrente: chi inizia la causa con un ricorso (equivale all’attore). Resistente: la controparte (equivale al convenuto). Il ricorso si usa nei riti speciali o d’urgenza: si deposita prima in cancelleria e il Giudice fissa con decreto l’udienza e il termine per notificare.", "note": "Esempio: il creditore deposita un ricorso per sequestro conservativo; il Giudice fissa l’udienza e il termine per notificare ricorso e decreto al debitore."},
+      {"id": "soccombenza", "term": "Soccombenza", "cat": "Civile", "home": false, "ref": "Manuale Cap. 1.4", "desc": "Nel processo civile chi perde paga anche le spese legali dell’altra parte.", "note": "La sentenza liquida le spese secondo soccombenza."},
+      {"id": "colpa_civile_penale", "term": "La colpa nel Civile e nel Penale", "cat": "Basi", "home": false, "ref": "Manuale Cap. 1.4 · Art. 2043 c.c.", "desc": "Nel Penale la colpa è l’eccezione: deve essere prevista espressamente dalla legge (l’omicidio colposo esiste, il furto colposo no). Nel Civile la colpa è la regola: basta una minima negligenza per dover risarcire (art. 2043 c.c.).", "note": ""},
+      {"id": "civile_vs_penale", "term": "Processo Civile vs Processo Penale", "cat": "Basi", "home": false, "ref": "Manuale Cap. 1.4", "desc": "Civile: risolve un conflitto tra privati o aziende (es. debito non pagato); Attore contro Convenuto; porta a risarcimento, obbligo di fare/non fare, esecuzione forzata; chi perde paga le spese. Penale: accerta se è stato commesso un reato e punisce il colpevole; Pubblico Ministero contro Imputato con il Giudice arbitro; porta a una pena (carcere o multa).", "note": "Nel penale la vittima entra solo costituendosi Parte Civile, per il risarcimento."},
+      {"id": "delitti_contravvenzioni", "term": "Delitti vs Contravvenzioni", "cat": "Penale", "home": false, "ref": "Manuale Cap. 1.4", "desc": "I reati si dividono in delitti (più gravi, puniti con reclusione e/o multa) e contravvenzioni (meno gravi, puniti con arresto e/o ammenda).", "note": "Multa = delitti; ammenda = contravvenzioni. L’oblazione riguarda le contravvenzioni."},
+      {"id": "autorita_giudiziaria", "term": "Autorità Giudiziaria", "cat": "Soggetti", "home": false, "ref": "Manuale Cap. 10", "desc": "L’insieme degli organi dello Stato che esercitano la funzione giurisdizionale: magistrati, tribunali, corti d’appello, Corte di Cassazione, Corte Costituzionale, Pubblico Ministero. È indipendente: risponde solo alla legge, non al Governo.", "note": ""},
+      {"id": "pm", "term": "Pubblico Ministero (PM)", "cat": "Soggetti", "home": false, "ref": "Manuale Cap. 3 e 10", "desc": "Rappresenta lo Stato per punire il reato nei processi penali (accusa); lavora presso la Procura della Repubblica. Nelle indagini preliminari dirige tutta l’attività, coadiuvato dalla Polizia Giudiziaria, come un “avvocato della collettività”.", "note": "La richiesta della pena (es. anni di reclusione) è prerogativa esclusiva del PM."},
+      {"id": "giudice_esecuzione", "term": "Giudice dell’Esecuzione (G.E.)", "cat": "Soggetti", "home": false, "ref": "Manuale Cap. 5", "desc": "Il giudice che dirige l’esecuzione forzata civile: autorizza la vendita, fissa modalità dell’asta, assegna le somme ai creditori.", "note": ""},
+      {"id": "iscrizione_ruolo", "term": "Iscrizione a Ruolo & Nota di Iscrizione", "cat": "Civile", "home": false, "ref": "Manuale Cap. 2 e 4.1", "desc": "Dopo la notifica della citazione, l’avvocato dell’Attore paga il Contributo Unificato e deposita il fascicolo in Tribunale: è l’apertura ufficiale del fascicolo e la designazione del Giudice. La Nota di iscrizione a ruolo è l’istanza per inserire la causa nel registro generale.", "note": "Con l’iscrizione la causa riceve il suo numero di R.G."},
+      {"id": "comparsa_risposta", "term": "Comparsa di Costituzione e Risposta", "cat": "Civile", "home": false, "ref": "Art. 166-167 c.p.c. · Manuale Cap. 2", "desc": "Primo atto difensivo del Convenuto, depositato almeno 70 giorni prima dell’udienza: prende posizione sui fatti, propone le difese, le eccezioni non rilevabili d’ufficio (es. prescrizione, incompetenza, nullità della citazione) ed eventuale domanda riconvenzionale o chiamata di terzo.", "note": "Esiste anche la Comparsa di Costituzione e Risposta in Appello, con cui chi ha vinto chiede la conferma della sentenza."},
+      {"id": "riconvenzionale", "term": "Domanda Riconvenzionale", "cat": "Civile", "home": false, "ref": "Art. 167 c.p.c.", "desc": "La “contro-domanda” del convenuto: oltre a difendersi, chiede a sua volta qualcosa all’attore nello stesso processo. Va proposta nella comparsa di risposta, a pena di decadenza.", "note": ""},
+      {"id": "udienza_183", "term": "Prima Udienza di Comparizione e Trattazione (art. 183 c.p.c.)", "cat": "Civile", "home": false, "ref": "Art. 183 c.p.c.", "desc": "Primo vero check-point col Giudice: verifica della regolarità del contraddittorio, tentativo di conciliazione, interrogatorio delle parti e ordinanza su quali prove sono ammissibili.", "note": "A voce l’avvocato dice “mi riporto ai miei atti e chiedo l’ammissione delle prove”; con le Note 127-ter lo scrive."},
+      {"id": "istruttoria", "term": "Fase Istruttoria", "cat": "Civile", "home": false, "ref": "Manuale Cap. 2", "desc": "Fase pratica di raccolta delle prove ammesse: testimoni sentiti sotto giuramento ed eventuale CTU per le valutazioni tecniche.", "note": ""},
+      {"id": "rimessione_decisione", "term": "Rimessione in Decisione (Precisazione delle Conclusioni)", "cat": "Civile", "home": false, "ref": "Manuale Cap. 2", "desc": "La causa viene chiusa e “congelata”: si tirano le somme dell’istruttoria e si chiede formalmente al Giudice di decidere.", "note": "Oggi il 90% si fa “su carta” con le Note 127-ter."},
+      {"id": "conclusionali", "term": "Comparse Conclusionali & Memorie di Replica", "cat": "Civile", "home": false, "ref": "Manuale Cap. 2 e 4.1", "desc": "Ultimi atti scritti: le conclusionali (entro 60 giorni dalla rimessione in decisione) riassumono tutto il processo e le difese; le memorie di replica rispondono brevemente alle conclusionali avversarie sulla base di quanto provato.", "note": ""},
+      {"id": "sentenza_civile", "term": "Sentenza di Primo Grado (Civile)", "cat": "Civile", "home": false, "ref": "Manuale Cap. 2", "desc": "Provvedimento decisorio e motivato che chiude il grado di giudizio, crea un Titolo Esecutivo e stabilisce chi vince e chi paga le spese.", "note": ""},
+      {"id": "appello_civile", "term": "Appello Civile", "cat": "Civile", "home": false, "ref": "Manuale Cap. 2.1", "desc": "Non è un nuovo processo da zero ma una verifica (impugnazione) della sentenza di 1° grado da parte di un giudice più alto. Chi ha perso propone l’Atto di Citazione in Appello indicando i punti precisi contestati e come avrebbero dovuto essere decisi (non basta dire “il giudice ha torto”); chi ha vinto risponde con la Comparsa di Costituzione e Risposta in Appello.", "note": "La Corte d’Appello alla prima udienza decide anche sull’Inibitoria con ordinanza."},
+      {"id": "cassazione", "term": "Ricorso per Cassazione & Controricorso", "cat": "Civile", "home": false, "ref": "Manuale Cap. 4", "desc": "Ricorso per Cassazione: impugnazione per motivi di pura legittimità (violazioni di legge; nel penale anche vizi di motivazione). Controricorso: atto di difesa del resistente nel giudizio di Cassazione.", "note": ""},
+      {"id": "inaudita_altera_parte", "term": "Inaudita Altera Parte", "cat": "Civile", "home": false, "ref": "Manuale Cap. 6.1", "desc": "“Senza aver sentito l’altra parte”: il giudice provvede senza convocare prima la controparte, come nel decreto ingiuntivo.", "note": ""},
+      {"id": "ricorso_700", "term": "Ricorso d’Urgenza (art. 700 c.p.c.)", "cat": "Civile", "home": false, "ref": "Art. 700 c.p.c.", "desc": "Atto “jolly” per ottenere un provvedimento urgente quando manca un’altra tutela specifica e il ritardo causerebbe un danno irreparabile.", "note": "Servono insieme fumus boni iuris e periculum in mora."},
+      {"id": "sequestro", "term": "Sequestro Conservativo / Giudiziario", "cat": "Civile", "home": false, "ref": "Manuale Cap. 6.1", "desc": "Ricorso con cui si congelano preventivamente i beni del debitore quando si teme che li nasconda o li venda.", "note": ""},
+      {"id": "cautelari_civili", "term": "Procedimenti Sommari e Cautelari", "cat": "Civile", "home": false, "ref": "Manuale Cap. 6.1", "desc": "Si usano quando non si può aspettare la fine di una causa ordinaria perché il ritardo causerebbe un danno irreparabile (periculum in mora): decreto ingiuntivo, ricorso d’urgenza ex art. 700, sequestro, ATP.", "note": ""},
+      {"id": "famiglia_rito_unico", "term": "Procedimento Unitario in materia di Famiglia", "cat": "Civile", "home": false, "ref": "Manuale Cap. 6.3 · Riforma Cartabia", "desc": "Con la Cartabia quasi tutte le procedure di famiglia sono confluite in un rito unico. Il ricorso introduttivo (con domande, prove e documenti reddituali) si usa per separazione, divorzio o regolamentazione dei figli nati fuori dal matrimonio.", "note": ""},
+      {"id": "piano_genitoriale", "term": "Piano Genitoriale", "cat": "Civile", "home": false, "ref": "Manuale Cap. 6.3", "desc": "Documento obbligatorio in presenza di figli minori: descrive la vita quotidiana dei figli e le proposte di affidamento.", "note": ""},
+      {"id": "amm_sostegno", "term": "Amministratore di Sostegno", "cat": "Civile", "home": false, "ref": "Manuale Cap. 6.3", "desc": "Si chiede con ricorso al Giudice Tutelare per affiancare un tutor a chi non può più provvedere ai propri interessi.", "note": ""},
+      {"id": "riassunzione", "term": "Atto di Riassunzione della Causa", "cat": "Civile", "home": false, "ref": "Manuale Cap. 6.4", "desc": "Se il processo è sospeso o interrotto (es. morte di una parte o dell’avvocato), la riassunzione “risveglia” la causa entro i termini di legge.", "note": ""},
+      {"id": "verbale_conciliazione", "term": "Processo Verbale di Conciliazione", "cat": "Civile", "home": false, "ref": "Manuale Cap. 6.4", "desc": "Se le parti trovano un accordo davanti al giudice, il verbale chiude la lite con valore di sentenza.", "note": ""},
+      {"id": "rinuncia_atti", "term": "Rinuncia agli Atti del Giudizio", "cat": "Civile", "home": false, "ref": "Manuale Cap. 6.4", "desc": "Atto con cui una parte rinuncia a proseguire il processo, spesso dopo una transazione stragiudiziale.", "note": ""},
+      {"id": "atto_intervento", "term": "Atto di Intervento", "cat": "Civile", "home": false, "ref": "Manuale Cap. 5.3 e 10", "desc": "Atto con cui un terzo, inizialmente estraneo, entra nel processo (es. l’assicurazione chiamata dall’ingegnere). Nell’esecuzione forzata è l’atto con cui altri creditori si inseriscono nel pignoramento già iniziato per partecipare al ricavato.", "note": ""},
+      {"id": "requisiti_125", "term": "Requisiti generali degli atti (art. 125 c.p.c.)", "cat": "Atti", "home": false, "ref": "Art. 125 c.p.c. · Manuale Cap. 4.1", "desc": "1) Indicazione dell’ufficio giudiziario; 2) generalità delle parti e codice fiscale del difensore; 3) oggetto e ragioni della domanda; 4) conclusioni chiare; 5) sottoscrizione del difensore o della parte.", "note": "Oggi quasi tutti gli atti si depositano in digitale tramite il PCT."},
+      {"id": "atti_civili_categorie", "term": "Atti del processo civile: le 3 categorie", "cat": "Atti", "home": false, "ref": "Manuale Cap. 4.1", "desc": "A) Atti delle parti: introduttivi (citazione, ricorso, comparsa di risposta, nota di iscrizione a ruolo), endoprocessuali (memorie integrative, conclusionali, repliche, istanze) e di impugnazione (appello, ricorso per Cassazione, controricorso). B) Provvedimenti del giudice (sentenza, ordinanza, decreto). C) Atti degli ausiliari e dell’ufficio (processo verbale, comunicazione, notificazione, relata).", "note": ""},
+      {"id": "atti_penali_categorie", "term": "Atti del processo penale: le categorie", "cat": "Atti", "home": false, "ref": "Manuale Cap. 4.2", "desc": "1) Atti del PM (informazione di garanzia, richiesta di archiviazione, avviso 415-bis, richiesta di rinvio a giudizio, decreto di citazione diretta); 2) atti della Polizia Giudiziaria (informativa, verbali); 3) atti di indagato, imputato e difensore (nomina, memorie, investigazioni difensive, lista testi); 4) provvedimenti del giudice (sentenza, ordinanza, decreto); 5) atti dei privati offesi (denuncia, querela, costituzione di parte civile); 6) atti di impugnazione (appello, ricorso per Cassazione).", "note": ""},
+      {"id": "sentenza_ordinanza_decreto", "term": "Sentenza, Ordinanza e Decreto", "cat": "Atti", "home": false, "ref": "Art. 131 c.p.c. · Manuale Cap. 4", "desc": "Sentenza: provvedimento decisorio principale, con motivazione approfondita in fatto e diritto. Ordinanza: funzione istruttoria o ordinatoria, motivata succintamente, di regola modificabile (nel penale anche sulla libertà personale, es. custodia cautelare). Decreto: funzione amministrativa o di coordinamento, spesso senza contraddittorio preventivo (es. decreto penale di condanna).", "note": ""},
+      {"id": "processo_verbale", "term": "Processo Verbale", "cat": "Atti", "home": false, "ref": "Manuale Cap. 4.1", "desc": "Redatto dal cancelliere, attesta le attività svolte e le dichiarazioni rese in udienza.", "note": ""},
+      {"id": "comunicazione", "term": "Comunicazione di Cancelleria", "cat": "Atti", "home": false, "ref": "Manuale Cap. 4.1", "desc": "Atto con cui il cancelliere informa le parti di un fatto processuale o di un provvedimento. Non va confusa con la notificazione, che è la consegna formale di un atto.", "note": ""},
+      {"id": "istanze", "term": "Istanze", "cat": "Atti", "home": false, "ref": "Manuale Cap. 4", "desc": "Domande specifiche rivolte al giudice nel corso del processo (es. istanza di rinvio). Nel penale memorie e istanze sono gli scritti difensivi presentabili in ogni stato e grado.", "note": ""},
+      {"id": "mandato_calce", "term": "Mandato steso in calce", "cat": "Atti", "home": false, "ref": "Manuale Cap. 8", "desc": "La procura firmata dal cliente non è un documento separato né scritta “a margine”, ma è redatta e firmata alla fine dell’atto stesso, subito dopo la firma dell’avvocato.", "note": "Generatore pronto nella sezione Atti & PEC, sotto la relata."},
+      {"id": "redazione_parti", "term": "Come indicare le parti negli atti", "cat": "Atti", "home": false, "ref": "Manuale Cap. 8", "desc": "Parte: COGNOME NOME (Mario Rossi), nato a — il —, C.F. (—), residente a — in —. Avvocato: NOME COGNOME (C.F.), con studio legale presso — in via —, PEC —.", "note": "Attenzione: mai spazi tra un elemento e l’altro quando si scrive."},
+      {"id": "parere_vs_atto", "term": "Parere Legale vs Atto Giudiziario", "cat": "Esame", "home": false, "ref": "Manuale Cap. 7 e 10", "desc": "Atto giudiziario: documento formale per il Giudice o la controparte, aggressivo o difensivo, con formule fisse (“Premesso”/“Chiede”), che evidenzia solo ciò che dà ragione al cliente. Parere legale: consulenza scritta privata al cliente, neutrale e realistica, con leggi a favore e rischi concreti (es. sconsigliare una causa persa in partenza).", "note": ""},
+      {"id": "parere_def", "term": "Parere Legale: cos’è e quando serve", "cat": "Esame", "home": false, "ref": "Manuale Cap. 7", "desc": "Documento con cui l’avvocato analizza una questione giuridica su richiesta del cliente: riassume i fatti, esamina norme, giurisprudenza e dottrina e dà conclusioni pratiche (probabilità di successo, rischi, strategie). Può essere orale o scritto, su qualsiasi materia. Si chiede prima di iniziare una causa, in ambito aziendale (contratti, compliance) o per questioni complesse (fusioni, successioni, responsabilità).", "note": "Struttura base: caso di specie, diritto → fatto, giurisprudenza."},
+      {"id": "indagini_preliminari", "term": "Indagini Preliminari", "cat": "Penale", "home": false, "ref": "Manuale Cap. 3 · Fase 1", "desc": "Fase iniziale in cui non c’è ancora un Giudice che decide: tutta l’attività è in mano al PM con la Polizia Giudiziaria (intercettazioni, perquisizioni, testimoni). Durata base 6 mesi, prorogabile fino a 2 anni per reati gravi.", "note": ""},
+      {"id": "mod21", "term": "Notizia di reato & Registro degli indagati (Mod. 21)", "cat": "Penale", "home": false, "ref": "Art. 335 c.p.p. · Manuale Cap. 3", "desc": "Il PM viene a conoscenza di un presunto reato (denuncia, querela, iniziativa della polizia) e ha l’obbligo di iscrivere il nome dell’indagato nel registro degli indagati, il “Modello 21”.", "note": "Da qui nasce il numero di R.G.N.R."},
+      {"id": "indagini_difensive", "term": "Investigazioni (Indagini) Difensive", "cat": "Penale", "home": false, "ref": "Art. 327-bis c.p.p. · Manuale Cap. 3", "desc": "La difesa può svolgere indagini proprie: sentire persone informate, nominare consulenti, raccogliere documenti e relazioni tecniche a favore dell’assistito.", "note": ""},
+      {"id": "informativa_pg", "term": "Informativa di Reato (art. 347 c.p.p.)", "cat": "Penale", "home": false, "ref": "Art. 347 c.p.p.", "desc": "Atto con cui la Polizia Giudiziaria segnala al PM la notizia di reato acquisita.", "note": ""},
+      {"id": "verbali_pg", "term": "Verbali della Polizia Giudiziaria", "cat": "Penale", "home": false, "ref": "Manuale Cap. 4.2", "desc": "Verbale di sommarie informazioni (dichiarazioni di testimoni o indagato); verbale di perquisizione e sequestro (ricerca e blocco di cose pertinenti al reato); verbale di arresto in flagranza o fermo (privazione d’urgenza della libertà personale).", "note": ""},
+      {"id": "incidente_probatorio", "term": "Incidente Probatorio", "cat": "Penale", "home": false, "ref": "Manuale Cap. 3 (ruolo del GIP)", "desc": "Assunzione anticipata di una prova davanti al GIP durante le indagini, quando non si può aspettare il dibattimento. È uno dei casi in cui ci si rivolge al GIP.", "note": ""},
+      {"id": "misure_cautelari", "term": "Misure Cautelari Personali", "cat": "Penale", "home": false, "ref": "Manuale Cap. 3", "desc": "Provvedimenti che limitano la libertà dell’indagato prima della condanna (es. custodia in carcere, arresti domiciliari). Le applica o revoca il GIP su richiesta.", "note": "Contro l’ordinanza si propone la richiesta di riesame ex art. 309 c.p.p."},
+      {"id": "riesame", "term": "Richiesta di Riesame (art. 309 c.p.p.)", "cat": "Penale", "home": false, "ref": "Art. 309 c.p.p. · Manuale Cap. 8.1", "desc": "Impugnazione dell’ordinanza che applica una misura coercitiva: si contestano i gravi indizi, l’attualità e concretezza delle esigenze cautelari e l’adeguatezza della misura, chiedendo l’annullamento o, in subordine, una misura meno gravosa.", "note": "Si propone entro 10 giorni dall’esecuzione o notificazione. Modello nel Database Template."},
+      {"id": "nomina_difensore", "term": "Nomina del Difensore di Fiducia", "cat": "Penale", "home": false, "ref": "Art. 96 c.p.p.", "desc": "Atto con cui il cittadino sceglie il proprio avvocato nel processo penale, di solito con elezione di domicilio.", "note": "Generatore pronto nella sezione Atti & PEC."},
+      {"id": "archiviazione_opposizione", "term": "Opposizione all’Archiviazione", "cat": "Penale", "home": false, "ref": "Manuale Cap. 3", "desc": "Se il PM chiede l’archiviazione e la persona offesa si oppone, o il GIP non concorda, si fissa udienza in camera di consiglio. Se il GIP accoglie la richiesta o respinge l’opposizione emette decreto o ordinanza di archiviazione e il procedimento si chiude.", "note": ""},
+      {"id": "rinvio_giudizio", "term": "Richiesta di Rinvio a Giudizio", "cat": "Penale", "home": false, "ref": "Manuale Cap. 3 · Fase 2", "desc": "Esauriti i 20 giorni dell’avviso 415-bis, se il PM è convinto della colpevolezza chiede al giudice di iniziare il processo: da qui l’indagato diventa imputato e si apre l’udienza preliminare davanti al GUP.", "note": ""},
+      {"id": "udienza_preliminare", "term": "Udienza Preliminare", "cat": "Penale", "home": false, "ref": "Manuale Cap. 3 · Fase 2", "desc": "Udienza davanti al GUP che fa da filtro contro le accuse deboli, per i reati di competenza del Tribunale collegiale e per quelli gravi del monocratico. Può chiudersi con sentenza di non luogo a procedere, con un rito alternativo o con il decreto che dispone il giudizio.", "note": "È il momento per depositare la costituzione di parte civile."},
+      {"id": "non_luogo", "term": "Sentenza di Non Luogo a Procedere", "cat": "Penale", "home": false, "ref": "Manuale Cap. 3", "desc": "Se gli elementi raccolti non consentono di sostenere l’accusa in giudizio o c’è una causa di estinzione del reato, il GUP proscioglie l’imputato e il processo finisce subito.", "note": ""},
+      {"id": "decreto_dispone_giudizio", "term": "Decreto che Dispone il Giudizio", "cat": "Penale", "home": false, "ref": "Manuale Cap. 3", "desc": "Se gli elementi sono sufficienti e non si sceglie un rito alternativo, il GUP emette il decreto che fissa la data del processo e rinvia le parti al Giudice del dibattimento.", "note": ""},
+      {"id": "citazione_diretta", "term": "Decreto di Citazione Diretta a Giudizio", "cat": "Penale", "home": false, "ref": "Manuale Cap. 4.2 e 10", "desc": "Per i reati meno gravi il PM cita direttamente l’imputato a giudizio, saltando l’udienza preliminare e il GUP.", "note": ""},
+      {"id": "citazione_penale", "term": "Atto di citazione: civile vs penale", "cat": "Penale", "home": false, "ref": "Manuale Cap. 10", "desc": "Nel civile lo scrive l’avvocato per iniziare la causa. Nel penale gli atti di citazione li scrive sempre il magistrato: per i reati minori il Decreto di Citazione Diretta a Giudizio (PM, si salta il GUP), per i reati gravi il Decreto che Dispone il Giudizio (GUP, a fine udienza preliminare).", "note": ""},
+      {"id": "dibattimento", "term": "Dibattimento", "cat": "Penale", "home": false, "ref": "Manuale Cap. 3 · Fase 3", "desc": "Il processo vero e proprio davanti al Tribunale (monocratico o collegiale) o alla Corte d’Assise: un Giudice terzo decide solo sulle prove che si formano in aula. Ordine fisso: esame testi del PM, controesame della difesa, esame testi della difesa, controesame del PM, eventuale esame dell’imputato.", "note": ""},
+      {"id": "corte_assise", "term": "Corte d’Assise", "cat": "Soggetti", "home": false, "ref": "Manuale Cap. 3", "desc": "Giudice del dibattimento per i reati di sangue più gravi.", "note": ""},
+      {"id": "discussione_finale", "term": "Discussione Finale", "cat": "Penale", "home": false, "ref": "Manuale Cap. 3", "desc": "Parla prima il PM (richiesta di condanna o assoluzione), poi l’eventuale avvocato di Parte Civile e per ultimo il difensore: all’imputato è sempre garantita l’ultima parola.", "note": ""},
+      {"id": "sentenza_penale", "term": "Sentenza Penale di Primo Grado", "cat": "Penale", "home": false, "ref": "Manuale Cap. 3", "desc": "Il Giudice si ritira in camera di consiglio e legge il dispositivo; le motivazioni si depositano entro massimo 90 giorni. Tre esiti: assoluzione (il fatto non sussiste, l’imputato non l’ha commesso o il fatto non costituisce reato), condanna (pena ed eventuale risarcimento alla parte civile), prescrizione.", "note": ""},
+      {"id": "prescrizione", "term": "Prescrizione del Reato", "cat": "Penale", "home": false, "ref": "Manuale Cap. 3", "desc": "Il reato si estingue per il decorso del tempo: è uno dei tre esiti possibili della sentenza.", "note": ""},
+      {"id": "persona_offesa", "term": "Persona Offesa vs Parte Civile", "cat": "Penale", "home": false, "ref": "Manuale Cap. 3", "desc": "La persona offesa è la vittima del reato. Se non si costituisce parte civile resta nel processo senza un proprio avvocato in aula per i danni (e senza risarcimento in quella sede). Costituendosi parte civile diventa parte attiva accanto al PM e, in caso di condanna, ottiene risarcimento o provvisionale.", "note": "L’avvocato di parte civile tutela solo gli interessi risarcitori: non può chiedere la pena."},
+      {"id": "provvisionale", "term": "Provvisionale", "cat": "Penale", "home": false, "ref": "Manuale Cap. 3", "desc": "Somma liquidata subito alla parte civile con la condanna, come anticipo sul risarcimento complessivo.", "note": ""},
+      {"id": "misure_alternative", "term": "Misure Alternative alla Detenzione", "cat": "Penale", "home": false, "ref": "Manuale Cap. 3", "desc": "Con pena residua sotto i 4 anni si presenta istanza al Tribunale di Sorveglianza per affidamento in prova o detenzione domiciliare. Con pena alta o recidiva grave si va in carcere.", "note": ""},
+      {"id": "esecuzione_pena", "term": "Esecuzione della Pena & Recupero dei Danni", "cat": "Penale", "home": false, "ref": "Manuale Cap. 3", "desc": "Se la condanna non è impugnata o passa in giudicato si apre la fase esecutiva. La sentenza penale di condanna al risarcimento è un Titolo Esecutivo: si chiede la formula esecutiva, si notifica il precetto e, se non si paga entro 10 giorni, si pignora.", "note": ""},
+      {"id": "appello_penale", "term": "Atto di Appello Penale", "cat": "Penale", "home": false, "ref": "Manuale Cap. 8.1", "desc": "Impugnazione della sentenza penale di primo grado davanti alla Corte d’Appello (o Corte d’Assise d’Appello): indica capi e punti impugnati, motivi (passaggio della motivazione censurato, errore, prove, soluzione richiesta), eventuale rinnovazione istruttoria e conclusioni.", "note": "Termini: art. 585 c.p.p. Modello nel Database Template."},
+      {"id": "rinnovazione_603", "term": "Rinnovazione dell’Istruzione Dibattimentale (art. 603 c.p.p.)", "cat": "Penale", "home": false, "ref": "Art. 603 c.p.p.", "desc": "Richiesta al giudice d’appello di assumere di nuovo o per la prima volta una prova, indicandone rilevanza e presupposto di ammissibilità.", "note": ""},
+      {"id": "concordato_appello", "term": "Concordato sui Motivi d’Appello (art. 599-bis c.p.p.)", "cat": "Penale", "home": false, "ref": "Art. 599-bis c.p.p.", "desc": "Accordo in appello tra imputato e PM sulla pena da applicare, che la riduce o ridetermina; la Corte decide senza dibattimento.", "note": ""},
+      {"id": "riabilitazione", "term": "Riabilitazione: rimedi contro il diniego", "cat": "Penale", "home": false, "ref": "Manuale Cap. 8.1", "desc": "Contro il provvedimento semplificato che nega la riabilitazione si propone opposizione al Tribunale competente (fatti, ragioni, richiesta di decisione in contraddittorio). Contro l’ordinanza successiva si propone ricorso per Cassazione con motivi riconducibili a quelli consentiti.", "note": "Modello nel Database Template."},
+      {"id": "incidente_esecuzione", "term": "Incidente di Esecuzione in materia di Confisca", "cat": "Penale", "home": false, "ref": "Manuale Cap. 8.1", "desc": "Istanza al giudice dell’esecuzione con cui il terzo estraneo al reato tutela il proprio diritto su un bene confiscato: titolo di acquisto, provenienza delle risorse, disponibilità del bene; chiede riconoscimento del diritto, restituzione o rimozione del vincolo.", "note": "Modello nel Database Template."},
+      {"id": "tentativo", "term": "Delitto Tentato (art. 56 c.p.)", "cat": "Penale", "home": false, "ref": "Art. 56 c.p. · Manuale Cap. 3", "desc": "Si risponde di tentativo quando si compiono atti idonei, diretti in modo non equivoco a commettere un delitto, se l’azione non si compie o l’evento non si verifica.", "note": "Esempio del manuale: un aggressore spara ma la vittima si salva → tentato omicidio."},
+      {"id": "formula_esecutiva", "term": "Titolo Esecutivo & Formula Esecutiva", "cat": "Esecuzione", "home": false, "ref": "Manuale Cap. 5.1", "desc": "La sentenza o il decreto ingiuntivo definitivo vanno richiesti in cancelleria con la formula esecutiva: il timbro che dice “questo documento vale per pignorare”. Il titolo esecutivo è emesso da un Giudice a fine procedimento: lo Stato ha controllato i fatti e messo il sigillo di garanzia.", "note": ""},
+      {"id": "pignoramento", "term": "Pignoramento (presso terzi, mobiliare, immobiliare)", "cat": "Esecuzione", "home": false, "ref": "Manuale Cap. 5.2", "desc": "Notificato e iscritto, blocca i beni del debitore. Presso terzi: blocca somme dovute al debitore da altri (conto corrente, stipendio). Mobiliare: l’Ufficiale Giudiziario va dal debitore a pignorare beni materiali. Immobiliare: si trascrive nei Registri Immobiliari e poi si va all’asta.", "note": "Presso terzi si salta l’asta: pignoramento → dichiarazione del terzo → ordinanza di assegnazione → bonifico."},
+      {"id": "istanza_vendita", "term": "Istanza di Vendita / Assegnazione", "cat": "Esecuzione", "home": false, "ref": "Manuale Cap. 5.3", "desc": "Il creditore chiede al Giudice dell’Esecuzione di vendere i beni pignorati; per gli immobili si nominano un delegato alla vendita e un CTU per la perizia.", "note": ""},
+      {"id": "udienza_569", "term": "Udienza ex art. 569 c.p.c. & Ordinanza di Vendita", "cat": "Esecuzione", "home": false, "ref": "Art. 569 c.p.c.", "desc": "Il G.E. fissa le modalità dell’asta: prezzo base, rilanci, data.", "note": ""},
+      {"id": "asta", "term": "Vendita all’Asta", "cat": "Esecuzione", "home": false, "ref": "Manuale Cap. 5.3", "desc": "Vendita dei beni pignorati: se l’asta va deserta il prezzo scende del 25% a ogni nuovo tentativo.", "note": ""},
+      {"id": "decreto_trasferimento", "term": "Decreto di Trasferimento", "cat": "Esecuzione", "home": false, "ref": "Manuale Cap. 5.3", "desc": "Provvedimento con cui chi si aggiudica l’immobile all’asta ne diventa proprietario.", "note": ""},
+      {"id": "piano_riparto", "term": "Piano di Riparto / Ordinanza di Assegnazione Somme", "cat": "Esecuzione", "home": false, "ref": "Manuale Cap. 5.3", "desc": "Il delegato distribuisce il ricavato: prima le spese di procedura, poi il creditore procedente, poi gli altri creditori.", "note": ""}
     ];
 
     const SALVAVITA_ARTICLES = [
       // CODICE CIVILE
-      { code: 'CC', art: 'Art. 1218 c.c.', num: '1218', title: 'Responsabilità del debitore', desc: 'Il debitore che non esegue esattamente la prestazione dovuta è tenuto al risarcimento del danno se non prova l'impossibilità sopravvenuta non imputabile.' },
+      { code: 'CC', art: 'Art. 1218 c.c.', num: '1218', title: 'Responsabilità del debitore', desc: 'Il debitore che non esegue esattamente la prestazione dovuta è tenuto al risarcimento del danno se non prova l’impossibilità sopravvenuta non imputabile.' },
       { code: 'CC', art: 'Art. 1322 c.c.', num: '1322', title: 'Autonomia contrattuale', desc: 'Le parti possono liberamente determinare il contenuto del contratto nei limiti imposti dalla legge e concludere contratti atipici diretti a realizzare interessi meritevoli di tutela.' },
       { code: 'CC', art: 'Art. 1337 c.c.', num: '1337', title: 'Trattative e responsabilità precontrattuale', desc: 'Le parti, nello svolgimento delle trattative e nella formazione del contratto, devono comportarsi secondo buona fede.' },
-      { code: 'CC', art: 'Art. 1385 c.c.', num: '1385', title: 'Caparra confirmatoria', desc: 'In caso di inadempimento di chi l'ha data, l'altra parte può recedere trattenendola; se inadempiente chi l'ha ricevuta, l'altra può recedere ed esigere il doppio (salva risoluzione/esecuzione).' },
+      { code: 'CC', art: 'Art. 1385 c.c.', num: '1385', title: 'Caparra confirmatoria', desc: 'In caso di inadempimento di chi l’ha data, l’altra parte può recedere trattenendola; se inadempiente chi l’ha ricevuta, l’altra può recedere ed esigere il doppio (salva risoluzione/esecuzione).' },
       { code: 'CC', art: 'Art. 1386 c.c.', num: '1386', title: 'Caparra penitenziale', desc: 'Se nel contratto è stipulato il diritto di recesso, la caparra ha la sola funzione di corrispettivo del recesso: chi recede perde la caparra data o restituisce il doppio.' },
-      { code: 'CC', art: 'Art. 1453 c.c.', num: '1453', title: 'Risolubilità del contratto per inadempimento', desc: 'Nei contratti a prestazioni corrispettive, quando uno dei contraenti non adempie, l'altro può chiedere a sua scelta l'adempimento o la risoluzione, salvo in ogni caso il risarcimento del danno.' },
+      { code: 'CC', art: 'Art. 1453 c.c.', num: '1453', title: 'Risolubilità del contratto per inadempimento', desc: 'Nei contratti a prestazioni corrispettive, quando uno dei contraenti non adempie, l’altro può chiedere a sua scelta l’adempimento o la risoluzione, salvo in ogni caso il risarcimento del danno.' },
       { code: 'CC', art: 'Art. 2043 c.c.', num: '2043', title: 'Risarcimento per fatto illecito', desc: 'Qualunque fatto doloso o colposo che cagiona ad altri un danno ingiusto obbliga colui che ha commesso il fatto a risarcire il danno (nel civile la colpa è la regola generale).' },
-      { code: 'CC', art: 'Art. 2048 c.c.', num: '2048', title: 'Responsabilità dei genitori, tutori e precettori (Culpa in vigilando)', desc: 'Genitori, tutori, precettori e maestri d'arte sono responsabili del danno cagionato dal fatto illecito dei figli minori o allievi nel tempo in cui sono sotto la loro vigilanza, salvo prova di non aver potuto impedire il fatto.' },
-      { code: 'CC', art: 'Art. 2049 c.c.', num: '2049', title: 'Responsabilità dei padroni e dei committenti (Culpa in eligendo)', desc: 'I padroni e i committenti sono responsabili per i danni arrecati dal fatto illecito dei loro domestici e commessi nell'esercizio delle incombenze a cui sono adibiti.' },
-      { code: 'CC', art: 'Art. 2697 c.c.', num: '2697', title: 'Onere della prova', desc: 'Chi vuol far valere un diritto in giudizio deve provare i fatti che ne costituiscono il fondamento. Chi eccepisce l'inefficacia di tali fatti deve provare i fatti su cui l'eccezione si fonda.' },
+      { code: 'CC', art: 'Art. 2048 c.c.', num: '2048', title: 'Responsabilità dei genitori, tutori e precettori (Culpa in vigilando)', desc: 'Genitori, tutori, precettori e maestri d’arte sono responsabili del danno cagionato dal fatto illecito dei figli minori o allievi nel tempo in cui sono sotto la loro vigilanza, salvo prova di non aver potuto impedire il fatto.' },
+      { code: 'CC', art: 'Art. 2049 c.c.', num: '2049', title: 'Responsabilità dei padroni e dei committenti (Culpa in eligendo)', desc: 'I padroni e i committenti sono responsabili per i danni arrecati dal fatto illecito dei loro domestici e commessi nell’esercizio delle incombenze a cui sono adibiti.' },
+      { code: 'CC', art: 'Art. 2697 c.c.', num: '2697', title: 'Onere della prova', desc: 'Chi vuol far valere un diritto in giudizio deve provare i fatti che ne costituiscono il fondamento. Chi eccepisce l’inefficacia di tali fatti deve provare i fatti su cui l’eccezione si fonda.' },
       { code: 'CC', art: 'Art. 2947 c.c.', num: '2947', title: 'Prescrizione del diritto al risarcimento del danno', desc: 'Il diritto al risarcimento del danno derivante da fatto illecito si prescrive in 5 anni dal giorno in cui il fatto si è verificato (2 anni per danni da circolazione di veicoli).' },
 
       // CODICE DI PROCEDURA CIVILE
       { code: 'CPC', art: 'Art. 7 c.p.c.', num: '7', title: 'Competenza del Giudice di Pace', desc: 'Competente per cause relative a beni mobili di valore non superiore a € 10.000, cause di risarcimento danni da circolazione veicoli/natanti fino a € 25.000 e, qualunque ne sia il valore, per immissioni e uso servizi condominiali.' },
-      { code: 'CPC', art: 'Art. 83 c.p.c.', num: '83', title: 'Procura alle liti', desc: 'Quando la parte sta in giudizio col ministero di un difensore, questi deve essere munito di procura generale o speciale, apposta in calce o a margine dell'atto e autenticata dal difensore.' },
+      { code: 'CPC', art: 'Art. 83 c.p.c.', num: '83', title: 'Procura alle liti', desc: 'Quando la parte sta in giudizio col ministero di un difensore, questi deve essere munito di procura generale o speciale, apposta in calce o a margine dell’atto e autenticata dal difensore.' },
       { code: 'CPC', art: 'Art. 115 c.p.c.', num: '115', title: 'Disponibilità delle prove e principio di non contestazione', desc: 'Salvi i casi previsti dalla legge, il giudice deve porre a fondamento della decisione le prove proposte dalle parti nonché i fatti non specificatamente contestati dalla parte costituita.' },
-      { code: 'CPC', art: 'Art. 125 c.p.c.', num: '125', title: 'Contenuto e sottoscrizione degli atti di parte', desc: 'Gli atti di parte devono indicare l'ufficio giudiziario, le parti, l'oggetto, le ragioni della domanda, le conclusioni e la sottoscrizione del difensore con codice fiscale e indirizzo PEC.' },
-      { code: 'CPC', art: 'Art. 127-ter c.p.c.', num: '127-ter', title: 'Deposito di note scritte in sostituzione dell'udienza', desc: 'L'udienza, anche se precedentemente fissata, può essere sostituita dal deposito di note scritte contenenti le sole istanze e conclusioni, se non richiede la presenza di soggetti diversi dai difensori.' },
+      { code: 'CPC', art: 'Art. 125 c.p.c.', num: '125', title: 'Contenuto e sottoscrizione degli atti di parte', desc: 'Gli atti di parte devono indicare l’ufficio giudiziario, le parti, l’oggetto, le ragioni della domanda, le conclusioni e la sottoscrizione del difensore con codice fiscale e indirizzo PEC.' },
+      { code: 'CPC', art: 'Art. 127-ter c.p.c.', num: '127-ter', title: 'Deposito di note scritte in sostituzione dell’udienza', desc: 'L’udienza, anche se precedentemente fissata, può essere sostituita dal deposito di note scritte contenenti le sole istanze e conclusioni, se non richiede la presenza di soggetti diversi dai difensori.' },
       { code: 'CPC', art: 'Art. 131 c.p.c.', num: '131', title: 'Forma dei provvedimenti del giudice', desc: 'La legge prescrive in quali casi il giudice pronuncia sentenza (decisoria), ordinanza (istruttoria/ordinatoria, succintamente motivata) o decreto (coordinamento, spesso senza contraddittorio).' },
       { code: 'CPC', art: 'Art. 163 c.p.c.', num: '163', title: 'Contenuto della citazione', desc: 'Indica gli elementi essenziali della domanda (vocatio in ius ed editio actionis), inclusi gli avvertimenti Cartabia su costituzione a -70 giorni, decadenze art. 167, difesa tecnica obbligatoria e patrocinio a spese dello Stato.' },
-      { code: 'CPC', art: 'Art. 163-bis c.p.c.', num: '163-bis', title: 'Termini per comparire', desc: 'Tra il giorno della notificazione della citazione e quello dell'udienza di comparizione devono intercorrere termini liberi non minori di 120 giorni se il luogo della notificazione si trova in Italia (150 se all'estero).' },
-      { code: 'CPC', art: 'Art. 166 c.p.c.', num: '166', title: 'Costituzione del convenuto', desc: 'Nel rito ordinario Cartabia il convenuto deve costituirsi a mezzo del procuratore almeno 70 giorni prima dell'udienza di comparizione fissata nell'atto di citazione.' },
-      { code: 'CPC', art: 'Art. 167 c.p.c.', num: '167', title: 'Comparsa di risposta e decadenze', desc: 'Nella comparsa di risposta il convenuto deve proporre tutte le sue difese prendendo posizione sui fatti; a pena di decadenza deve proporre eventuali domande riconvenzionali, eccezioni non rilevabili d'ufficio e chiamate di terzo.' },
+      { code: 'CPC', art: 'Art. 163-bis c.p.c.', num: '163-bis', title: 'Termini per comparire', desc: 'Tra il giorno della notificazione della citazione e quello dell’udienza di comparizione devono intercorrere termini liberi non minori di 120 giorni se il luogo della notificazione si trova in Italia (150 se all’estero).' },
+      { code: 'CPC', art: 'Art. 166 c.p.c.', num: '166', title: 'Costituzione del convenuto', desc: 'Nel rito ordinario Cartabia il convenuto deve costituirsi a mezzo del procuratore almeno 70 giorni prima dell’udienza di comparizione fissata nell’atto di citazione.' },
+      { code: 'CPC', art: 'Art. 167 c.p.c.', num: '167', title: 'Comparsa di risposta e decadenze', desc: 'Nella comparsa di risposta il convenuto deve proporre tutte le sue difese prendendo posizione sui fatti; a pena di decadenza deve proporre eventuali domande riconvenzionali, eccezioni non rilevabili d’ufficio e chiamate di terzo.' },
       { code: 'CPC', art: 'Art. 171-ter c.p.c.', num: '171-ter', title: 'Memorie integrative', desc: 'Scansione perentoria prima della prima udienza: almeno 40 giorni prima (domande/eccezioni nuove e precisazioni), 20 giorni prima (repliche e mezzi di prova/documenti), 10 giorni prima (prova contraria).' },
-      { code: 'CPC', art: 'Art. 183 c.p.c.', num: '183', title: 'Prima comparizione delle parti e trattazione della causa', desc: 'All'udienza fissata il giudice verifica la regolarità del contraddittorio, interroga liberamente le parti tentando la conciliazione e provvede sulle richieste istruttorie predisponendo il calendario del processo.' },
-      { code: 'CPC', art: 'Art. 283 c.p.c.', num: '283', title: 'Provvedimenti sull'esecuzione provvisoria in appello (Inibitoria)', desc: 'Il giudice d'appello, su istanza di parte proposta con l'impugnazione, sospende in tutto o in parte l'efficacia esecutiva o l'esecuzione della sentenza impugnata se sussistono gravi e fondati motivi.' },
+      { code: 'CPC', art: 'Art. 183 c.p.c.', num: '183', title: 'Prima comparizione delle parti e trattazione della causa', desc: 'All’udienza fissata il giudice verifica la regolarità del contraddittorio, interroga liberamente le parti tentando la conciliazione e provvede sulle richieste istruttorie predisponendo il calendario del processo.' },
+      { code: 'CPC', art: 'Art. 283 c.p.c.', num: '283', title: 'Provvedimenti sull’esecuzione provvisoria in appello (Inibitoria)', desc: 'Il giudice d’appello, su istanza di parte proposta con l’impugnazione, sospende in tutto o in parte l’efficacia esecutiva o l’esecuzione della sentenza impugnata se sussistono gravi e fondati motivi.' },
       { code: 'CPC', art: 'Art. 318 c.p.c.', num: '318', title: 'Contenuto della domanda davanti al Giudice di Pace', desc: 'Davanti al Giudice di Pace la domanda si propone nelle forme del procedimento semplificato di cognizione (ricorso ex art. 281-undecies c.p.c.).' },
       { code: 'CPC', art: 'Art. 473-bis.30 c.p.c.', num: '473-bis.30', title: 'Appello nel rito unico famiglia', desc: 'Disciplina forma, termini e motivi del ricorso in appello nei procedimenti relativi a persone, minorenni e famiglie introdotto dalla Riforma Cartabia.' },
-      { code: 'CPC', art: 'Art. 479 c.p.c.', num: '479', title: 'Notificazione del titolo esecutivo e del precetto', desc: 'Se la legge non dispone altrimenti, l'esecuzione forzata deve essere preceduta dalla notificazione del titolo in forma esecutiva e del precetto.' },
-      { code: 'CPC', art: 'Art. 480 c.p.c.', num: '480', title: 'Forma del precetto', desc: 'Intimazione di adempiere l'obbligo risultante dal titolo esecutivo entro un termine non minore di 10 giorni, con avvertimento che in mancanza si procederà ad esecuzione forzata e richiamo alle procedure di sovraindebitamento.' },
-      { code: 'CPC', art: 'Art. 498 c.p.c.', num: '498', title: 'Avviso ai creditori iscritti', desc: 'Nell'espropriazione immobiliare devono essere avvisati dell'espropriazione i creditori che sui beni pignorati hanno un diritto di prelazione risultante da pubblici registri (visura ipotecaria).' },
-      { code: 'CPC', art: 'Art. 569 c.p.c.', num: '569', title: 'Provvedimento per l'autorizzazione della vendita', desc: 'All'udienza fissata il Giudice dell'Esecuzione dispone con ordinanza la vendita forzata dell'immobile, stabilendo prezzo base, modalità telematiche e delega alle operazioni di vendita.' },
-      { code: 'CPC', art: 'Art. 617 c.p.c.', num: '617', title: 'Forma dell'opposizione agli atti esecutivi', desc: 'Le opposizioni relative alla regolarità formale del titolo esecutivo, del precetto e dei singoli atti di esecuzione si propongono entro il termine perentorio di 20 giorni.' },
-      { code: 'CPC', art: 'Art. 645 c.p.c.', num: '645', title: 'Opposizione a decreto ingiuntivo', desc: 'L'opposizione si propone davanti all'ufficio giudiziario al quale appartiene il giudice che ha emesso il decreto entro 40 giorni dalla notifica, con atto di citazione (o ricorso nei riti speciali).' },
-      { code: 'CPC', art: 'Art. 696 c.p.c.', num: '696', title: 'Accertamento tecnico e ispezione giudiziale (ATP)', desc: 'Chi ha urgenza di far verificare, prima del giudizio, lo stato di luoghi o la qualità o la condizione di cose può chiedere che sia disposto un accertamento tecnico o un'ispezione giudiziale.' },
-      { code: 'CPC', art: 'Art. 700 c.p.c.', num: '700', title: 'Condizioni per la concessione dei provvedimenti d'urgenza', desc: 'Fuori dei casi regolati nelle precedenti sezioni, chi ha fondato motivo di temere che durante il tempo occorrente per far valere il suo diritto in via ordinaria questo sia minacciato da un pregiudizio imminente e irreparabile, può chiedere i provvedimenti d'urgenza più idonei.' },
+      { code: 'CPC', art: 'Art. 479 c.p.c.', num: '479', title: 'Notificazione del titolo esecutivo e del precetto', desc: 'Se la legge non dispone altrimenti, l’esecuzione forzata deve essere preceduta dalla notificazione del titolo in forma esecutiva e del precetto.' },
+      { code: 'CPC', art: 'Art. 480 c.p.c.', num: '480', title: 'Forma del precetto', desc: 'Intimazione di adempiere l’obbligo risultante dal titolo esecutivo entro un termine non minore di 10 giorni, con avvertimento che in mancanza si procederà ad esecuzione forzata e richiamo alle procedure di sovraindebitamento.' },
+      { code: 'CPC', art: 'Art. 498 c.p.c.', num: '498', title: 'Avviso ai creditori iscritti', desc: 'Nell’espropriazione immobiliare devono essere avvisati dell’espropriazione i creditori che sui beni pignorati hanno un diritto di prelazione risultante da pubblici registri (visura ipotecaria).' },
+      { code: 'CPC', art: 'Art. 569 c.p.c.', num: '569', title: 'Provvedimento per l’autorizzazione della vendita', desc: 'All’udienza fissata il Giudice dell’Esecuzione dispone con ordinanza la vendita forzata dell’immobile, stabilendo prezzo base, modalità telematiche e delega alle operazioni di vendita.' },
+      { code: 'CPC', art: 'Art. 617 c.p.c.', num: '617', title: 'Forma dell’opposizione agli atti esecutivi', desc: 'Le opposizioni relative alla regolarità formale del titolo esecutivo, del precetto e dei singoli atti di esecuzione si propongono entro il termine perentorio di 20 giorni.' },
+      { code: 'CPC', art: 'Art. 645 c.p.c.', num: '645', title: 'Opposizione a decreto ingiuntivo', desc: 'L’opposizione si propone davanti all’ufficio giudiziario al quale appartiene il giudice che ha emesso il decreto entro 40 giorni dalla notifica, con atto di citazione (o ricorso nei riti speciali).' },
+      { code: 'CPC', art: 'Art. 696 c.p.c.', num: '696', title: 'Accertamento tecnico e ispezione giudiziale (ATP)', desc: 'Chi ha urgenza di far verificare, prima del giudizio, lo stato di luoghi o la qualità o la condizione di cose può chiedere che sia disposto un accertamento tecnico o un’ispezione giudiziale.' },
+      { code: 'CPC', art: 'Art. 700 c.p.c.', num: '700', title: 'Condizioni per la concessione dei provvedimenti d’urgenza', desc: 'Fuori dei casi regolati nelle precedenti sezioni, chi ha fondato motivo di temere che durante il tempo occorrente per far valere il suo diritto in via ordinaria questo sia minacciato da un pregiudizio imminente e irreparabile, può chiedere i provvedimenti d’urgenza più idonei.' },
 
       // CODICE PENALE
-      { code: 'CP', art: 'Art. 40 c.p.', num: '40', title: 'Rapporto di causalità e posizione di garanzia', desc: 'Nessuno può essere punito per un fatto preveduto dalla legge come reato, se l'evento dannoso o pericoloso non è conseguenza della sua azione od omissione. Non impedire un evento che si ha l'obbligo giuridico di impedire equivale a cagionarlo.' },
-      { code: 'CP', art: 'Art. 42 c.p.', num: '42', title: 'Responsabilità per dolo o per colpa o per delitto preterintenzionale', desc: 'Nessuno può essere punito per un'azione od omissione preveduta dalla legge come reato, se non l'ha commessa con coscienza e volontà. Nessuno può essere punito per un fatto preveduto dalla legge come delitto, se non l'ha commesso con dolo, salvi i casi di delitto preterintenzionale o colposo espressamente preveduti dalla legge.' },
-      { code: 'CP', art: 'Art. 56 c.p.', num: '56', title: 'Delitto tentato', desc: 'Chi compie atti idonei, diretti in modo non equivoco a commettere un delitto, risponde di delitto tentato, se l'azione non si compie o l'evento non si verifica.' },
-      { code: 'CP', art: 'Art. 62-bis c.p.', num: '62-bis', title: 'Circostanze attenuanti generiche', desc: 'Il giudice, indipendentemente dalle circostanze prevedute nell'art. 62, può prendere in considerazione altre circostanze diverse, qualora le ritenga tali da giustificare una diminuzione della pena.' },
-      { code: 'CP', art: 'Art. 162 c.p.', num: '162', title: 'Oblazione nelle contravvenzioni', desc: 'Nelle contravvenzioni per le quali la legge stabilisce la sola pena dell'ammenda, il contravventore è ammesso a pagare, prima dell'apertura del dibattimento, una somma corrispondente alla terza parte del massimo della pena, estinguendo il reato.' },
-      { code: 'CP', art: 'Art. 162-ter c.p.', num: '162-ter', title: 'Estinzione del reato per condotte riparatorie', desc: 'Nei casi di procedibilità a querela soggetta a remissione, il giudice dichiara estinto il reato, sentite le parti e la persona offesa, quando l'imputato ha riparato interamente il danno cagionato dal reato mediante restituzioni o risarcimento.' },
-      { code: 'CP', art: 'Art. 163 c.p.', num: '163', title: 'Sospensione condizionale della pena', desc: 'Nel pronunciare sentenza di condanna alla reclusione o all'arresto per un tempo non superiore a 2 anni (3 anni minori; 2 anni e 6 mesi under 21 / over 70), il giudice può ordinare che l'esecuzione della pena rimanga sospesa per 5 anni (delitti) o 2 anni (contravvenzioni).' },
-      { code: 'CP', art: 'Art. 328 c.p.', num: '328', title: 'Rifiuto di atti d'ufficio. Omissione', desc: 'Punisce il pubblico ufficiale o l'incaricato di pubblico servizio che indebitamente rifiuta un atto del suo ufficio che deve essere compiuto senza ritardo, ovvero non lo compie entro 30 giorni dalla richiesta senza rispondere per esporre le ragioni del ritardo.' },
+      { code: 'CP', art: 'Art. 40 c.p.', num: '40', title: 'Rapporto di causalità e posizione di garanzia', desc: 'Nessuno può essere punito per un fatto preveduto dalla legge come reato, se l’evento dannoso o pericoloso non è conseguenza della sua azione od omissione. Non impedire un evento che si ha l’obbligo giuridico di impedire equivale a cagionarlo.' },
+      { code: 'CP', art: 'Art. 42 c.p.', num: '42', title: 'Responsabilità per dolo o per colpa o per delitto preterintenzionale', desc: 'Nessuno può essere punito per un’azione od omissione preveduta dalla legge come reato, se non l’ha commessa con coscienza e volontà. Nessuno può essere punito per un fatto preveduto dalla legge come delitto, se non l’ha commesso con dolo, salvi i casi di delitto preterintenzionale o colposo espressamente preveduti dalla legge.' },
+      { code: 'CP', art: 'Art. 56 c.p.', num: '56', title: 'Delitto tentato', desc: 'Chi compie atti idonei, diretti in modo non equivoco a commettere un delitto, risponde di delitto tentato, se l’azione non si compie o l’evento non si verifica.' },
+      { code: 'CP', art: 'Art. 62-bis c.p.', num: '62-bis', title: 'Circostanze attenuanti generiche', desc: 'Il giudice, indipendentemente dalle circostanze prevedute nell’art. 62, può prendere in considerazione altre circostanze diverse, qualora le ritenga tali da giustificare una diminuzione della pena.' },
+      { code: 'CP', art: 'Art. 162 c.p.', num: '162', title: 'Oblazione nelle contravvenzioni', desc: 'Nelle contravvenzioni per le quali la legge stabilisce la sola pena dell’ammenda, il contravventore è ammesso a pagare, prima dell’apertura del dibattimento, una somma corrispondente alla terza parte del massimo della pena, estinguendo il reato.' },
+      { code: 'CP', art: 'Art. 162-ter c.p.', num: '162-ter', title: 'Estinzione del reato per condotte riparatorie', desc: 'Nei casi di procedibilità a querela soggetta a remissione, il giudice dichiara estinto il reato, sentite le parti e la persona offesa, quando l’imputato ha riparato interamente il danno cagionato dal reato mediante restituzioni o risarcimento.' },
+      { code: 'CP', art: 'Art. 163 c.p.', num: '163', title: 'Sospensione condizionale della pena', desc: 'Nel pronunciare sentenza di condanna alla reclusione o all’arresto per un tempo non superiore a 2 anni (3 anni minori; 2 anni e 6 mesi under 21 / over 70), il giudice può ordinare che l’esecuzione della pena rimanga sospesa per 5 anni (delitti) o 2 anni (contravvenzioni).' },
+      { code: 'CP', art: 'Art. 328 c.p.', num: '328', title: 'Rifiuto di atti d’ufficio. Omissione', desc: 'Punisce il pubblico ufficiale o l’incaricato di pubblico servizio che indebitamente rifiuta un atto del suo ufficio che deve essere compiuto senza ritardo, ovvero non lo compie entro 30 giorni dalla richiesta senza rispondere per esporre le ragioni del ritardo.' },
       { code: 'CP', art: 'Art. 640 c.p.', num: '640', title: 'Truffa', desc: 'Chiunque, con artifizi o raggiri, inducendo taluno in errore, procura a sé o ad altri un ingiusto profitto con altrui danno è punito con la reclusione da sei mesi a tre anni e con la multa. Procedibile a querela salvo aggravanti.' },
 
       // CODICE DI PROCEDURA PENALE
       { code: 'CPP', art: 'Art. 78 c.p.p.', num: '78', title: 'Formalità della costituzione di parte civile', desc: 'Indica i requisiti formali a pena di inammissibilità della dichiarazione di costituzione di parte civile: generalità, imputato, difensore con procura speciale, esposizione delle ragioni della domanda e sottoscrizione.' },
       { code: 'CPP', art: 'Art. 195 c.p.p.', num: '195', title: 'Testimonianza indiretta', desc: 'Disciplina la testimonianza de relato e il divieto per gli ufficiali e agenti di polizia giudiziaria di deporre sul contenuto delle dichiarazioni acquisite da testimoni o fonti confidenziali non rivelate (art. 203 c.p.p.).' },
-      { code: 'CPP', art: 'Art. 309 c.p.p.', num: '309', title: 'Riesame delle ordinanze che dispongono una misura coercitiva', desc: 'Entro 10 giorni dall'esecuzione o notificazione del provvedimento, l'imputato e il difensore possono proporre richiesta di riesame al Tribunale della Libertà competente, anche nel merito.' },
+      { code: 'CPP', art: 'Art. 309 c.p.p.', num: '309', title: 'Riesame delle ordinanze che dispongono una misura coercitiva', desc: 'Entro 10 giorni dall’esecuzione o notificazione del provvedimento, l’imputato e il difensore possono proporre richiesta di riesame al Tribunale della Libertà competente, anche nel merito.' },
       { code: 'CPP', art: 'Art. 347 c.p.p.', num: '347', title: 'Obbligo di riferire la notizia del reato (Informativa di P.G.)', desc: 'Acquisita la notizia di reato, la polizia giudiziaria, senza ritardo, riferisce al pubblico ministero, per iscritto, gli elementi essenziali del fatto e gli altri elementi sino ad allora raccolti.' },
-      { code: 'CPP', art: 'Art. 369 c.p.p.', num: '369', title: 'Informazione di garanzia', desc: 'Solo quando deve compiere un atto al quale il difensore ha diritto di assistere, il PM invia per posta alla persona sottoposta alle indagini e alla persona offesa l'informazione di garanzia con indicazione delle norme violate e invito a nominare un difensore.' },
+      { code: 'CPP', art: 'Art. 369 c.p.p.', num: '369', title: 'Informazione di garanzia', desc: 'Solo quando deve compiere un atto al quale il difensore ha diritto di assistere, il PM invia per posta alla persona sottoposta alle indagini e alla persona offesa l’informazione di garanzia con indicazione delle norme violate e invito a nominare un difensore.' },
       { code: 'CPP', art: 'Art. 408 c.p.p.', num: '408', title: 'Richiesta di archiviazione per infondatezza della notizia di reato', desc: 'Quando gli elementi acquisiti nelle indagini preliminari non consentono di formulare una ragionevole previsione di condanna, il PM presenta al GIP richiesta di archiviazione. Avviso alla p.o. per opposizione (20/30 gg).' },
-      { code: 'CPP', art: 'Art. 415-bis c.p.p.', num: '415-bis', title: 'Avviso all'indagato della conclusione delle indagini preliminari', desc: 'Prima della scadenza del termine delle indagini, se non deve formulare richiesta di archiviazione, il PM fa notificare avviso di conclusione indagini concedendo 20 giorni per memorie, documenti o interrogatorio.' },
-      { code: 'CPP', art: 'Art. 468 c.p.p.', num: '468', title: 'Citazione di testimoni, periti e consulenti tecnici (Lista testi)', desc: 'Le parti che intendono chiedere l'esame di testimoni, periti o consulenti tecnici devono, a pena di inammissibilità, depositare in cancelleria almeno 7 giorni liberi prima della data fissata per il dibattimento la lista con l'indicazione delle circostanze.' },
-      { code: 'CPP', art: 'Art. 585 c.p.p.', num: '585', title: 'Termini per l'impugnazione', desc: '15 giorni per provvedimenti in camera di consiglio o motivazione contestuale; 30 giorni quando la motivazione è depositata entro 15 giorni; 45 giorni quando il termine di deposito supera i 15 giorni (+15 giorni per imputato giudicato in assenza).' },
-      { code: 'CPP', art: 'Art. 599-bis c.p.p.', num: '599-bis', title: 'Concordato anche con rinuncia ai motivi di appello', desc: 'La corte provvede in camera di consiglio quando le parti ne fanno richiesta dichiarando di concordare sull'accoglimento, in tutto o in parte, dei motivi di appello, con eventuale rideterminazione della pena.' },
-      { code: 'CPP', art: 'Art. 603 c.p.p.', num: '603', title: 'Rinnovazione dell'istruzione dibattimentale', desc: 'Disciplina i casi in cui il giudice d'appello dispone la riassunzione di prove già acquisite nel dibattimento di primo grado o l'assunzione di nuove prove.' }
+      { code: 'CPP', art: 'Art. 415-bis c.p.p.', num: '415-bis', title: 'Avviso all’indagato della conclusione delle indagini preliminari', desc: 'Prima della scadenza del termine delle indagini, se non deve formulare richiesta di archiviazione, il PM fa notificare avviso di conclusione indagini concedendo 20 giorni per memorie, documenti o interrogatorio.' },
+      { code: 'CPP', art: 'Art. 468 c.p.p.', num: '468', title: 'Citazione di testimoni, periti e consulenti tecnici (Lista testi)', desc: 'Le parti che intendono chiedere l’esame di testimoni, periti o consulenti tecnici devono, a pena di inammissibilità, depositare in cancelleria almeno 7 giorni liberi prima della data fissata per il dibattimento la lista con l’indicazione delle circostanze.' },
+      { code: 'CPP', art: 'Art. 585 c.p.p.', num: '585', title: 'Termini per l’impugnazione', desc: '15 giorni per provvedimenti in camera di consiglio o motivazione contestuale; 30 giorni quando la motivazione è depositata entro 15 giorni; 45 giorni quando il termine di deposito supera i 15 giorni (+15 giorni per imputato giudicato in assenza).' },
+      { code: 'CPP', art: 'Art. 599-bis c.p.p.', num: '599-bis', title: 'Concordato anche con rinuncia ai motivi di appello', desc: 'La corte provvede in camera di consiglio quando le parti ne fanno richiesta dichiarando di concordare sull’accoglimento, in tutto o in parte, dei motivi di appello, con eventuale rideterminazione della pena.' },
+      { code: 'CPP', art: 'Art. 603 c.p.p.', num: '603', title: 'Rinnovazione dell’istruzione dibattimentale', desc: 'Disciplina i casi in cui il giudice d’appello dispone la riassunzione di prove già acquisite nel dibattimento di primo grado o l’assunzione di nuove prove.' }
     ];
 
     const TEMPLATES = [
@@ -1454,13 +1648,13 @@ OGGETTO: ${v.oggetto}
 FATTO E DIRITTO
 ${v.fatti}
 
-Tanto premesso in fatto e in diritto, l'istante, come sopra rappresentato e difeso,
+Tanto premesso in fatto e in diritto, l’istante, come sopra rappresentato e difeso,
 
 CITA
-${v.convenuto} a comparire dinanzi al ${v.autorita}, Sezione e Giudice designandi, all'udienza del giorno ${v.udienza}, ore di rito, con espresso INVITO a costituirsi nel termine di settanta (70) giorni prima dell'udienza indicata ai sensi e nelle forme stabilite dall'art. 166 c.p.c., con l'AVVERTIMENTO che la costituzione oltre i suddetti termini implica le decadenze di cui agli artt. 38 e 167 c.p.c., che la difesa tecnica mediante avvocato è obbligatoria in tutti i giudizi davanti al tribunale (fatta eccezione per i casi previsti dall'art. 86 o da leggi speciali) e che la parte, sussistendone i presupposti di legge, può presentare istanza per l'ammissione al patrocinio a spese dello Stato, nonché che in difetto di costituzione si procederà in sua legittima contumacia, per ivi sentir accogliere le seguenti
+${v.convenuto} a comparire dinanzi al ${v.autorita}, Sezione e Giudice designandi, all’udienza del giorno ${v.udienza}, ore di rito, con espresso INVITO a costituirsi nel termine di settanta (70) giorni prima dell’udienza indicata ai sensi e nelle forme stabilite dall’art. 166 c.p.c., con l’AVVERTIMENTO che la costituzione oltre i suddetti termini implica le decadenze di cui agli artt. 38 e 167 c.p.c., che la difesa tecnica mediante avvocato è obbligatoria in tutti i giudizi davanti al tribunale (fatta eccezione per i casi previsti dall’art. 86 o da leggi speciali) e che la parte, sussistendone i presupposti di legge, può presentare istanza per l’ammissione al patrocinio a spese dello Stato, nonché che in difetto di costituzione si procederà in sua legittima contumacia, per ivi sentir accogliere le seguenti
 
 CONCLUSIONI
-Piaccia all'Ill.mo Tribunale adito, contrariis reiectis:
+Piaccia all’Ill.mo Tribunale adito, contrariis reiectis:
 1) Accertare e dichiarare il grave inadempimento di parte convenuta;
 2) Condannare parte convenuta al risarcimento dei danni quantificati nella somma richiesta, oltre interessi legali e rivalutazione;
 3) Con vittoria di spese e compensi professionali di lite.
@@ -1495,12 +1689,12 @@ CONTRO: ${v.attore}.
 - ATTORE -
 
 PREMESSO IN FATTO E IN DIRITTO
-Con atto di citazione ritualmente notificato, parte attrice conveniva in giudizio l'odierno esponente. Con il presente atto il convenuto si costituisce tempestivamente, contestando integralmente le avverse deduzioni e domande.
+Con atto di citazione ritualmente notificato, parte attrice conveniva in giudizio l’odierno esponente. Con il presente atto il convenuto si costituisce tempestivamente, contestando integralmente le avverse deduzioni e domande.
 
 ${v.fatti}
 
 CONCLUSIONI
-Voglia l'Ill.mo Tribunale adito, rigettata ogni contraria istanza ed eccezione:
+Voglia l’Ill.mo Tribunale adito, rigettata ogni contraria istanza ed eccezione:
 - In via preliminare, accogliere le eccezioni di rito formulate in narrativa;
 - Nel merito, rigettare integralmente tutte le domande attoree siccome infondate in fatto e in diritto;
 - Con vittoria di spese e compensi di giudizio.
@@ -1540,10 +1734,10 @@ ${v.fatti}
 Tanto premesso, il ricorrente
 
 CHIEDE
-che l'Ill.mo Giudice di Pace adito voglia fissare con decreto l'udienza di comparizione delle parti, assegnando termine per la notifica del ricorso e del decreto, per ivi sentir accogliere le seguenti
+che l’Ill.mo Giudice di Pace adito voglia fissare con decreto l’udienza di comparizione delle parti, assegnando termine per la notifica del ricorso e del decreto, per ivi sentir accogliere le seguenti
 
 CONCLUSIONI
-Accertare l'esclusiva responsabilità di parte resistente e condannarla al pagamento della somma richiesta, oltre interessi legali e rifusione delle spese di lite.
+Accertare l’esclusiva responsabilità di parte resistente e condannarla al pagamento della somma richiesta, oltre interessi legali e rifusione delle spese di lite.
 
 Luogo e data, _______________
 ${v.avvocato}`
@@ -1581,7 +1775,7 @@ MOTIVI DI APPELLO
 ${v.fatti}
 
 P.Q.M.
-Si chiede che l'Ecc.ma Corte d'Appello adita, fissata l'udienza di comparizione, voglia in riforma della sentenza impugnata accogliere i motivi di appello rassegnati, con ogni conseguente statuizione di legge e vittoria di spese.
+Si chiede che l’Ecc.ma Corte d’Appello adita, fissata l’udienza di comparizione, voglia in riforma della sentenza impugnata accogliere i motivi di appello rassegnati, con ogni conseguente statuizione di legge e vittoria di spese.
 
 Luogo e data, _______________
 ${v.avvocato}`
@@ -1608,13 +1802,13 @@ ${v.avvocato}`
 Il ${v.creditore}, rappresentato e difeso dall'${v.avvocato}, giusta procura alle liti
 
 PREMESSO
-che l'istante è creditore nei confronti di ${v.debitore} in forza del seguente titolo esecutivo: ${v.titolo};
+che l’istante è creditore nei confronti di ${v.debitore} in forza del seguente titolo esecutivo: ${v.titolo};
 che il debitore non ha provveduto al pagamento di quanto dovuto;
 
 INTIMA E FA PRECETTO
 a ${v.debitore} di pagare entro e non oltre il termine di giorni dieci (10) dalla notifica del presente atto la complessiva somma di ${v.somma}, con espresso AVVERTIMENTO che, in difetto di pagamento nel termine assegnato, si procederà ad esecuzione forzata.
 
-AVVERTIMENTO EX ART. 480, CO. 2, C.P.C.: Il debitore può, con l'ausilio di un organismo di composizione della crisi o di un professionista nominato dal giudice, porre rimedio alla situazione di sovraindebitamento concludendo con i creditori un accordo di composizione della crisi o proponendo un piano del consumatore (procedure ex D.Lgs. 14/2019).
+AVVERTIMENTO EX ART. 480, CO. 2, C.P.C.: Il debitore può, con l’ausilio di un organismo di composizione della crisi o di un professionista nominato dal giudice, porre rimedio alla situazione di sovraindebitamento concludendo con i creditori un accordo di composizione della crisi o proponendo un piano del consumatore (procedure ex D.Lgs. 14/2019).
 
 Luogo e data, _______________
 ${v.avvocato}`
@@ -1652,7 +1846,7 @@ NELLA PROCEDURA ESECUTIVA PROMOSSA CONTRO: ${v.debitore}.
 
 PREMESSO
 che è pendente dinanzi a codesto Ill.mo Tribunale la procedura esecutiva in epigrafe;
-che l'odierno esponente è creditore del debitore esecutato in forza di: ${v.credito};
+che l’odierno esponente è creditore del debitore esecutato in forza di: ${v.credito};
 
 CHIEDE
 di intervenire nella procedura esecutiva in epigrafe per partecipare alla distribuzione della somma ricavata dalla vendita o assegnazione dei beni pignorati, con collocazione del proprio credito oltre interessi e spese di procedura.
@@ -1688,9 +1882,9 @@ ${v.fatti}
 Tanto premesso, il sottoscritto propone formale
 
 DENUNCIA - QUERELA
-nei confronti di ${v.querelato} per il reato di cui all'art. 640 c.p. e per ogni altra fattispecie di reato ravvisabile nei fatti narrati, chiedendone espressamente la punizione a norma di legge.
+nei confronti di ${v.querelato} per il reato di cui all’art. 640 c.p. e per ogni altra fattispecie di reato ravvisabile nei fatti narrati, chiedendone espressamente la punizione a norma di legge.
 
-Chiede di essere avvisato ai sensi dell'art. 408 c.p.p. in caso di eventuale richiesta di archiviazione e si oppone sin d'ora all'eventuale emissione di decreto penale di condanna. Si riserva di costituirsi parte civile.
+Chiede di essere avvisato ai sensi dell’art. 408 c.p.p. in caso di eventuale richiesta di archiviazione e si oppone sin d’ora all’eventuale emissione di decreto penale di condanna. Si riserva di costituirsi parte civile.
 
 Luogo e data, _______________
 Firma del Querelante _______________`
@@ -1718,12 +1912,12 @@ ATTO DI COSTITUZIONE DI PARTE CIVILE EX ARTT. 74 E 78 C.P.P.
 Il sottoscritto ${v.avvocato}, nella qualità di difensore e procuratore speciale di ${v.danneggiato}, giusta procura speciale allegata al presente atto,
 
 DICHIARA
-di costituirsi PARTE CIVILE nel procedimento penale in epigrafe nei confronti dell'imputato ${v.imputato}, per ottenere il risarcimento di tutti i danni, patrimoniali e non patrimoniali, derivanti dai reati per cui si procede.
+di costituirsi PARTE CIVILE nel procedimento penale in epigrafe nei confronti dell’imputato ${v.imputato}, per ottenere il risarcimento di tutti i danni, patrimoniali e non patrimoniali, derivanti dai reati per cui si procede.
 
 RAGIONI CHE GIUSTIFICANO LA DOMANDA
 ${v.fatti}
 
-Con riserva di precisare il quantum risarcitorio in sede di conclusioni, chiede la condanna dell'imputato al risarcimento integrale dei danni, oltre alla rifusione delle spese di costituzione e assistenza legale.
+Con riserva di precisare il quantum risarcitorio in sede di conclusioni, chiede la condanna dell’imputato al risarcimento integrale dei danni, oltre alla rifusione delle spese di costituzione e assistenza legale.
 
 Luogo e data, _______________
 ${v.avvocato}`
@@ -1750,18 +1944,187 @@ ${v.avvocato}`
 
 ATTO DI APPELLO EX ARTT. 581 E 593 C.P.P.
 
-Il sottoscritto ${v.avvocato}, difensore di fiducia dell'imputato ${v.imputato}, dichiara di proporre formale
+Il sottoscritto ${v.avvocato}, difensore di fiducia dell’imputato ${v.imputato}, dichiara di proporre formale
 
 APPELLO
-avverso la ${v.sentenza}, impugnandola in tutti i suoi capi e punti relativi all'affermazione di responsabilità penale e al trattamento sanzionatorio, per i seguenti
+avverso la ${v.sentenza}, impugnandola in tutti i suoi capi e punti relativi all’affermazione di responsabilità penale e al trattamento sanzionatorio, per i seguenti
 
 MOTIVI
 ${v.fatti}
 
 CONCLUSIONI
-Si chiede che l'Ecc.ma Corte d'Appello, in riforma della sentenza impugnata, voglia:
-- In via principale, assolvere l'imputato perché il fatto non sussiste o non costituisce reato (art. 530 c.p.p.);
+Si chiede che l’Ecc.ma Corte d’Appello, in riforma della sentenza impugnata, voglia:
+- In via principale, assolvere l’imputato perché il fatto non sussiste o non costituisce reato (art. 530 c.p.p.);
 - In via subordinata, ridurre la pena nei minimi edittali previo riconoscimento delle circostanze attenuanti generiche ex art. 62-bis c.p. e benefici di legge.
+
+Luogo e data, _______________
+${v.avvocato}`
+      },
+      {
+        id: 'riesame-309',
+        title: 'Richiesta di Riesame (art. 309 c.p.p.)',
+        cat: 'Penale',
+        desc: 'Impugnazione dell’ordinanza che applica una misura cautelare personale: gravi indizi, esigenze cautelari, adeguatezza e proporzionalità (Manuale Cap. 8.1).',
+        checklist: [
+          'Richiesta proposta entro 10 giorni dall’esecuzione o notificazione dell’ordinanza',
+          'Allegati ordinanza, nomina del difensore e documenti utili',
+          'Contestati in modo concreto gravi indizi, esigenze cautelari e adeguatezza della misura'
+        ],
+        fields: [
+          { key: 'autorita', label: 'Tribunale del Riesame', def: 'Tribunale di Catania — Sezione per il Riesame' },
+          { key: 'indagato', label: 'Indagato / Imputato', def: 'Sig. Kevin Russo, nato a Ragusa il 03/04/1998' },
+          { key: 'ordinanza', label: 'Ordinanza impugnata (estremi, giudice, data esecuzione)', def: 'ordinanza n. 55/2026 emessa dal GIP del Tribunale di Ragusa, eseguita il 10/11/2026' },
+          { key: 'misura', label: 'Misura applicata', def: 'custodia cautelare in carcere' },
+          { key: 'avvocato', label: 'Difensore & Foro', def: 'Avv. Mario Rossi del Foro di Ragusa' },
+          { key: 'fatti', label: 'Sintesi del fatto e del provvedimento', def: 'L’ordinanza contesta il reato di lesioni aggravate sulla base delle sole dichiarazioni della persona offesa, non riscontrate da elementi esterni.', textarea: true },
+          { key: 'ragioni', label: 'Ragioni (indizi, esigenze, adeguatezza)', def: 'Gravi indizi: le dichiarazioni sono contraddittorie e prive di riscontri. Esigenze cautelari: l’indagato è incensurato, ha stabile lavoro e residenza, non vi è concreto e attuale pericolo di reiterazione. Adeguatezza: gli arresti domiciliari con braccialetto elettronico sono sufficienti.', textarea: true },
+          { key: 'subordine', label: 'Misura richiesta in subordine', def: 'arresti domiciliari con applicazione del braccialetto elettronico' }
+        ],
+        render: (v) => `AL ${v.autorita.toUpperCase()}
+
+RICHIESTA DI RIESAME EX ART. 309 C.P.P.
+***
+
+Il sottoscritto ${v.avvocato}, difensore di ${v.indagato}, giusta nomina in atti, chiede il riesame dell’${v.ordinanza}, che ha applicato la misura della ${v.misura}.
+
+1. AMMISSIBILITÀ E TEMPESTIVITÀ
+La presente richiesta è proposta dal difensore legittimato nel termine di dieci giorni dall’esecuzione/notificazione del provvedimento.
+
+2. SINTESI DEL FATTO E DEL PROVVEDIMENTO
+${v.fatti}
+
+3. RAGIONI DELLA RICHIESTA
+${v.ragioni}
+
+4. CONCLUSIONI
+Voglia l’Ecc.mo Tribunale annullare l’ordinanza impugnata, con conseguente immediata rimessione in libertà dell’indagato; in subordine, riformarla applicando la misura degli ${v.subordine}, in quanto idonea a soddisfare le eventuali esigenze cautelari.
+
+ALLEGATI
+1) Ordinanza impugnata; 2) Nomina del difensore; 3) Documenti a sostegno.
+
+Luogo e data, _______________
+${v.avvocato}`
+      },
+      {
+        id: 'riabilitazione-opposizione',
+        title: 'Opposizione al Diniego di Riabilitazione',
+        cat: 'Penale',
+        desc: 'Opposizione contro il provvedimento semplificato che nega la riabilitazione, per ottenere la decisione in contraddittorio (Manuale Cap. 8.1-A).',
+        checklist: [
+          'Verificato il termine per l’opposizione dalla comunicazione/notificazione',
+          'Indicati condanne, domanda, esito e documenti',
+          'Criticate puntualmente le ragioni del diniego'
+        ],
+        fields: [
+          { key: 'autorita', label: 'Tribunale competente', def: 'Tribunale di Sorveglianza di Catania' },
+          { key: 'interessato', label: 'Interessato', def: 'Sig. Luca Bianchi, nato a Ragusa il 01/01/1985' },
+          { key: 'avvocato', label: 'Difensore & titolo', def: 'Avv. Mario Rossi del Foro di Ragusa, difensore di fiducia' },
+          { key: 'provvedimento', label: 'Provvedimento opposto (data comunicazione)', def: 'provvedimento di rigetto del 05/10/2026, comunicato il 12/10/2026' },
+          { key: 'fatti', label: 'Fatti (condanne, domanda, esito, documenti)', def: 'L’interessato ha riportato un’unica condanna per il reato di cui all’art. 640 c.p., pena interamente espiata nel 2017; ha presentato domanda di riabilitazione il 10/06/2026, rigettata con la motivazione del mancato risarcimento del danno.', textarea: true },
+          { key: 'ragioni', label: 'Ragioni', def: 'Sussistono tutti i presupposti della riabilitazione: decorso del termine, costante e effettiva buona condotta, adempimento delle obbligazioni civili (il danno è stato integralmente risarcito, come da quietanza allegata). Il diniego si fonda su un presupposto di fatto errato.', textarea: true }
+        ],
+        render: (v) => `AL ${v.autorita.toUpperCase()}
+
+OPPOSIZIONE AL PROVVEDIMENTO DI DINIEGO DELLA RIABILITAZIONE
+***
+
+Per ${v.interessato}, con l’${v.avvocato}.
+
+Si propone opposizione avverso il ${v.provvedimento}, nei termini applicabili.
+
+FATTI
+${v.fatti}
+
+RAGIONI
+${v.ragioni}
+
+CONCLUSIONI
+Si chiede che l’Ecc.mo Tribunale, decidendo in contraddittorio, voglia accogliere la domanda e concedere la riabilitazione all’interessato.
+
+Allegati: provvedimento opposto, documenti a sostegno, nomina del difensore.
+
+Luogo e data, _______________
+${v.avvocato}`
+      },
+      {
+        id: 'riabilitazione-cassazione',
+        title: 'Ricorso per Cassazione (diniego di riabilitazione)',
+        cat: 'Penale',
+        desc: 'Ricorso contro l’ordinanza che decide sull’opposizione, con motivi riconducibili a quelli consentiti dalla legge (Manuale Cap. 8.1-B).',
+        checklist: [
+          'Difensore abilitato al patrocinio in Cassazione',
+          'Verificati ammissibilità e termine del ricorso',
+          'Motivi riconducibili ai vizi deducibili (violazione di legge o vizio di motivazione)'
+        ],
+        fields: [
+          { key: 'avvocato', label: 'Difensore cassazionista', def: 'Avv. Mario Rossi, abilitato al patrocinio dinanzi alle Giurisdizioni Superiori' },
+          { key: 'interessato', label: 'Ricorrente', def: 'Sig. Luca Bianchi' },
+          { key: 'ordinanza', label: 'Ordinanza impugnata (giudice, data)', def: 'ordinanza del Tribunale di Sorveglianza di Catania del 20/11/2026' },
+          { key: 'motivi', label: 'Motivi', def: 'MOTIVO 1 — Violazione di legge: il Tribunale ha ritenuto non adempiute le obbligazioni civili nonostante la prova documentale dell’integrale risarcimento.\nMOTIVO 2 — Vizio di motivazione: l’ordinanza non si confronta con la quietanza prodotta.', textarea: true }
+        ],
+        render: (v) => `ALLA CORTE SUPREMA DI CASSAZIONE
+(deposito nei modi prescritti)
+
+RICORSO PER CASSAZIONE
+***
+
+L’${v.avvocato}, nell’interesse di ${v.interessato}, ricorre avverso l’${v.ordinanza}.
+
+AMMISSIBILITÀ E TERMINE
+Il ricorso è proposto da difensore abilitato, nel termine di legge, avverso provvedimento ricorribile.
+
+MOTIVI
+${v.motivi}
+
+CONCLUSIONI
+Si chiede che l’Ecc.ma Corte voglia annullare l’ordinanza impugnata, con o senza rinvio secondo il vizio riscontrato e gli effetti giuridicamente consentiti.
+
+ALLEGATI E CHIUSURA
+Provvedimento impugnato, documenti necessari, nomina del difensore.
+
+Luogo e data, _______________
+${v.avvocato}`
+      },
+      {
+        id: 'incidente-confisca',
+        title: 'Incidente di Esecuzione in materia di Confisca',
+        cat: 'Penale',
+        desc: 'Istanza del terzo estraneo al reato per tutelare il proprio diritto su un bene confiscato (Manuale Cap. 8.1-2).',
+        checklist: [
+          'Motivate competenza, legittimazione e ammissibilità del rimedio',
+          'Documentati titolo di acquisto e provenienza delle risorse',
+          'Richiesta limitata alla pronuncia consentita (riconoscimento / restituzione / rimozione del vincolo)'
+        ],
+        fields: [
+          { key: 'autorita', label: 'Giudice competente (dell’esecuzione)', def: 'Tribunale di Ragusa in funzione di Giudice dell’Esecuzione' },
+          { key: 'avvocato', label: 'Difensore', def: 'Avv. Mario Rossi del Foro di Ragusa' },
+          { key: 'terzo', label: 'Terzo e qualità', def: 'Sig.ra Anna Verdi, proprietaria e terza estranea al reato' },
+          { key: 'titolo', label: 'Provvedimento di confisca e beni', def: 'sentenza n. 120/2025 del Tribunale di Ragusa, irrevocabile il 15/03/2026, che ha disposto la confisca dell’immobile sito in Ragusa, Via Garibaldi n. 8' },
+          { key: 'posizione', label: 'Posizione del terzo', def: 'L’istante ha acquistato l’immobile con atto pubblico del 2015, pagandolo con risorse proprie (mutuo bancario documentato); non ha partecipato al procedimento penale.', textarea: true },
+          { key: 'ragioni', label: 'Ragioni giuridiche', def: 'Il diritto del terzo acquirente in buona fede, estraneo al reato e titolare di un diritto anteriore al vincolo, prevale sulla confisca.', textarea: true },
+          { key: 'richiesta', label: 'Richiesta', def: 'riconoscere il diritto di proprietà dell’istante e disporre la restituzione del bene con revoca della confisca nei suoi confronti' }
+        ],
+        render: (v) => `AL ${v.autorita.toUpperCase()}
+
+ISTANZA / INCIDENTE DI ESECUZIONE IN MATERIA DI CONFISCA
+***
+
+L’${v.avvocato}, nell’interesse di ${v.terzo}, giusta nomina in atti, espone quanto segue.
+
+1. TITOLO E RIMEDIO
+Con ${v.titolo}. Sussistono la competenza del giudice adito, la legittimazione del terzo e l’ammissibilità del rimedio.
+
+2. POSIZIONE DEL TERZO
+${v.posizione}
+
+3. RAGIONI GIURIDICHE
+${v.ragioni}
+
+4. RICHIESTA
+Voglia l’Ecc.mo Giudice ${v.richiesta}.
+
+DOCUMENTI
+Titolo di acquisto, provvedimento di confisca, documenti patrimoniali e ogni altro elemento pertinente.
 
 Luogo e data, _______________
 ${v.avvocato}`
@@ -2236,82 +2599,134 @@ Lo Studio Legale`
       window.open(url, '_blank', 'noopener');
     }
 
+    /* --- Anteprima articolo: testo integrale da data/codici/*.json (generati da tools/genera_codici.py) --- */
+    const CODE_DATA = {};
+    const CODE_LOADING = {};
+    const CODE_NAMES = { cc: 'Codice Civile', cpc: 'Codice di Procedura Civile', cp: 'Codice Penale', cpp: 'Codice di Procedura Penale' };
+    const CODE_SUFFIX = { cc: 'c.c.', cpc: 'c.p.c.', cp: 'c.p.', cpp: 'c.p.p.' };
+    const LATIN_SUFFIXES = ['quinquiesdecies','quaterdecies','septiesdecies','sexiesdecies','terdecies','duodecies','undecies','quinquies','quater','sexies','septies','octies','novies','nonies','decies','bis','ter'];
+    let codePreviewTimer = null;
+    let codePreviewToken = 0;
+    let codePreviewCopy = '';
+
+    function loadCodeData(code) {
+      if (CODE_DATA[code] !== undefined) return Promise.resolve(CODE_DATA[code]);
+      if (!CODE_LOADING[code]) {
+        CODE_LOADING[code] = fetch(`data/codici/${code}.json`)
+          .then(r => (r.ok ? r.json() : null))
+          .then(j => { CODE_DATA[code] = (j && j.articoli) ? j : null; return CODE_DATA[code]; })
+          .catch(() => { CODE_DATA[code] = null; return null; });
+      }
+      return CODE_LOADING[code];
+    }
+
+    // "art. 171 ter" / "171ter" / "171-TER" -> "171-ter" ; "473 bis 30" -> "473-bis.30"
+    function normalizeArtNum(raw) {
+      let s = String(raw || '').toLowerCase().trim().replace(/^art(icolo)?\.?\s*/, '').replace(/\s+/g, ' ');
+      const re = new RegExp('^(\\d+)\\s*-?\\s*(' + LATIN_SUFFIXES.join('|') + ')?\\s*(?:[.\\-\\s]\\s*(\\d+))?\\.?$');
+      const m = s.match(re);
+      if (!m) return s.replace(/\s/g, '');
+      return m[1] + (m[2] ? '-' + m[2] : '') + (m[3] ? '.' + m[3] : '');
+    }
+
     function updateCodeArticlePreview() {
+      clearTimeout(codePreviewTimer);
+      codePreviewTimer = setTimeout(renderCodeArticlePreview, 180);
+    }
+
+    function pickCodeArticle(num) {
+      document.getElementById('code-search-input').value = num;
+      renderCodeArticlePreview();
+    }
+
+    function copyCodePreview() {
+      copyText(codePreviewCopy, 'Articolo copiato negli appunti!');
+    }
+
+    async function renderCodeArticlePreview() {
       const box = document.getElementById('code-article-preview-box');
       const raw = (document.getElementById('code-search-input').value || '').trim();
-      const code = document.getElementById('code-search-select').value.toUpperCase();
+      const code = document.getElementById('code-search-select').value;
+      const CODE = code.toUpperCase();
+      const token = ++codePreviewToken;
 
-      if (!raw) {
-        box.classList.add('hidden');
+      if (!raw) { box.classList.add('hidden'); return; }
+      const num = normalizeArtNum(raw);
+      const label = `Art. ${num} ${CODE_SUFFIX[code]}`;
+      box.classList.remove('hidden');
+
+      if (CODE_DATA[code] === undefined) {
+        box.innerHTML = `<div class="text-sm text-slate-500 dark:text-slate-400">Caricamento del ${escapeHtml(CODE_NAMES[code])}…</div>`;
+      }
+      const data = await loadCodeData(code);
+      if (token !== codePreviewToken) return; // l’utente ha già digitato altro
+
+      const full = data ? data.articoli[num] : null;
+      const sintesi = SALVAVITA_ARTICLES.find(a => a.code === CODE && a.num.toLowerCase() === num);
+
+      const header = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">${escapeHtml(CODE_NAMES[code])}</span>
+            <span class="font-mono text-xs font-bold text-slate-500 dark:text-slate-400">${escapeHtml(label)}</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            ${(full || sintesi) ? `<button type="button" onclick="copyCodePreview()" class="text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-amber-700 dark:hover:text-amber-400 transition">Copia</button>` : ''}
+            <button type="button" onclick="searchCodeArticle('brocardi')" class="text-xs font-bold text-amber-700 dark:text-amber-400 hover:underline">Brocardi ↗</button>
+            <button type="button" onclick="searchCodeArticle('normattiva')" class="text-xs font-bold text-amber-700 dark:text-amber-400 hover:underline">Normattiva ↗</button>
+          </div>
+        </div>`;
+
+      const sintesiBox = sintesi ? `
+        <div class="mt-4 rounded-lg bg-amber-50/70 dark:bg-amber-500/10 border border-amber-200/70 dark:border-amber-500/20 p-3">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 mb-1">In parole semplici (sintesi del manuale)</div>
+          <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${escapeHtml(sintesi.desc)}</p>
+        </div>` : '';
+
+      if (full) {
+        const rubrica = full.r || (sintesi ? sintesi.title : 'Senza rubrica');
+        const paras = (full.t || '').split('\n').filter(Boolean)
+          .map(p => `<p class="mb-2 last:mb-0">${escapeHtml(p)}</p>`).join('') || '<p class="italic">Testo non disponibile.</p>';
+        codePreviewCopy = `${label} — ${rubrica}\n\n${full.t || ''}`;
+        box.innerHTML = `${header}
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-0.5">Rubrica / argomento</div>
+          <h3 class="font-serif text-lg sm:text-xl font-bold text-slate-900 dark:text-white mb-3">${escapeHtml(rubrica)}</h3>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Testo vigente</div>
+          <div class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed max-h-[420px] overflow-y-auto pr-1">${paras}</div>
+          ${sintesiBox}
+          <p class="mt-3 text-[11px] text-slate-400 dark:text-slate-500">Fonte: Normattiva${data.meta && data.meta.aggiornato ? ', aggiornato al ' + escapeHtml(data.meta.aggiornato.split('-').reverse().join('/')) : ''}. Testo senza carattere di ufficialità.</p>`;
         return;
       }
 
-      const cleanNum = raw.replace(/^art\.?\s*/i, '').trim().toLowerCase();
-      const codeNames = {
-        CC: 'Codice Civile',
-        CPC: 'Codice di Procedura Civile',
-        CP: 'Codice Penale',
-        CPP: 'Codice di Procedura Penale'
-      };
-      const codeSuffix = {
-        CC: 'c.c.',
-        CPC: 'c.p.c.',
-        CP: 'c.p.',
-        CPP: 'c.p.p.'
-      };
+      // Articolo non trovato nel testo integrale: suggerisce numeri simili (es. 171 -> 171-bis, 171-ter)
+      let suggestions = [];
+      if (data) {
+        const base = num.split('-')[0].split('.')[0];
+        suggestions = Object.keys(data.articoli).filter(k => k === base || k.startsWith(base + '-') || k.startsWith(base + '.')).slice(0, 12);
+      }
+      const chips = suggestions.length ? `
+        <div class="mt-3 flex flex-wrap gap-2">${suggestions.map(k => `
+          <button type="button" onclick="pickCodeArticle('${k}')" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-amber-500 transition">Art. ${escapeHtml(k)} — ${escapeHtml((data.articoli[k].r || '').slice(0, 48))}</button>`).join('')}
+        </div>` : '';
 
-      // Cerca corrispondenza esatta prima, poi parziale nel codice selezionato
-      let match = SALVAVITA_ARTICLES.find(a => a.code === code && a.num.toLowerCase() === cleanNum);
-      if (!match && cleanNum.length >= 2) {
-        match = SALVAVITA_ARTICLES.find(a => a.code === code && a.num.toLowerCase().startsWith(cleanNum));
+      if (sintesi) {
+        codePreviewCopy = `${label} — ${sintesi.title}: ${sintesi.desc}`;
+        box.innerHTML = `${header}
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-0.5">Rubrica / argomento</div>
+          <h3 class="font-serif text-lg sm:text-xl font-bold text-slate-900 dark:text-white mb-2">${escapeHtml(sintesi.title)}</h3>
+          <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${escapeHtml(sintesi.desc)}</p>
+          ${data ? '' : `<p class="mt-3 text-[11px] text-slate-400 dark:text-slate-500">Questa è la sintesi locale. Il testo integrale comparirà qui quando la cartella <code>data/codici</code> sarà presente nel sito.</p>`}`;
+        return;
       }
 
-      box.classList.remove('hidden');
-
-      if (match) {
-        box.innerHTML = `
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <div class="flex items-center gap-2">
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">${escapeHtml(codeNames[code])}</span>
-              <span class="font-mono text-xs font-bold text-slate-500 dark:text-slate-400">${escapeHtml(match.art)}</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <button type="button" onclick="copyText('${escapeHtml(match.art)} — ${escapeHtml(match.title)}: ${escapeHtml(match.desc)}', 'Articolo copiato negli appunti!')" class="text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-amber-700 dark:hover:text-amber-400 transition">Copia</button>
-              <button type="button" onclick="searchCodeArticle('brocardi', '${escapeHtml(match.num)}', '${code.toLowerCase()}')" class="text-xs font-bold text-amber-700 dark:text-amber-400 hover:underline">Testo integrale su Brocardi ↗</button>
-            </div>
-          </div>
-          <h3 class="font-serif text-lg font-bold text-slate-900 dark:text-white mb-1.5">
-            Rubrica / Argomento: ${escapeHtml(match.title)}
-          </h3>
-          <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-            ${escapeHtml(match.desc)}
-          </p>
-        `;
-      } else {
-        const displayNum = raw.replace(/^art\.?\s*/i, '').trim();
-        box.innerHTML = `
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <div class="flex items-center gap-2">
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300">${escapeHtml(codeNames[code])}</span>
-              <span class="font-mono text-xs font-bold text-amber-700 dark:text-amber-400">Art. ${escapeHtml(displayNum)} ${codeSuffix[code]}</span>
-            </div>
-          </div>
-          <h3 class="font-serif text-base font-bold text-slate-900 dark:text-white mb-1">
-            Art. ${escapeHtml(displayNum)} ${codeSuffix[code]} — Consultazione integrale esterna
-          </h3>
-          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-3">
-            Questo articolo non è ancora presente nella sintesi rapida locale dei 4 codici. Puoi aprirlo direttamente con un clic su Brocardi (con spiegazione e massime) oppure su Normattiva (testo vigente ufficiale).
-          </p>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="searchCodeArticle('brocardi')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 hover:opacity-90 transition">
-              Apri Art. ${escapeHtml(displayNum)} su Brocardi ↗
-            </button>
-            <button type="button" onclick="searchCodeArticle('normattiva')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-amber-500 transition">
-              Apri su Normattiva ↗
-            </button>
-          </div>
-        `;
-      }
+      box.innerHTML = `${header}
+        <h3 class="font-serif text-base font-bold text-slate-900 dark:text-white mb-1">${escapeHtml(label)}</h3>
+        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+          ${data
+            ? 'Articolo non trovato: controlla il numero (potrebbe essere abrogato o avere un suffisso come -bis, -ter).'
+            : 'Il testo integrale dei codici non è ancora caricato nel sito (manca la cartella <code>data/codici</code>, oppure stai aprendo il file in locale senza server). Intanto puoi aprire l\'articolo su Brocardi o Normattiva.'}
+        </p>
+        ${chips}`;
     }
 
     function renderSalvavita() {
@@ -2359,10 +2774,10 @@ Lo Studio Legale`
        6. SEZIONE 3: ATTI & PEC
        ----------------------------------------------------------------------- */
     function switchAttiSubtab(view) {
+      if (view === 'procura') view = 'pec'; // la procura ora sta sotto la relata
       const map = {
         templates: { btn: 'subtab-btn-templates', panel: 'atti-sub-templates' },
-        pec: { btn: 'subtab-btn-pec', panel: 'atti-sub-pec' },
-        procura: { btn: 'subtab-btn-procura', panel: 'atti-sub-procura' }
+        pec: { btn: 'subtab-btn-pec', panel: 'atti-sub-pec' }
       };
 
       Object.keys(map).forEach(k => {
@@ -2524,18 +2939,18 @@ Lo Studio Legale`
       let text = `RELATA DI NOTIFICA A MEZZO DI POSTA ELETTRONICA CERTIFICATA
 (ai sensi della Legge 21 gennaio 1994, n. 53)
 
-Io sottoscritto ${avv}, iscritto all'Albo degli Avvocati dell'Ordine di ${foro}, in ragione del disposto della L. 53/1994 e successive modifiche, quale difensore di ${parte}, giusta procura alle liti in atti,
+Io sottoscritto ${avv}, iscritto all’Albo degli Avvocati dell’Ordine di ${foro}, in ragione del disposto della L. 53/1994 e successive modifiche, quale difensore di ${parte}, giusta procura alle liti in atti,
 
 HO NOTIFICATO
-ad ogni effetto di legge l'allegato atto "${atto}", a:
-${dest}, trasmettendone copia informatica a mezzo PEC all'indirizzo ${destEmail}, estratto in data odierna dal pubblico elenco ${elenco}, dal mio indirizzo PEC iscritto nel ReGIndE.`;
+ad ogni effetto di legge l’allegato atto "${atto}", a:
+${dest}, trasmettendone copia informatica a mezzo PEC all’indirizzo ${destEmail}, estratto in data odierna dal pubblico elenco ${elenco}, dal mio indirizzo PEC iscritto nel ReGIndE.`;
 
       if (includeConf) {
         text += `
 
 ATTESTAZIONE DI CONFORMITÀ
-(ai sensi dell'art. 3-bis, co. 2, L. 53/1994 e art. 196-octies disp. att. c.p.c.)
-Attesto che la copia informatica dell'atto allegato al messaggio PEC cui la presente relata è unita è conforme all'originale cartaceo/informatico da cui è stata estratta.`;
+(ai sensi dell’art. 3-bis, co. 2, L. 53/1994 e art. 196-octies disp. att. c.p.c.)
+Attesto che la copia informatica dell’atto allegato al messaggio PEC cui la presente relata è unita è conforme all’originale cartaceo/informatico da cui è stata estratta.`;
       }
 
       text += `
@@ -2557,6 +2972,9 @@ ${avv}
       const autorita = document.getElementById('proc-autorita').value;
       const controparte = document.getElementById('proc-controparte').value;
       const includeInf = document.getElementById('proc-mediazione').checked;
+      const posEl = document.getElementById('proc-posizione');
+      const pos = posEl ? posEl.value : 'calce';
+      const posLabel = { calce: '(in calce all\'atto)', margine: '(a margine dell\'atto)', separata: '(su foglio separato, da intendersi apposta in calce all\'atto ai sensi dell\'art. 83, co. 3, c.p.c.)' }[pos];
       const today = new Date().toLocaleDateString('it-IT');
 
       let text = '';
@@ -2567,14 +2985,15 @@ ${avv}
           : `Il/La sottoscritto/a ${cliente} (C.F. ${cf}), ${nascitaRes},`;
 
         text = `PROCURA ALLE LITI EX ART. 83 C.P.C.
+${posLabel}
 
 ${qualifica} delega a rappresentarlo/a e difenderlo/a nel procedimento dinanzi al ${autorita} (${controparte}), in ogni fase e grado, ivi comprese le eventuali fasi di impugnazione, opposizione ed esecuzione, l'${avv} del ${foroPec}, conferendogli ogni più ampia facoltà di legge, ivi compresa quella di proporre domande riconvenzionali, chiamare terzi in causa, transigere, conciliare, rinunciare agli atti ed accettare rinunce, incassare somme e rilasciare quietanze, nonché farsi sostituire da altri procuratori.
-Elegge domicilio digitale presso l'indirizzo PEC del suddetto difensore risultante dal ReGIndE.`;
+Elegge domicilio digitale presso l’indirizzo PEC del suddetto difensore risultante dal ReGIndE.`;
 
         if (includeInf) {
           text += `
 
-Dichiara di essere stato/a informato/a dal difensore, ai sensi dell'art. 4, co. 3, D.Lgs. 28/2010 e dell'art. 2, co. 7, D.L. 132/2014, della possibilità di ricorrere al procedimento di mediazione e di negoziazione assistita, nonché dei relativi benefici fiscali, e di aver ricevuto l'informativa sul trattamento dei dati personali ai sensi del Regolamento (UE) 2016/679 (GDPR).`;
+Dichiara di essere stato/a informato/a dal difensore, ai sensi dell’art. 4, co. 3, D.Lgs. 28/2010 e dell’art. 2, co. 7, D.L. 132/2014, della possibilità di ricorrere al procedimento di mediazione e di negoziazione assistita, nonché dei relativi benefici fiscali, e di aver ricevuto l’informativa sul trattamento dei dati personali ai sensi del Regolamento (UE) 2016/679 (GDPR).`;
         }
 
         text += `
@@ -2594,14 +3013,14 @@ ${avv}
 Il/La sottoscritto/a ${cliente} (C.F. ${cf}), ${nascitaRes}, nella qualità di persona sottoposta alle indagini / imputato/a nel procedimento penale ${controparte} dinanzi a ${autorita},
 
 NOMINA
-quale proprio difensore di fiducia l'${avv} del ${foroPec}, conferendogli ogni facoltà prevista dalla legge, ivi compresa la facoltà di nominare sostituti processuali ai sensi dell'art. 102 c.p.p. e di svolgere investigazioni difensive ex art. 327-bis c.p.p.
+quale proprio difensore di fiducia l'${avv} del ${foroPec}, conferendogli ogni facoltà prevista dalla legge, ivi compresa la facoltà di nominare sostituti processuali ai sensi dell’art. 102 c.p.p. e di svolgere investigazioni difensive ex art. 327-bis c.p.p.
 
 DICHIARA / ELEGGE DOMICILIO
-ai sensi dell'art. 161 c.p.p. per tutte le notificazioni relative al presente procedimento presso lo studio del predetto difensore (ovvero al domicilio digitale indicato in atti), impegnandosi a comunicare ogni eventuale mutamento.
+ai sensi dell’art. 161 c.p.p. per tutte le notificazioni relative al presente procedimento presso lo studio del predetto difensore (ovvero al domicilio digitale indicato in atti), impegnandosi a comunicare ogni eventuale mutamento.
 
 Luogo e data, lì ${today}
 
-Firma dell'Indagato / Imputato
+Firma dell’Indagato / Imputato
 _______________________________
 
 Per autentica della sottoscrizione
@@ -2870,7 +3289,7 @@ ${avv}
        9. SEZIONE 6: GLOSSARIO COMPLETO
        ----------------------------------------------------------------------- */
     function renderFullGlossary() {
-      const cats = ['Tutti', 'Civile', 'Penale', 'Telematico/Studio', 'Esame'];
+      const cats = ['Tutti', 'Basi', 'Civile', 'Penale', 'Esecuzione', 'Atti', 'Soggetti', 'Telematico/Studio', 'Esame'];
       document.getElementById('full-glossary-filters').innerHTML = cats.map(c => {
         const active = uiState.fullGlossaryFilter === c;
         return `<button type="button" onclick="setFullGlossaryFilter('${c}')" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
@@ -2883,9 +3302,11 @@ ${avv}
       const q = (document.getElementById('full-glossary-search').value || '').toLowerCase().trim();
       const list = GLOSSARY_TERMS.filter(g => {
         const matchCat = uiState.fullGlossaryFilter === 'Tutti' || g.cat === uiState.fullGlossaryFilter;
-        const matchQ = !q || g.term.toLowerCase().includes(q) || g.desc.toLowerCase().includes(q) || g.ref.toLowerCase().includes(q);
+        const matchQ = !q || g.term.toLowerCase().includes(q) || g.desc.toLowerCase().includes(q) || g.ref.toLowerCase().includes(q) || (g.note || '').toLowerCase().includes(q);
         return matchCat && matchQ;
-      });
+      }).sort((a, b) => a.term.localeCompare(b.term, 'it', { sensitivity: 'base' }));
+      const countEl = document.getElementById('full-glossary-count');
+      if (countEl) countEl.textContent = `${list.length} di ${GLOSSARY_TERMS.length} termini`;
 
       const grid = document.getElementById('full-glossary-grid');
       if (list.length === 0) {
@@ -2901,6 +3322,7 @@ ${avv}
           </div>
           <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400">${escapeHtml(g.ref)}</div>
           <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(g.desc)}</p>
+          ${g.note ? `<p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed border-l-2 border-amber-400/70 pl-2.5">${escapeHtml(g.note)}</p>` : ''}
         </div>
       `).join('');
     }
