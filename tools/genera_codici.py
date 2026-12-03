@@ -136,12 +136,15 @@ def run_git(args, cwd=None):
 
 
 def trova_cartella_codice(all_files, token):
-    # Raggruppa i file art-*.md per cartella e sceglie quella con più articoli
+    # Raggruppa i file art-*.md per cartella del codice (unendo eventuali sottocartelle art-XXXX-YYYY)
     by_dir = defaultdict(list)
     for f in all_files:
         fl = f.lower()
         if token in fl and fl.endswith(".md") and "/art-" in fl:
-            by_dir[os.path.dirname(f)].append(f)
+            d = os.path.dirname(f)
+            if re.fullmatch(r"art-\d+-\d+", os.path.basename(d), flags=re.I):
+                d = os.path.dirname(d)
+            by_dir[d].append(f)
     if not by_dir:
         return None, []
     best_dir = max(by_dir, key=lambda d: len(by_dir[d]))
