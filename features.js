@@ -185,7 +185,7 @@ Avv. [NOME DOMINUS]`
      1. CONTATORE PRATICA FORENSE (in Dashboard)
      ======================================================================== */
   function initPraticaCounter() {
-    const dash = document.getElementById('tab-dashboard');
+    const dash = document.querySelector('#tab-dashboard > .hub-section-body');
     if (!dash || document.getElementById('pf-pratica-counter-card')) return;
 
     const card = document.createElement('div');
@@ -318,13 +318,15 @@ Avv. [NOME DOMINUS]`
 
     const sec = document.createElement('section');
     sec.id = 'tab-palestra';
-    sec.className = 'tab-panel hidden animate-fade space-y-6';
+    sec.className = 'tab-panel hidden animate-fade hub-section';
+    sec.setAttribute('aria-labelledby', 'palestra-title');
     sec.innerHTML = `
+      <header class="hub-section-header"><h2 id="palestra-title">Palestra Esame</h2></header>
+      <div class="hub-section-body">
       <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-6 space-y-5">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800 dark:bg-indigo-500/20 dark:text-indigo-300 mb-1.5">ALLENAMENTO ESAME DI STATO</span>
-            <h2 class="font-serif text-2xl font-bold text-slate-900 dark:text-white">Palestra Esame — Tracce &amp; Simulazione</h2>
+            <h3 class="font-serif text-2xl font-bold text-slate-900 dark:text-white">Tracce &amp; Simulazione</h3>
             <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Esercitati con il timer reale (7 ore scritto / 30 min orale) e verifica poi la scaletta di soluzione.</p>
           </div>
           <!-- Timer Simulazione -->
@@ -338,6 +340,7 @@ Avv. [NOME DOMINUS]`
 
         <div id="pf-palestra-filters" class="flex flex-wrap gap-2"></div>
         <div id="pf-palestra-list" class="space-y-4"></div>
+      </div>
       </div>`;
     main.appendChild(sec);
 
@@ -499,7 +502,7 @@ Avv. [NOME DOMINUS]`
      4. FLASHCARD "IN CORRIDOIO" (in Udienze & Prontuario)
      ======================================================================== */
   function initFlashcards() {
-    const tabUdienze = document.getElementById('tab-udienze');
+    const tabUdienze = document.querySelector('#tab-udienze > .hub-section-body');
     if (!tabUdienze || document.getElementById('pf-flashcards-card')) return;
 
     const card = document.createElement('div');

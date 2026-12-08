@@ -1,0 +1,86 @@
+.hub-section {
+  --paper: #fffdfa;
+  --line: #ded8ce;
+  --ink: #23201e;
+  --muted: #605853;
+  --wash: #f4f0e9;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--paper);
+}
+.dark .hub-section {
+  --paper: #171d29;
+  --line: #424855;
+  --ink: #f4f1ed;
+  --muted: #cbc3ba;
+  --wash: #222939;
+}
+.hub-section-header {
+  background: #22243c;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  border-radius: 21px 21px 0 0;
+}
+.hub-section-header :is(h1, h2), #ripasso-contenuto h3, #ripasso-contenuto h4 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 700;
+}
+.hub-section-header :is(h1, h2) { font-size: clamp(1.7rem, 4vw, 2.5rem); }
+.hub-section-body { padding: clamp(.85rem, 3vw, 2rem); min-width: 0; }
+.hub-section-body > :where(:not(.hidden)) ~ :where(:not(.hidden)) { margin-top: clamp(.85rem, 2vw, 1.5rem); }
+.hub-section-body > div.rounded-2xl,
+#massime > div {
+  background: var(--paper);
+  border-color: var(--line);
+  border-radius: .75rem;
+  padding: clamp(.85rem, 2.5vw, 1.5rem);
+  box-shadow: none;
+}
+.hub-section-body :is(h2, h3).font-serif { color: var(--ink); }
+.hub-section-body :is(form, .rounded-xl).bg-slate-50 { background: var(--wash); }
+.ripasso-buttons { display: flex; flex-wrap: wrap; gap: .45rem; }
+.ripasso-buttons button {
+  padding: .5rem .85rem;
+  border: 1px solid currentColor;
+  border-radius: .55rem;
+  font-size: .88rem;
+  font-weight: 650;
+}
+.hub-section-header button[aria-pressed="true"] { background: #f5e1b8; color: #22243c; border-color: #f5e1b8; }
+#ripasso-viste { padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+#ripasso-viste button { border-color: var(--line); }
+#ripasso-viste button[aria-pressed="true"] { background: #373857; color: white; border-color: #373857; }
+#ripasso-contenuto { padding-top: 1.15rem; }
+#ripasso-contenuto h3 { font-size: clamp(1.35rem, 3vw, 2rem); margin-bottom: .85rem; }
+#ripasso-contenuto h4 { font-size: 1.25rem; }
+.ripasso-selects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; margin-bottom: .85rem; }
+.ripasso-selects label { min-width: 0; font-size: .82rem; font-weight: 700; }
+.ripasso-selects select { display: block; width: 100%; margin-top: .25rem; border: 1px solid var(--line); border-bottom: 4px solid var(--act); border-radius: .55rem; background: var(--paper); color: var(--ink); padding: .6rem .45rem; }
+.ripasso-table { width: 100%; table-layout: fixed; border-spacing: 0; border-collapse: separate; border: 1px solid var(--line); border-radius: .75rem; overflow: hidden; font-size: clamp(.78rem, 1.7vw, .95rem); }
+.ripasso-table th, .ripasso-table td { text-align: left; vertical-align: top; padding: clamp(.4rem, 1.65vw, .9rem); overflow-wrap: anywhere; border-bottom: 1px solid var(--line); }
+.ripasso-table tbody tr:last-child > * { border-bottom: 0; }
+.ripasso-table th:first-child { width: 24%; background: var(--wash); }
+.ripasso-table thead th:not(:first-child), .ripasso-act-header { background: var(--act); color: white; }
+.ripasso-table .diff { background: color-mix(in srgb, var(--act) 15%, var(--paper)); border-inline-start: 3px solid var(--act); }
+.ripasso-table .same { color: var(--muted); }
+.ripasso-chip { background: var(--act); color: white; }
+.ripasso-chip[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 2px; }
+.ripasso-card { margin-top: 1rem; border: 1px solid var(--line); border-radius: .75rem; overflow: hidden; }
+.ripasso-act-header, .ripasso-card-body { padding: clamp(.85rem, 2vw, 1.25rem); }
+.ripasso-card-body ol { list-style: decimal; padding-inline-start: 1.3rem; margin-block: .6rem; }
+.ripasso-card-body li + li { margin-top: .35rem; }
+.ripasso-copy { background: var(--act); color: white; border-radius: .5rem; padding: .45rem .75rem; font-size: .88rem; font-weight: 700; }
+.ripasso-copy + span { margin-inline-start: .5rem; }
+.ripasso-case label { display: flex; align-items: baseline; gap: .65rem; padding: .65rem; margin-top: .45rem; border: 1px solid var(--line); border-radius: .55rem; cursor: pointer; }
+.ripasso-case label:has(input:checked) { border-color: var(--act); background: color-mix(in srgb, var(--act) 14%, var(--paper)); }
+.ripasso-case input { accent-color: var(--act); }
+.ripasso-notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .75rem; }
+.ripasso-notes > div { background: var(--wash); border-top: 4px solid var(--act); border-radius: .6rem; padding: 1rem; }
+.ripasso-notes dt { font-weight: 750; margin-bottom: .35rem; }
+#tab-ripasso :focus-visible { outline: 2px solid #ac7133; outline-offset: 3px; }

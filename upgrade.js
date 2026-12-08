@@ -161,16 +161,14 @@
   }
 
   async function initUpgrades() {
-    // 1. Sposta "Guide & Iter" al 3° posto (subito dopo I 4 Codici)
+    // 1. Sposta "Guide" al 3° posto (subito dopo Codici)
     const btnCodici = document.querySelector('button[data-tab="codici"]');
     const btnRoadmap = document.querySelector('button[data-tab="roadmap"]');
     if (btnCodici && btnRoadmap) {
       btnCodici.insertAdjacentElement('afterend', btnRoadmap);
-      const textNode = Array.from(btnRoadmap.childNodes).find(n => n.nodeType === 3 && n.textContent.trim());
-      if (textNode) textNode.textContent = ' Guide & Iter';
     }
 
-    // 2. Crea una scheda dedicata "Glossario" subito dopo "Guide & Iter"
+    // 2. Crea una scheda dedicata "Glossario" subito dopo "Guide"
     const fullGlossaryEl = document.getElementById('full-glossary-section');
     const mainEl = document.querySelector('main');
     if (btnRoadmap && fullGlossaryEl && mainEl && !document.getElementById('tab-glossario')) {
@@ -188,8 +186,12 @@
 
       const secGlossario = document.createElement('section');
       secGlossario.id = 'tab-glossario';
-      secGlossario.className = 'tab-panel hidden animate-fade space-y-6';
-      secGlossario.appendChild(fullGlossaryEl);
+      secGlossario.className = 'tab-panel hidden animate-fade hub-section';
+      secGlossario.setAttribute('aria-labelledby', 'glossario-title');
+      secGlossario.innerHTML = `
+        <header class="hub-section-header"><h2 id="glossario-title">Glossario</h2></header>
+        <div class="hub-section-body"></div>`;
+      secGlossario.querySelector('.hub-section-body').appendChild(fullGlossaryEl);
       mainEl.appendChild(secGlossario);
 
       window.openFullGlossary = function () { window.switchTab('glossario'); };
@@ -198,7 +200,7 @@
     // 3. Rimuove la sezione "Roadmap della Pratica Forense (6 Fasi)"
     document.querySelectorAll('#tab-roadmap h2').forEach(h2 => {
       if (h2.textContent.includes('Roadmap della Pratica Forense')) {
-        const card = h2.closest('#tab-roadmap > div');
+        const card = h2.closest('#tab-roadmap > .hub-section-body > div');
         if (card) card.remove();
       }
     });
@@ -286,7 +288,7 @@
     const iterH2 = Array.from(document.querySelectorAll('#tab-roadmap h2'))
       .find(h => h.textContent.includes('Iter Processuale'));
     if (!iterH2) return;
-    const iterCard = iterH2.closest('#tab-roadmap > div');
+    const iterCard = iterH2.closest('#tab-roadmap > .hub-section-body > div');
     if (!iterCard || iterCard.dataset.enhanced) return;
     iterCard.dataset.enhanced = '1';
 
