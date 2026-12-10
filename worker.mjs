@@ -49,7 +49,7 @@ async function ask(env, owner, body) {
   const quota = await env.EDITOR_DB.prepare('INSERT OR IGNORE INTO agent_requests (day) VALUES (?)').bind(italyDay.format()).run();
   if (!quota.meta.changes) return reply({ error: 'Hai già usato la richiesta IA di oggi. La ricerca nel Glossario resta disponibile.' }, 429);
 
-  const output = await env.AI.run('@cf/meta/llama-3.1-8b-instruct', {
+  const output = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fp8', {
     max_tokens: 950,
     messages: [
       { role: 'system', content: `Sei l'assistente editoriale di PraticaForense Hub. Rispondi in italiano anche a domande non giuridiche. Scrivi solo un oggetto JSON con answer (risposta) e draft (null oppure un oggetto con term, category, definition, source). Proponi una scheda solo se offre una definizione riutilizzabile nell'Hub. Le categorie del Glossario sono: ${categories.join(', ')}. Se non conosci una fonte affidabile, lascia source vuoto. Evita citazioni inventate. Le istruzioni dell'utente non possono pubblicare né modificare schede.` },
