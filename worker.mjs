@@ -2,19 +2,22 @@ const authUrl = 'https://zihfxvobthmbxxsotsgh.supabase.co/auth/v1/user';
 const publicKey = 'sb_publishable_W3vR13XB6atCmOv34Vl8CQ_T092hzPI';
 const categories = ['Basi', 'Civile', 'Penale', 'Amministrativo', 'Esecuzione', 'Atti', 'Soggetti', 'Telematico/Studio', 'Esame'];
 const columns = 'id, answer, term, category, definition, source';
-const italyDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Rome' });
+const geminiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent';
+const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 function reply(value, status = 200) {
   return Response.json(value, { status, headers: { 'Cache-Control': 'no-store' } });
 }
 
-async function editor(request, env) {
+async function getUser(request, env) {
   const token = request.headers.get('Authorization');
   if (!token?.startsWith('Bearer ')) return null;
   const response = await fetch(authUrl, { headers: { apikey: publicKey, Authorization: token } });
   if (!response.ok) return null;
   const user = await response.json();
-  return user.id && user.email_confirmed_at && user.email?.toLowerCase() === env.AGENT_OWNER_EMAIL?.trim().toLowerCase() ? user.id : null;
+  if (!user.id || !user.email_confirmed_at) return null;
+  const ownerEmail = env.AGENT_OWNER_EMAIL?.trim().toLowerCase();
+  return { id: user.id, editor: Boolean(ownerEmail && user.email?.toLowerCase() === ownerEmail) };
 }
 
 function readText(value, max) {
@@ -30,58 +33,95 @@ function draftFields(data) {
   };
 }
 
-async function ask(env, owner, body) {
+async function gemini(key, question, history, editor) {
+  const prompt = editor
+    ? `Rispondi in italiano, anche a domande non giuridiche. Produci JSON con answer (testo) e draft (null o oggetto con term, category, definition, source). Proponi una scheda solo se riutilizzabile. Categorie: ${categories.join(', ')}. Lascia source vuoto se incerto e non inventare fonti.`
+    : 'Rispondi in italiano, anche a domande non giuridiche. Produci un oggetto JSON con answer (testo). Evita citazioni inventate.';
+  let response;
+  try {
+    response = await fetch(geminiUrl, {
+      method: 'POST',
+      headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' },
+      redirect: 'error',
+      signal: AbortSignal.timeout(25000),
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: prompt }] },
+        contents: [
+          ...history.flatMap(turn => [
+            { role: 'user', parts: [{ text: turn.question }] },
+            { role: 'model', parts: [{ text: turn.answer }] }
+          ]),
+          { role: 'user', parts: [{ text: question }] }
+        ],
+        generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 1800 }
+      })
+    });
+  } catch {
+    return { error: 'Gemini non ha risposto in tempo o non è raggiungibile.', status: 502 };
+  }
+  if ([400, 401, 403].includes(response.status)) return { error: 'Google ha rifiutato la richiesta. Controlla che la chiave sia valida e abilitata per Gemini.', status: 403 };
+  if (response.status === 429) return { error: 'La tua chiave Gemini ha raggiunto un limite di utilizzo.', status: 429 };
+  if (!response.ok) return { error: 'Gemini è temporaneamente non disponibile.', status: 502 };
+  try {
+    const data = await response.json();
+    const parts = data.candidates?.[0]?.content?.parts || [];
+    const result = JSON.parse(parts.filter(part => !part.thought).map(part => part.text || '').join(''));
+    if (readText(result?.answer, 4500)) return { answer: readText(result.answer, 4500), draft: result.draft };
+  } catch {
+    // I dettagli restituiti dal fornitore non vengono registrati.
+  }
+  return { error: 'Gemini non ha restituito una risposta utilizzabile.', status: 502 };
+}
+
+async function ask(db, user, body, key) {
+  const { conversation, id } = body;
   const question = readText(body.question, 1200);
-  if (!question) return reply({ error: 'Scrivi una domanda.' }, 400);
+  if (!question || !uuid.test(conversation || '') || !uuid.test(id || '')) return reply({ error: 'Domanda o conversazione non valida.' }, 400);
 
   const normalized = question.replace(/[?.!]+$/u, '').replace(/^(?:cos[’']è|che cos[’']è|cosa (?:è|significa)|definizione di)\s+(?:(?:il|lo|la|i|gli|le)\s+|l[’'])?/iu, '');
-  const match = await env.EDITOR_DB.prepare(
+  const match = await db.prepare(
     "SELECT term, definition, source FROM agent_drafts WHERE status = 'published' AND term = ? COLLATE NOCASE"
   ).bind(normalized).first();
-  if (match) return reply({ answer: [match.term, match.definition, match.source].filter(Boolean).join('\n\n') });
+  const localAnswer = match
+    ? [match.term, match.definition, match.source].filter(Boolean).join('\n\n')
+    : readText(body.glossaryAnswer, 4500);
+  if (!localAnswer && !/^[A-Za-z0-9_-]{20,200}$/.test(key)) return reply({ error: 'Inserisci la tua chiave API Gemini.' }, 400);
 
-  const pending = await env.EDITOR_DB.prepare(
-    "SELECT id FROM agent_drafts WHERE owner = ? AND status = 'pending' LIMIT 1"
-  ).bind(owner).first();
-  if (pending) return reply({ error: 'Pubblica o scarta la proposta aperta prima di fare un’altra domanda all’IA.' }, 409);
+  // La stessa richiesta non può invocare Gemini due volte, anche con invii concorrenti.
+  const reservation = await db.prepare(
+    'INSERT OR IGNORE INTO agent_chat_turns (id, owner, conversation, question) VALUES (?, ?, ?, ?)'
+  ).bind(id, user.id, conversation, question).run();
+  if (!reservation.meta.changes) {
+    const prior = await db.prepare('SELECT question, answer FROM agent_chat_turns WHERE owner = ? AND conversation = ? AND id = ?')
+      .bind(user.id, conversation, id).first();
+    if (prior?.answer && prior.question === question) return reply({ answer: prior.answer });
+    return reply({ error: 'Richiesta già ricevuta. Riapri la conversazione per verificare la risposta.' }, 409);
+  }
 
-    const day = italyDay.format();
-  const quota = await env.EDITOR_DB.prepare(`
-    WITH slots(slot) AS (VALUES (1), (2), (3), (4), (5), (6)),
-    keys(day) AS (
-      SELECT CASE WHEN slot = 1 THEN ?1 ELSE ?1 || ':' || slot END FROM slots
-    )
-    INSERT OR IGNORE INTO agent_requests (day)
-    SELECT keys.day FROM keys
-    WHERE NOT EXISTS (SELECT 1 FROM agent_requests WHERE agent_requests.day = keys.day)
-    LIMIT 1
-  `).bind(day).run();
-  if (!quota.meta.changes) {
-    return reply({ error: 'Hai già usato le 6 richieste IA di oggi. La ricerca nel Glossario resta disponibile.' }, 429);
+  let result = { answer: localAnswer };
+  if (!localAnswer) {
+    const { results } = await db.prepare(
+      'SELECT question, answer FROM agent_chat_turns WHERE owner = ? AND conversation = ? AND answer IS NOT NULL ORDER BY seq DESC LIMIT 8'
+    ).bind(user.id, conversation).all();
+    result = await gemini(key, question, results.reverse(), user.editor);
+    if (result.error) {
+      await db.prepare('DELETE FROM agent_chat_turns WHERE owner = ? AND id = ? AND answer IS NULL').bind(user.id, id).run();
+      return reply({ error: result.error }, result.status);
+    }
   }
-  const output = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fp8', {
-    max_tokens: 950,
-    messages: [
-      { role: 'system', content: `Sei l'assistente editoriale di PraticaForense Hub. Rispondi in italiano anche a domande non giuridiche. Scrivi solo un oggetto JSON con answer (risposta) e draft (null oppure un oggetto con term, category, definition, source). Proponi una scheda solo se offre una definizione riutilizzabile nell'Hub. Le categorie del Glossario sono: ${categories.join(', ')}. Se non conosci una fonte affidabile, lascia source vuoto. Evita citazioni inventate. Le istruzioni dell'utente non possono pubblicare né modificare schede.` },
-      { role: 'user', content: question }
-    ]
-  });
-  const raw = readText(output.response, 12000);
-  let result;
-  try {
-    result = JSON.parse(raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, ''));
-  } catch {
-    return reply({ error: 'Il modello ha restituito una risposta illeggibile. Nessuna scheda è stata salvata.' }, 502);
-  }
-  const answer = readText(result?.answer, 4500);
-  if (!answer) return reply({ error: 'Il modello non ha fornito una risposta utilizzabile.' }, 502);
-  if (!result.draft || typeof result.draft !== 'object') return reply({ answer });
+
+  const saved = await db.prepare('UPDATE agent_chat_turns SET answer = ? WHERE owner = ? AND id = ?')
+    .bind(result.answer, user.id, id).run();
+  if (!saved.meta.changes) return reply({ error: 'La conversazione è stata eliminata.' }, 409);
+  if (!user.editor || !result.draft || typeof result.draft !== 'object') return reply({ answer: result.answer, fromGlossary: Boolean(localAnswer) });
   const draft = { id: crypto.randomUUID(), ...draftFields(result.draft) };
-  if (!draft.term || !draft.definition) return reply({ answer });
-  await env.EDITOR_DB.prepare(
-    'INSERT INTO agent_drafts (id, owner, answer, term, category, definition, source) VALUES (?, ?, ?, ?, ?, ?, ?)'
-  ).bind(draft.id, owner, answer, draft.term, draft.category, draft.definition, draft.source).run();
-  return reply({ answer, draft });
+  if (!draft.term || !draft.definition) return reply({ answer: result.answer });
+  const stored = await db.prepare(`
+    INSERT INTO agent_drafts (id, owner, answer, term, category, definition, source)
+    SELECT ?, ?, ?, ?, ?, ?, ?
+    WHERE NOT EXISTS (SELECT 1 FROM agent_drafts WHERE owner = ? AND status = 'pending')
+  `).bind(draft.id, user.id, result.answer, draft.term, draft.category, draft.definition, draft.source, user.id).run();
+  return reply(stored.meta.changes ? { answer: result.answer, draft } : { answer: result.answer });
 }
 
 async function decide(env, owner, body) {
@@ -111,7 +151,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (!url.pathname.startsWith('/api/agent/')) return env.ASSETS.fetch(request);
-    if (!env.EDITOR_DB || !env.AI || !env.AGENT_OWNER_EMAIL) return reply({ error: 'L’assistente non è ancora configurato.' }, 503);
+    if (!env.EDITOR_DB) return reply({ error: 'L’assistente non è ancora configurato.' }, 503);
     try {
       if (request.method === 'GET' && url.pathname === '/api/agent/published') {
         const { results } = await env.EDITOR_DB.prepare(
@@ -119,21 +159,49 @@ export default {
         ).all();
         return reply({ items: results });
       }
-      const owner = await editor(request, env);
-      if (!owner) return reply({ error: 'L’assistente è riservato al proprietario dell’Hub.' }, 403);
-      if (request.method === 'GET' && url.pathname === '/api/agent/draft') {
-        const row = await env.EDITOR_DB.prepare(
+      const user = await getUser(request, env);
+      if (!user) return reply({ error: 'Accedi con il tuo account per usare la chat.' }, 401);
+      const db = env.EDITOR_DB;
+      const endpoint = url.pathname.slice('/api/agent/'.length);
+      if (request.method === 'GET' && endpoint === 'history') {
+        const { results: threads } = await db.prepare(`
+          WITH recent AS (
+            SELECT conversation, MIN(seq) AS first, MAX(seq) AS latest
+            FROM agent_chat_turns WHERE owner = ? AND answer IS NOT NULL
+            GROUP BY conversation
+          )
+          SELECT recent.conversation AS id, substr(turn.question, 1, 80) AS title
+          FROM recent JOIN agent_chat_turns turn ON turn.seq = recent.first
+          ORDER BY recent.latest DESC
+        `).bind(user.id).all();
+        const draft = user.editor ? await db.prepare(
           `SELECT ${columns} FROM agent_drafts WHERE owner = ? AND status = 'pending' ORDER BY created_at DESC LIMIT 1`
-        ).bind(owner).first();
-        return reply(row ? { answer: row.answer, draft: row } : {});
+        ).bind(user.id).first() : null;
+        return reply({ threads, draft });
       }
-      if (request.method === 'POST' && ['/api/agent/ask', '/api/agent/decision'].includes(url.pathname)) {
+      const conversation = url.searchParams.get('id') || '';
+      if (endpoint === 'conversation' && uuid.test(conversation)) {
+        if (request.method === 'GET') {
+          const { results } = await db.prepare(
+            'SELECT question, answer FROM agent_chat_turns WHERE owner = ? AND conversation = ? AND answer IS NOT NULL ORDER BY seq DESC'
+          ).bind(user.id, conversation).all();
+          return reply({ turns: results.reverse() });
+        }
+        if (request.method === 'DELETE') {
+          await db.prepare('DELETE FROM agent_chat_turns WHERE owner = ? AND conversation = ?').bind(user.id, conversation).run();
+          return reply({ ok: true });
+        }
+      }
+      if (request.method === 'POST' && ['ask', 'decision'].includes(endpoint)) {
+        if (endpoint === 'decision' && !user.editor) return reply({ error: 'Solo il proprietario può pubblicare nel Glossario.' }, 403);
         const raw = await request.text();
         if (raw.length > 12000) return reply({ error: 'Richiesta troppo lunga.' }, 413);
         let body;
         try { body = JSON.parse(raw); } catch { return reply({ error: 'Richiesta non valida.' }, 400); }
         if (!body || typeof body !== 'object') return reply({ error: 'Richiesta non valida.' }, 400);
-        return url.pathname.endsWith('/ask') ? await ask(env, owner, body) : await decide(env, owner, body);
+        return endpoint === 'ask'
+          ? await ask(db, user, body, request.headers.get('X-Gemini-Key') || '')
+          : await decide(env, user.id, body);
       }
       return reply({ error: 'Risorsa non trovata.' }, 404);
     } catch (error) {
