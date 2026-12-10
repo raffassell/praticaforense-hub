@@ -11,6 +11,7 @@
 
   let sbSession = null;
   let customGlossaryTerms = [];
+  let agentGlossaryTerms = [];
 
   const GLOSSARY_EXAMPLES = {
     rg: 'Es. "R.G. 1842/2026" è il numero con cui controlli la causa sul portale PST.',
@@ -77,6 +78,7 @@
   }
 
   function showLoginOverlay() {
+    document.dispatchEvent(new Event('pf-login-required'));
     let ov = document.getElementById('pf-login-overlay');
     if (ov) { ov.classList.remove('hidden'); return; }
     ov = document.createElement('div');
@@ -143,6 +145,7 @@
   }
 
   function addLogoutButton() {
+    document.dispatchEvent(new Event('pf-authenticated'));
     if (document.getElementById('pf-logout-btn')) return;
     const themeBtn = document.getElementById('theme-toggle-btn');
     if (!themeBtn || !themeBtn.parentElement) return;
@@ -432,8 +435,25 @@
     downloadFile(el.dataset.plainText || el.innerText, uiState.activeTemplate.title, ext);
   };
 
+  window.pfAgentToken = async () => (await ensureValidSession()) ? sbSession.access_token : null;
+
+  window.pfUpdateAgentGlossary = function (items) {
+    if (!Array.isArray(items)) return;
+    agentGlossaryTerms = items.map(item => ({
+      id: item.id, term: item.term, cat: item.category, desc: item.definition, ref: item.source
+    }));
+    window.renderFullGlossary();
+  };
+
+  window.pfFindGlossaryTerm = function (question) {
+    const normalize = value => value.toLocaleLowerCase('it').normalize('NFD')
+      .replace(/\p{M}/gu, '').replace(/[’']/g, "'").replace(/[?.!]+$/u, '').trim();
+    const query = normalize(question).replace(/^(?:cos'e|che cos'e|cosa (?:e|significa)|definizione di)\s+(?:(?:il|lo|la|i|gli|le)\s+|l')?/u, '');
+    return [...customGlossaryTerms, ...agentGlossaryTerms, ...GLOSSARY_TERMS].find(item => normalize(item.term) === query);
+  };
+
   window.renderFullGlossary = function () {
-    const cats = ['Tutti', 'Basi', 'Civile', 'Penale', 'Esecuzione', 'Atti', 'Soggetti', 'Telematico/Studio', 'Esame'];
+    const cats = ['Tutti', 'Basi', 'Civile', 'Penale', 'Amministrativo', 'Esecuzione', 'Atti', 'Soggetti', 'Telematico/Studio', 'Esame'];
     document.getElementById('full-glossary-filters').innerHTML = cats.map(c => {
       const active = uiState.fullGlossaryFilter === c;
       return `<button type="button" onclick="setFullGlossaryFilter('${c}')" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
@@ -443,7 +463,7 @@
       }">${c}</button>`;
     }).join('');
 
-    const all = [...customGlossaryTerms, ...GLOSSARY_TERMS];
+    const all = [...customGlossaryTerms, ...agentGlossaryTerms, ...GLOSSARY_TERMS];
     const q = (document.getElementById('full-glossary-search').value || '').toLowerCase().trim();
     const list = all.filter(g => {
       const matchCat = uiState.fullGlossaryFilter === 'Tutti' || g.cat === uiState.fullGlossaryFilter;

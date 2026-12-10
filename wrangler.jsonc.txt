@@ -1,0 +1,18 @@
+{
+  "name": "praticaforense-hub",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-09",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/agent/*"]
+  },
+  "ai": { "binding": "AI" },
+  "d1_databases": [
+    {
+      "binding": "EDITOR_DB",
+      "database_name": "praticaforense-editor",
+      "database_id": "4dc0ba14-925d-46fb-80b9-f63b9244e8de"
+    }
+  ]
+}

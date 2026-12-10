@@ -339,10 +339,39 @@ Avv. [NOME DOMINUS]`
         </div>
 
         <div id="pf-palestra-filters" class="flex flex-wrap gap-2"></div>
+        <details id="archivio-esame" class="rounded-xl border border-slate-200 dark:border-slate-700 p-4">
+          <summary class="cursor-pointer font-serif text-xl font-bold">Archivio delle tracce d’esame</summary>
+          <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">Raccolte di Il Praticante Medioevale. I commenti riportati sono contributi dei candidati.</p>
+          <form id="archivio-filtri" role="search" class="mt-4 flex flex-wrap items-end gap-3 text-sm">
+            <label class="grid gap-1">Materia
+              <select name="materia" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent p-2">
+                <option value="">Tutte</option><option>Civile</option><option>Penale</option><option>Amministrativo</option>
+              </select>
+            </label>
+            <label class="grid gap-1">Raccolta
+              <select name="raccolta" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent p-2">
+                <option value="">Tutte</option><option value="storico">23 anni di Atti</option>
+                <option>2025</option><option>2024</option><option>2023</option><option>2022</option>
+              </select>
+            </label>
+            <label class="grid gap-1">Sessione
+              <select name="anno" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent p-2"><option value="">Tutte</option></select>
+            </label>
+            <label class="grid min-w-0 flex-1 gap-1">Parole nella traccia
+              <input type="search" name="cerca" class="min-w-0 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent p-2" />
+            </label>
+            <button type="submit" class="rounded-lg bg-indigo-950 px-3 py-2 font-semibold text-white">Cerca</button>
+          </form>
+          <p id="archivio-stato" role="status" class="my-3 text-sm"></p>
+          <div id="archivio-risultati" class="space-y-2"></div>
+          <button type="button" id="archivio-altre" hidden class="mt-3 rounded-lg border border-slate-300 px-3 py-2 text-sm">Mostra altre tracce</button>
+        </details>
+
         <div id="pf-palestra-list" class="space-y-4"></div>
       </div>
       </div>`;
     main.appendChild(sec);
+    document.dispatchEvent(new Event('pf-palestra-ready'));
 
     renderPalestra('Tutti');
   }

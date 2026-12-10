@@ -1,0 +1,11 @@
+/.git/
+/.github/
+/tools/
+/migrations/
+/node_modules/
+/.wrangler/
+/.dev.vars*
+/worker.mjs
+/wrangler.jsonc
+/AGENTE.md
+/*.zip
