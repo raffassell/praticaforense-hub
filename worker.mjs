@@ -44,7 +44,7 @@ async function gemini(key, question, history, editor) {
     response = await fetch(geminiUrl, {
       method: 'POST',
       headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' },
-      redirect: 'error',
+         redirect: 'manual',
       signal: controller.signal,
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: prompt }] },
