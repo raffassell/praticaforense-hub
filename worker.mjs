@@ -85,7 +85,7 @@ async function ask(db, user, body, key) {
   const localAnswer = match
     ? [match.term, match.definition, match.source].filter(Boolean).join('\n\n')
     : readText(body.glossaryAnswer, 4500);
-  if (!localAnswer && !/^[A-Za-z0-9_-]{20,200}$/.test(key)) return reply({ error: 'Inserisci la tua chiave API Gemini.' }, 400);
+    if (!localAnswer && !/^[!-~]{20,200}$/.test(key)) return reply({ error: 'Inserisci la tua chiave API Gemini.' }, 400);
 
   // La stessa richiesta non può invocare Gemini due volte, anche con invii concorrenti.
   const reservation = await db.prepare(
