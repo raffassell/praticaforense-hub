@@ -124,7 +124,7 @@
   document.getElementById('agent-key-form').addEventListener('submit', event => {
     event.preventDefault();
     const value = keyInput.value.trim();
-    if (!/^[A-Za-z0-9_-]{20,200}$/.test(value)) {
+        if (!/^[!-~]{20,200}$/.test(value)) {
       keyState.textContent = 'Controlla il formato della chiave Gemini.';
       return;
     }
