@@ -37,13 +37,15 @@ async function gemini(key, question, history, editor) {
   const prompt = editor
     ? `Rispondi in italiano, anche a domande non giuridiche. Produci JSON con answer (testo) e draft (null o oggetto con term, category, definition, source). Proponi una scheda solo se riutilizzabile. Categorie: ${categories.join(', ')}. Lascia source vuoto se incerto e non inventare fonti.`
     : 'Rispondi in italiano, anche a domande non giuridiche. Produci un oggetto JSON con answer (testo). Evita citazioni inventate.';
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 45000);
   let response;
   try {
     response = await fetch(geminiUrl, {
       method: 'POST',
       headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' },
       redirect: 'error',
-      signal: AbortSignal.timeout(25000),
+      signal: controller.signal,
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: prompt }] },
         contents: [
@@ -57,7 +59,10 @@ async function gemini(key, question, history, editor) {
       })
     });
   } catch {
-    return { error: 'Gemini non ha risposto in tempo o non è raggiungibile.', status: 502 };
+    if (controller.signal.aborted) return { error: 'Gemini non ha risposto entro 45 secondi.', status: 504 };
+    return { error: 'Il Worker non è riuscito a connettersi a Gemini.', status: 502 };
+  } finally {
+    clearTimeout(timer);
   }
   if ([400, 401, 403].includes(response.status)) return { error: 'Google ha rifiutato la richiesta. Controlla che la chiave sia valida e abilitata per Gemini.', status: 403 };
   if (response.status === 429) return { error: 'La tua chiave Gemini ha raggiunto un limite di utilizzo.', status: 429 };
@@ -85,7 +90,7 @@ async function ask(db, user, body, key) {
   const localAnswer = match
     ? [match.term, match.definition, match.source].filter(Boolean).join('\n\n')
     : readText(body.glossaryAnswer, 4500);
-    if (!localAnswer && !/^[!-~]{20,200}$/.test(key)) return reply({ error: 'Inserisci la tua chiave API Gemini.' }, 400);
+  if (!localAnswer && !/^[!-~]{20,200}$/.test(key)) return reply({ error: 'Inserisci la tua chiave API Gemini.' }, 400);
 
   // La stessa richiesta non può invocare Gemini due volte, anche con invii concorrenti.
   const reservation = await db.prepare(
