@@ -2,7 +2,7 @@ const authUrl = 'https://zihfxvobthmbxxsotsgh.supabase.co/auth/v1/user';
 const publicKey = 'sb_publishable_W3vR13XB6atCmOv34Vl8CQ_T092hzPI';
 const categories = ['Basi', 'Civile', 'Penale', 'Amministrativo', 'Esecuzione', 'Atti', 'Soggetti', 'Telematico/Studio', 'Esame'];
 const columns = 'id, answer, term, category, definition, source';
-const geminiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent';
+const geminiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent';
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 function reply(value, status = 200) {
