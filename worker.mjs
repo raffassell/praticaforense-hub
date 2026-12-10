@@ -66,7 +66,7 @@ async function gemini(key, question, history, editor) {
   }
   if ([400, 401, 403].includes(response.status)) return { error: 'Google ha rifiutato la richiesta. Controlla che la chiave sia valida e abilitata per Gemini.', status: 403 };
   if (response.status === 429) return { error: 'La tua chiave Gemini ha raggiunto un limite di utilizzo.', status: 429 };
-  if (!response.ok) return { error: 'Gemini è temporaneamente non disponibile.', status: 502 };
+    if (!response.ok) return { error: 'Gemini ha restituito HTTP ' + response.status + '.', status: 502 };
   try {
     const data = await response.json();
     const parts = data.candidates?.[0]?.content?.parts || [];
