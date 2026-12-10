@@ -45,10 +45,20 @@ async function ask(env, owner, body) {
   ).bind(owner).first();
   if (pending) return reply({ error: 'Pubblica o scarta la proposta aperta prima di fare un’altra domanda all’IA.' }, 409);
 
-  // Una sola chiamata al modello al giorno, anche con schede o richieste concorrenti.
-  const quota = await env.EDITOR_DB.prepare('INSERT OR IGNORE INTO agent_requests (day) VALUES (?)').bind(italyDay.format()).run();
-  if (!quota.meta.changes) return reply({ error: 'Hai già usato la richiesta IA di oggi. La ricerca nel Glossario resta disponibile.' }, 429);
-
+    const day = italyDay.format();
+  const quota = await env.EDITOR_DB.prepare(`
+    WITH slots(slot) AS (VALUES (1), (2), (3), (4), (5), (6)),
+    keys(day) AS (
+      SELECT CASE WHEN slot = 1 THEN ?1 ELSE ?1 || ':' || slot END FROM slots
+    )
+    INSERT OR IGNORE INTO agent_requests (day)
+    SELECT keys.day FROM keys
+    WHERE NOT EXISTS (SELECT 1 FROM agent_requests WHERE agent_requests.day = keys.day)
+    LIMIT 1
+  `).bind(day).run();
+  if (!quota.meta.changes) {
+    return reply({ error: 'Hai già usato le 6 richieste IA di oggi. La ricerca nel Glossario resta disponibile.' }, 429);
+  }
   const output = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fp8', {
     max_tokens: 950,
     messages: [
