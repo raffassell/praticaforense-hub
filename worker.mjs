@@ -37,6 +37,20 @@ async function gemini(key, question, history, editor) {
   const prompt = editor
     ? `Rispondi in italiano, anche a domande non giuridiche. Produci JSON con answer (testo) e draft (null o oggetto con term, category, definition, source). Proponi una scheda solo se riutilizzabile. Categorie: ${categories.join(', ')}. Lascia source vuoto se incerto e non inventare fonti.`
     : 'Rispondi in italiano, anche a domande non giuridiche. Produci un oggetto JSON con answer (testo). Evita citazioni inventate.';
+  const properties = { answer: { type: 'string' } };
+  if (editor) {
+    properties.draft = {
+      type: 'object',
+      nullable: true,
+      properties: {
+        term: { type: 'string' },
+        category: { type: 'string', enum: categories },
+        definition: { type: 'string' },
+        source: { type: 'string' }
+      },
+      required: ['term', 'category', 'definition', 'source']
+    };
+  }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 45000);
   let response;
@@ -55,7 +69,11 @@ async function gemini(key, question, history, editor) {
           ]),
           { role: 'user', parts: [{ text: question }] }
         ],
-        generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 1800 }
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: { type: 'object', properties, required: ['answer'] },
+          maxOutputTokens: 3000
+        }
       })
     });
   } catch {
@@ -73,15 +91,29 @@ async function gemini(key, question, history, editor) {
       : 'La risposta a monte non contiene un errore JSON di Gemini.';
     return { error: `Gemini HTTP ${response.status}. ${message}`, status: 502 };
   }
-  try {
-    const data = await response.json();
-    const parts = data.candidates?.[0]?.content?.parts || [];
-    const result = JSON.parse(parts.filter(part => !part.thought).map(part => part.text || '').join(''));
-    if (readText(result?.answer, 4500)) return { answer: readText(result.answer, 4500), draft: result.draft };
-  } catch {
-    // I dettagli restituiti dal fornitore non vengono registrati.
+  const data = await response.json().catch(() => null);
+  const candidate = data?.candidates?.[0];
+  const finishReason = candidate?.finishReason || data?.promptFeedback?.blockReason;
+  if (finishReason === 'MAX_TOKENS') {
+    return { error: 'Gemini ha raggiunto il limite di risposta. Prova a chiedere una spiegazione più breve.', status: 502 };
   }
-  return { error: 'Gemini non ha restituito una risposta utilizzabile.', status: 502 };
+  if (['SAFETY', 'BLOCKLIST', 'PROHIBITED_CONTENT', 'SPII'].includes(finishReason)) {
+    return { error: 'Gemini ha bloccato la risposta alla domanda.', status: 422 };
+  }
+  const parts = candidate?.content?.parts || [];
+  const text = parts.filter(part => !part.thought).map(part => part.text || '').join('').trim()
+    .replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+  if (text) {
+    try {
+      const result = JSON.parse(text);
+      const answer = readText(typeof result === 'string' ? result : result?.answer, 4500);
+      if (answer) return { answer, draft: result?.draft };
+    } catch {
+      if (!/^[{["]/.test(text)) return { answer: readText(text, 4500) };
+    }
+  }
+  const detail = /^[A-Z_]{1,40}$/.test(finishReason || '') ? ` (${finishReason})` : '';
+  return { error: `Gemini ha risposto senza un testo utilizzabile${detail}.`, status: 502 };
 }
 
 async function ask(db, user, body, key) {
