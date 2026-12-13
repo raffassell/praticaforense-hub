@@ -2455,7 +2455,8 @@ Lo Studio Legale`
        ----------------------------------------------------------------------- */
     function renderHomeGlossary() {
       const q = (document.getElementById('home-glossary-search').value || '').toLowerCase().trim();
-      const filtered = GLOSSARY_TERMS.filter(t => {
+      const terms = window.pfBaseGlossaryTerms?.() || GLOSSARY_TERMS;
+      const filtered = terms.filter(t => {
         if (!q) return t.home;
         return t.term.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q) || t.ref.toLowerCase().includes(q);
       });
@@ -3382,6 +3383,33 @@ ${avv}
       renderFullGlossary();
     });
   </script>
+  <dialog id="glossary-editor" class="hub-section max-h-[90vh] overflow-auto" style="width: min(34rem, calc(100% - 2rem))" aria-labelledby="glossary-editor-title">
+    <header class="hub-section-header">
+      <h2 id="glossary-editor-title">Modifica voce</h2>
+      <button type="button" id="glossary-editor-close" class="rounded-lg border border-white/40 px-3 py-1">Chiudi</button>
+    </header>
+    <div class="hub-section-body">
+      <form class="grid gap-3 text-sm">
+        <label class="grid gap-1">Termine
+          <input name="term" required maxlength="120" class="rounded-lg border border-slate-400 bg-transparent p-2" />
+        </label>
+        <label class="grid gap-1">Categoria
+          <select name="category" class="rounded-lg border border-slate-400 bg-transparent p-2"></select>
+        </label>
+        <label class="grid gap-1">Definizione
+          <textarea name="definition" required maxlength="1800" rows="5" class="rounded-lg border border-slate-400 bg-transparent p-2"></textarea>
+        </label>
+        <label class="grid gap-1">Riferimento
+          <input name="source" maxlength="400" class="rounded-lg border border-slate-400 bg-transparent p-2" />
+        </label>
+        <label class="grid gap-1" id="glossary-editor-example">Esempio
+          <textarea name="example" maxlength="1800" rows="2" class="rounded-lg border border-slate-400 bg-transparent p-2"></textarea>
+        </label>
+        <p id="glossary-editor-status" role="status"></p>
+        <button type="submit" class="justify-self-start rounded-lg bg-indigo-950 px-4 py-2 font-semibold text-white">Salva modifiche</button>
+      </form>
+    </div>
+  </dialog>
   <button type="button" id="agent-launcher" aria-label="Apri chat con l’assistente" aria-haspopup="dialog" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
       <path stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.5-4A8.5 8.5 0 1 1 21 11.5Z M8 11.5h8"/>

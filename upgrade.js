@@ -12,6 +12,12 @@
   let sbSession = null;
   let customGlossaryTerms = [];
   let agentGlossaryTerms = [];
+  let glossaryEditor = false;
+  let glossarySession = 0;
+  let editingTerm;
+  let glossaryBusy = false;
+  const glossaryOverrides = new Map();
+  const glossaryCategories = ['Basi', 'Civile', 'Penale', 'Amministrativo', 'Esecuzione', 'Atti', 'Soggetti', 'Telematico/Studio', 'Esame'];
 
   const GLOSSARY_EXAMPLES = {
     rg: 'Es. "R.G. 1842/2026" è il numero con cui controlli la causa sul portale PST.',
@@ -251,6 +257,8 @@
     const countEl = document.getElementById('full-glossary-count');
     if (countEl && !document.getElementById('gl-term')) {
       const formWrap = document.createElement('details');
+      formWrap.id = 'glossary-owner-add';
+      formWrap.hidden = true;
       formWrap.className = 'rounded-xl bg-amber-50/60 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/30 p-4';
       formWrap.innerHTML = `
         <summary class="font-semibold text-sm text-amber-900 dark:text-amber-300 cursor-pointer select-none">
@@ -440,7 +448,7 @@
   window.pfUpdateAgentGlossary = function (items) {
     if (!Array.isArray(items)) return;
     agentGlossaryTerms = items.map(item => ({
-      id: item.id, term: item.term, cat: item.category, desc: item.definition, ref: item.source
+      id: item.id, kind: 'agent', term: item.term, cat: item.category, desc: item.definition, ref: item.source
     }));
     window.renderFullGlossary();
   };
@@ -449,11 +457,11 @@
     const normalize = value => value.toLocaleLowerCase('it').normalize('NFD')
       .replace(/\p{M}/gu, '').replace(/[’']/g, "'").replace(/[?.!]+$/u, '').trim();
     const query = normalize(question).replace(/^(?:cos'e|che cos'e|cosa (?:e|significa)|definizione di)\s+(?:(?:il|lo|la|i|gli|le)\s+|l')?/u, '');
-    return [...customGlossaryTerms, ...agentGlossaryTerms, ...GLOSSARY_TERMS].find(item => normalize(item.term) === query);
+    return glossaryTerms().find(item => normalize(item.term) === query);
   };
 
   window.renderFullGlossary = function () {
-    const cats = ['Tutti', 'Basi', 'Civile', 'Penale', 'Amministrativo', 'Esecuzione', 'Atti', 'Soggetti', 'Telematico/Studio', 'Esame'];
+    const cats = ['Tutti', ...glossaryCategories];
     document.getElementById('full-glossary-filters').innerHTML = cats.map(c => {
       const active = uiState.fullGlossaryFilter === c;
       return `<button type="button" onclick="setFullGlossaryFilter('${c}')" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
@@ -463,7 +471,7 @@
       }">${c}</button>`;
     }).join('');
 
-    const all = [...customGlossaryTerms, ...agentGlossaryTerms, ...GLOSSARY_TERMS];
+    const all = glossaryTerms();
     const q = (document.getElementById('full-glossary-search').value || '').toLowerCase().trim();
     const list = all.filter(g => {
       const matchCat = uiState.fullGlossaryFilter === 'Tutti' || g.cat === uiState.fullGlossaryFilter;
@@ -481,14 +489,15 @@
     }
 
     grid.innerHTML = list.map(g => {
-      const ex = g.esempio || GLOSSARY_EXAMPLES[g.id] || '';
+      const ex = g.esempio ?? GLOSSARY_EXAMPLES[g.id] ?? '';
       return `
       <div class="rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 p-4 space-y-1.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <strong class="text-sm text-slate-900 dark:text-white">${escapeHtml(g.term)}</strong>
           <div class="flex items-center gap-1.5">
             <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">${escapeHtml(g.cat)}</span>
-            ${g.isCustom ? `<button type="button" onclick="deleteGlossaryTerm(${g.sbId})" class="text-[11px] font-semibold text-rose-600 hover:underline">Elimina</button>` : ''}
+            ${glossaryEditor ? `<button type="button" data-glossary-action="edit" data-kind="${g.kind}" data-id="${escapeHtml(g.sbId ?? g.id)}" class="text-xs font-semibold underline">Modifica</button>
+              <button type="button" data-glossary-action="delete" data-kind="${g.kind}" data-id="${escapeHtml(g.sbId ?? g.id)}" class="text-xs font-semibold text-rose-700 dark:text-rose-300 underline">Elimina</button>` : ''}
           </div>
         </div>
         ${g.ref ? `<div class="text-[11px] font-mono text-slate-500 dark:text-slate-400">${escapeHtml(g.ref)}</div>` : ''}
@@ -516,7 +525,7 @@
       if (gRes.ok) {
         const gData = await gRes.json();
         customGlossaryTerms = gData.map(x => ({
-          id: 'custom_' + x.id, sbId: x.id, isCustom: true,
+          id: 'custom_' + x.id, sbId: x.id, kind: 'manual',
           term: x.term, cat: x.cat, ref: x.ref || '', desc: x.descrizione, esempio: x.esempio || '', note: x.note || ''
         }));
         window.renderFullGlossary();
@@ -593,6 +602,7 @@
   window.handleAddGlossaryTerm = async function (e) {
     e.preventDefault();
     if (!(await ensureValidSession())) { showLoginOverlay(); return; }
+    if (!glossaryEditor) return;
     const row = {
       term: document.getElementById('gl-term').value.trim(),
       cat: document.getElementById('gl-cat').value,
@@ -604,24 +614,142 @@
     if (res.ok) {
       const x = (await res.json())[0];
       customGlossaryTerms.unshift({
-        id: 'custom_' + x.id, sbId: x.id, isCustom: true,
+        id: 'custom_' + x.id, sbId: x.id, kind: 'manual',
         term: x.term, cat: x.cat, ref: x.ref || '', desc: x.descrizione, esempio: x.esempio || '', note: ''
       });
       window.renderFullGlossary();
       e.target.reset();
       showToast('Nuovo termine salvato in cloud!');
     } else {
-      showToast('Errore salvataggio termine.');
+      showToast(res.status === 403 ? 'Supabase non autorizza il salvataggio del termine.' : 'Impossibile salvare il termine.');
     }
   };
 
-  window.deleteGlossaryTerm = async function (sbId) {
-    if (!(await ensureValidSession())) { showLoginOverlay(); return; }
-    await fetch(`${SUPABASE_URL}/glossario_custom?id=eq.${sbId}`, { method: 'DELETE', headers: getAuthHeaders() }).catch(() => {});
-    customGlossaryTerms = customGlossaryTerms.filter(g => g.sbId !== sbId);
+  window.pfBaseGlossaryTerms = () => GLOSSARY_TERMS.flatMap(term => {
+    const override = glossaryOverrides.get(term.id);
+    if (override?.hidden) return [];
+    return [{ ...term, kind: 'base', ...(override ? {
+      term: override.term, cat: override.category, desc: override.definition, ref: override.source, esempio: override.example
+    } : {}) }];
+  });
+
+  function glossaryTerms() {
+    return [...customGlossaryTerms, ...agentGlossaryTerms, ...window.pfBaseGlossaryTerms()];
+  }
+
+  function renderGlossaryViews() {
     window.renderFullGlossary();
-    showToast('Termine eliminato.');
-  };
+    renderHomeGlossary();
+  }
+
+  async function glossaryApi(endpoint, body) {
+    const token = await window.pfAgentToken();
+    if (!token) throw new Error('Accedi di nuovo per gestire il Glossario.');
+    const response = await fetch(`/api/agent/${endpoint}`, {
+      method: body ? 'POST' : 'GET',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: body && JSON.stringify(body)
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Impossibile aggiornare il Glossario.');
+    return data;
+  }
+
+  const glossaryDialog = document.getElementById('glossary-editor');
+  const glossaryForm = glossaryDialog.querySelector('form');
+  const glossaryStatus = document.getElementById('glossary-editor-status');
+  for (const category of glossaryCategories) glossaryForm.elements.category.add(new Option(category, category));
+  document.getElementById('glossary-editor-close').onclick = () => glossaryDialog.close();
+
+  async function saveGlossary(term, action, values = {}) {
+    if (glossaryBusy || !glossaryEditor) return;
+    glossaryBusy = true;
+    const submit = glossaryForm.querySelector('button[type="submit"]');
+    submit.disabled = true;
+    glossaryStatus.textContent = 'Salvataggio…';
+    const session = glossarySession;
+    try {
+      const id = String(term.sbId ?? term.id);
+      await glossaryApi('glossary-edit', { kind: term.kind, id, action, ...values });
+      if (session !== glossarySession) return;
+      if (term.kind === 'base') glossaryOverrides.set(id, { ...values, hidden: action === 'delete' });
+      else {
+        const list = term.kind === 'manual' ? customGlossaryTerms : agentGlossaryTerms;
+        const index = list.findIndex(item => item.id === term.id);
+        if (index >= 0) {
+          if (action === 'delete') list.splice(index, 1);
+          else list[index] = { ...list[index], term: values.term.trim(), cat: values.category, desc: values.definition.trim(),
+            ref: values.source.trim(), esempio: values.example?.trim() };
+        }
+      }
+      if (glossaryDialog.open) glossaryDialog.close();
+      renderGlossaryViews();
+      showToast(action === 'delete' ? 'Voce eliminata dal Glossario.' : 'Modifiche salvate.');
+    } catch (error) {
+      if (session !== glossarySession) return;
+      if (glossaryDialog.open) glossaryStatus.textContent = error.message;
+      else showToast(error.message);
+    } finally {
+      submit.disabled = false;
+      glossaryBusy = false;
+    }
+  }
+
+  document.getElementById('full-glossary-grid').addEventListener('click', event => {
+    const button = event.target.closest('[data-glossary-action]');
+    if (!button || !glossaryEditor || glossaryBusy) return;
+    const term = glossaryTerms().find(item => item.kind === button.dataset.kind && String(item.sbId ?? item.id) === button.dataset.id);
+    if (!term) return;
+    if (button.dataset.glossaryAction === 'delete') {
+      if (window.confirm(`Eliminare «${term.term}» dal Glossario?`)) saveGlossary(term, 'delete');
+      return;
+    }
+    editingTerm = term;
+    const fields = glossaryForm.elements;
+    fields.term.value = term.term;
+    fields.category.value = glossaryCategories.includes(term.cat) ? term.cat : 'Basi';
+    fields.definition.value = term.desc;
+    fields.source.value = term.ref || '';
+    fields.example.value = term.esempio ?? GLOSSARY_EXAMPLES[term.id] ?? '';
+    document.getElementById('glossary-editor-example').classList.toggle('hidden', term.kind === 'agent');
+    glossaryStatus.textContent = '';
+    glossaryDialog.showModal();
+  });
+
+  glossaryForm.addEventListener('submit', event => {
+    event.preventDefault();
+    saveGlossary(editingTerm, 'edit', Object.fromEntries(new FormData(glossaryForm)));
+  });
+
+  document.addEventListener('pf-authenticated', async () => {
+    const session = ++glossarySession;
+    try {
+      const { editor } = await glossaryApi('glossary-access');
+      if (session !== glossarySession) return;
+      glossaryEditor = editor === true;
+      const add = document.getElementById('glossary-owner-add');
+      if (add) add.hidden = !glossaryEditor;
+      renderGlossaryViews();
+    } catch {
+      // I comandi restano nascosti se non si riesce a verificare il proprietario.
+    }
+  });
+
+  document.addEventListener('pf-login-required', () => {
+    glossarySession++;
+    glossaryEditor = false;
+    customGlossaryTerms = [];
+    const add = document.getElementById('glossary-owner-add');
+    if (add) add.hidden = true;
+    if (glossaryDialog.open) glossaryDialog.close();
+    renderGlossaryViews();
+  });
+
+  fetch('/api/agent/glossary-overrides').then(response => response.ok ? response.json() : null).then(data => {
+    if (!data) return;
+    for (const item of data.overrides) glossaryOverrides.set(item.id, item);
+    renderGlossaryViews();
+  }).catch(() => {});
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initUpgrades);

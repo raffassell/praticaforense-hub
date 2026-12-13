@@ -190,6 +190,62 @@ async function decide(env, owner, body) {
   }
 }
 
+async function changeGlossary(db, request, body) {
+  const { kind, id, action } = body;
+  const deleting = action === 'delete';
+  if (!['edit', 'delete'].includes(action) || typeof id !== 'string' || !/^[a-z0-9_-]{1,100}$/i.test(id)) {
+    return reply({ error: 'Voce o azione non valida.' }, 400);
+  }
+  const fields = draftFields(body);
+  const example = readText(body.example, 1800);
+  if (!deleting && (!fields.term || !fields.definition || !categories.includes(body.category))) {
+    return reply({ error: 'Compila termine, categoria e definizione.' }, 400);
+  }
+
+  if (kind === 'base') {
+    await db.prepare(`
+      INSERT INTO glossary_overrides (id, hidden, term, category, definition, source, example)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(id) DO UPDATE SET hidden = excluded.hidden, term = excluded.term,
+        category = excluded.category, definition = excluded.definition, source = excluded.source, example = excluded.example
+    `).bind(id, deleting ? 1 : 0, fields.term, fields.category, fields.definition, fields.source, example).run();
+    return reply({ ok: true });
+  }
+  if (kind === 'agent' && uuid.test(id)) {
+    try {
+      const statement = deleting
+        ? db.prepare("UPDATE agent_drafts SET status = 'discarded' WHERE id = ? AND status = 'published'").bind(id)
+        : db.prepare("UPDATE agent_drafts SET term = ?, category = ?, definition = ?, source = ? WHERE id = ? AND status = 'published'")
+          .bind(fields.term, fields.category, fields.definition, fields.source, id);
+      return (await statement.run()).meta.changes
+        ? reply({ ok: true }) : reply({ error: 'Voce non più disponibile.' }, 404);
+    } catch (error) {
+      if (String(error).includes('UNIQUE constraint failed')) return reply({ error: 'Esiste già una voce pubblicata con questo titolo.' }, 409);
+      throw error;
+    }
+  }
+  if (kind === 'manual' && (/^\d+$/.test(id) || uuid.test(id))) {
+    const url = new URL('/rest/v1/glossario_custom', authUrl);
+    url.searchParams.set('id', `eq.${id}`);
+    const response = await fetch(url, {
+      method: deleting ? 'DELETE' : 'PATCH',
+      headers: {
+        apikey: publicKey,
+        Authorization: request.headers.get('Authorization'),
+        Prefer: 'return=representation',
+        'Content-Type': 'application/json'
+      },
+      body: deleting ? undefined : JSON.stringify({
+        term: fields.term, cat: fields.category, descrizione: fields.definition, ref: fields.source, esempio: example
+      })
+    });
+    if (!response.ok) return reply({ error: 'Supabase ha rifiutato la modifica del termine. Verifica le regole del Glossario.' }, response.status);
+    const rows = await response.json();
+    return rows.length ? reply({ ok: true }) : reply({ error: 'Voce non trovata o accesso negato da Supabase.' }, 404);
+  }
+  return reply({ error: 'Tipo di voce non valido.' }, 400);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -202,10 +258,15 @@ export default {
         ).all();
         return reply({ items: results });
       }
+      if (request.method === 'GET' && url.pathname === '/api/agent/glossary-overrides') {
+        const { results: overrides } = await env.EDITOR_DB.prepare('SELECT * FROM glossary_overrides').all();
+        return reply({ overrides });
+      }
       const user = await getUser(request, env);
       if (!user) return reply({ error: 'Accedi con il tuo account per usare la chat.' }, 401);
       const db = env.EDITOR_DB;
       const endpoint = url.pathname.slice('/api/agent/'.length);
+      if (request.method === 'GET' && endpoint === 'glossary-access') return reply({ editor: user.editor });
       if (request.method === 'GET' && endpoint === 'history') {
         const { results: threads } = await db.prepare(`
           WITH recent AS (
@@ -235,13 +296,14 @@ export default {
           return reply({ ok: true });
         }
       }
-      if (request.method === 'POST' && ['ask', 'decision'].includes(endpoint)) {
-        if (endpoint === 'decision' && !user.editor) return reply({ error: 'Solo il proprietario può pubblicare nel Glossario.' }, 403);
+      if (request.method === 'POST' && ['ask', 'decision', 'glossary-edit'].includes(endpoint)) {
+        if (endpoint !== 'ask' && !user.editor) return reply({ error: 'Solo il proprietario può pubblicare nel Glossario.' }, 403);
         const raw = await request.text();
         if (raw.length > 12000) return reply({ error: 'Richiesta troppo lunga.' }, 413);
         let body;
         try { body = JSON.parse(raw); } catch { return reply({ error: 'Richiesta non valida.' }, 400); }
         if (!body || typeof body !== 'object') return reply({ error: 'Richiesta non valida.' }, 400);
+        if (endpoint === 'glossary-edit') return await changeGlossary(db, request, body);
         return endpoint === 'ask'
           ? await ask(db, user, body, request.headers.get('X-Gemini-Key') || '')
           : await decide(env, user.id, body);
