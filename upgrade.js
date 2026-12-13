@@ -491,19 +491,21 @@
     grid.innerHTML = list.map(g => {
       const ex = g.esempio ?? GLOSSARY_EXAMPLES[g.id] ?? '';
       return `
-      <div class="rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 p-4 space-y-1.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <strong class="text-sm text-slate-900 dark:text-white">${escapeHtml(g.term)}</strong>
-          <div class="flex items-center gap-1.5">
+      <div class="rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 p-4 flex flex-col">
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <strong class="text-sm text-slate-900 dark:text-white">${escapeHtml(g.term)}</strong>
             <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">${escapeHtml(g.cat)}</span>
-            ${glossaryEditor ? `<button type="button" data-glossary-action="edit" data-kind="${g.kind}" data-id="${escapeHtml(g.sbId ?? g.id)}" class="text-xs font-semibold underline">Modifica</button>
-              <button type="button" data-glossary-action="delete" data-kind="${g.kind}" data-id="${escapeHtml(g.sbId ?? g.id)}" class="text-xs font-semibold text-rose-700 dark:text-rose-300 underline">Elimina</button>` : ''}
           </div>
+          ${g.ref ? `<div class="text-[11px] font-mono text-slate-500 dark:text-slate-400">${escapeHtml(g.ref)}</div>` : ''}
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(g.desc)}</p>
+          ${ex ? `<p class="text-xs text-emerald-800 dark:text-emerald-300 bg-emerald-50/70 dark:bg-emerald-500/10 rounded-lg px-2.5 py-1.5"><strong>Esempio:</strong> ${escapeHtml(ex)}</p>` : ''}
+          ${g.note ? `<p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed border-l-2 border-amber-400/70 pl-2.5">${escapeHtml(g.note)}</p>` : ''}
         </div>
-        ${g.ref ? `<div class="text-[11px] font-mono text-slate-500 dark:text-slate-400">${escapeHtml(g.ref)}</div>` : ''}
-        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(g.desc)}</p>
-        ${ex ? `<p class="text-xs text-emerald-800 dark:text-emerald-300 bg-emerald-50/70 dark:bg-emerald-500/10 rounded-lg px-2.5 py-1.5"><strong>Esempio:</strong> ${escapeHtml(ex)}</p>` : ''}
-        ${g.note ? `<p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed border-l-2 border-amber-400/70 pl-2.5">${escapeHtml(g.note)}</p>` : ''}
+        ${glossaryEditor ? `<footer class="mt-auto flex flex-wrap justify-end gap-x-3 gap-y-1 pt-3">
+          <button type="button" data-glossary-action="edit" data-kind="${g.kind}" data-id="${escapeHtml(g.sbId ?? g.id)}" class="text-xs font-semibold underline">Modifica</button>
+          <button type="button" data-glossary-action="delete" data-kind="${g.kind}" data-id="${escapeHtml(g.sbId ?? g.id)}" class="text-xs font-semibold text-rose-700 dark:text-rose-300 underline">Elimina</button>
+        </footer>` : ''}
       </div>`;
     }).join('');
   };
