@@ -6,7 +6,6 @@
    4. Flashcard "In Corridoio" (Udienze & Prontuario)
    ========================================================================== */
 (function () {
-  const START_DATE_KEY = 'pf_pratica_start_date';
 
   // --- DATI PALESTRA ESAME (Tracce stile ministeriale + scalette originali) ---
   const EXAM_TRACCE = [
@@ -207,13 +206,20 @@ Avv. [NOME DOMINUS]`
       <div id="pf-semesters-bars" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
     `;
 
-    dash.insertBefore(card, dash.firstChild);
+    const shortcut = dash.querySelector('[data-practice-target]');
+    if (shortcut) shortcut.after(card);
+    else dash.prepend(card);
 
     const dateInput = document.getElementById('pf-start-date');
-    const savedDate = localStorage.getItem(START_DATE_KEY);
-    if (savedDate) dateInput.value = savedDate;
+    dateInput.value = appState.practiceStart;
     dateInput.addEventListener('change', () => {
-      localStorage.setItem(START_DATE_KEY, dateInput.value);
+      if (!personalStorageKey) return;
+      appState.practiceStart = dateInput.value;
+      saveState();
+      updatePraticaCounterUI();
+    });
+    document.addEventListener('pf-personal-state', () => {
+      dateInput.value = appState.practiceStart;
       updatePraticaCounterUI();
     });
 
@@ -237,7 +243,7 @@ Avv. [NOME DOMINUS]`
     if (!boxes || !bars) return;
 
     // Countdown 6 mesi (Patrocinio) e 18 mesi (Compiuta Pratica)
-    const startStr = localStorage.getItem(START_DATE_KEY);
+    const startStr = appState.practiceStart;
     if (!startStr) {
       boxes.innerHTML = `
         <div class="sm:col-span-2 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-dashed border-slate-300 dark:border-slate-700 p-3.5 text-xs text-slate-500 dark:text-slate-400">

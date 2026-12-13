@@ -10,6 +10,11 @@
   const SESSION_KEY = 'pf_sb_session_v1';
 
   let sbSession = null;
+  let accountRequests = new AbortController();
+  const personalChanges = { udienze: 0, massime: 0, glossario_custom: 0 };
+  const pendingWrites = new Set();
+  let refreshingSession;
+
   let customGlossaryTerms = [];
   let agentGlossaryTerms = [];
   let glossaryEditor = false;
@@ -64,26 +69,60 @@
   }
 
   async function ensureValidSession() {
-    if (!sbSession || !sbSession.refresh_token) return false;
-    if (Date.now() < sbSession.expires_at) return true;
-    try {
-      const res = await fetch(`${SUPABASE_AUTH}/token?grant_type=refresh_token`, {
-        method: 'POST',
-        headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ refresh_token: sbSession.refresh_token })
-      });
-      if (!res.ok) {
-        clearSession();
+    const previous = sbSession;
+    if (!previous?.refresh_token) return false;
+    if (Date.now() < previous.expires_at) return true;
+    if (refreshingSession?.previous === previous) return refreshingSession.promise;
+    const promise = (async () => {
+      try {
+        const res = await fetch(`${SUPABASE_AUTH}/token?grant_type=refresh_token`, {
+          method: 'POST',
+          headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refresh_token: previous.refresh_token })
+        });
+        if (sbSession !== previous) return false;
+        if (!res.ok) {
+          if (res.status < 500) clearSession();
+          return false;
+        }
+        const data = await res.json();
+        if (sbSession !== previous) return false;
+        saveSession(data);
+        return true;
+      } catch {
         return false;
       }
-      saveSession(await res.json());
-      return true;
-    } catch (e) {
-      return false;
-    }
+    })();
+    refreshingSession = { previous, promise };
+    try { return await promise; }
+    finally { if (refreshingSession?.promise === promise) refreshingSession = null; }
+  }
+
+  async function activateAccount() {
+    const session = sbSession;
+    const response = await fetch(`${SUPABASE_AUTH}/user`, { headers: getAuthHeaders() });
+    const user = response.ok ? await response.json() : null;
+    if (session !== sbSession || !/^[0-9a-f-]{36}$/i.test(user?.id || '')) return false;
+    accountRequests.abort();
+    accountRequests = new AbortController();
+    setPersonalAccount(user.id);
+    document.getElementById('pf-login-overlay')?.classList.add('hidden');
+    addLogoutButton();
+    syncFromSupabase();
+    return true;
   }
 
   function showLoginOverlay() {
+    accountRequests.abort();
+    accountRequests = new AbortController();
+    setPersonalAccount(null);
+    document.getElementById('pf-legacy-backup')?.remove();
+    document.getElementById('pf-logout-btn')?.remove();
+    for (const id of ['udienza-form', 'massima-form', 'glossary-owner-add']) {
+      const element = document.getElementById(id);
+      const form = element?.matches('form') ? element : element?.querySelector('form');
+      form?.reset();
+    }
     document.dispatchEvent(new Event('pf-login-required'));
     let ov = document.getElementById('pf-login-overlay');
     if (ov) { ov.classList.remove('hidden'); return; }
@@ -136,9 +175,7 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.error_description || data.msg || 'Email o password errati.');
         saveSession(data);
-        ov.classList.add('hidden');
-        addLogoutButton();
-        syncFromSupabase();
+        if (!(await activateAccount())) throw new Error('Sessione non verificata.');
         showToast('Accesso effettuato!');
       } catch (err) {
         errEl.textContent = 'Credenziali non valide. Riprova.';
@@ -286,13 +323,12 @@
 
     // 8. Verifica autenticazione Supabase
     loadSession();
-    const ok = await ensureValidSession();
-    if (ok) {
-      addLogoutButton();
-      syncFromSupabase();
-    } else {
-      showLoginOverlay();
+    try {
+      if (await ensureValidSession() && await activateAccount()) return;
+    } catch {
+      // Il pannello consente un nuovo tentativo se la verifica non è raggiungibile.
     }
+    showLoginOverlay();
   }
 
   function enhanceIterAndTerms() {
@@ -510,37 +546,91 @@
     }).join('');
   };
 
+  function updatePersonalRows(table, remote) {
+    const byId = new Map(remote.map(row => [String(row.id), row]));
+    const editableFields = table === 'udienze'
+      ? ['semestre', 'data', 'autorita', 'rg', 'parti', 'attivita']
+      : ['materia', 'estremi', 'titolo', 'tags', 'testo', 'note'];
+    const local = appState[table].filter(row => row.localBackup).flatMap(row => {
+      const match = byId.get(String(row.id));
+      if (!match) return [row];
+      const same = editableFields.every(key => JSON.stringify(row[key] ?? null) === JSON.stringify(match[key] ?? null));
+      return same ? [] : [{ ...row, id: `backup_${crypto.randomUUID()}` }];
+    });
+    const defaults = table === 'massime' && remote.length === 0
+      ? appState.massime.filter(row => !row.localBackup && DEFAULT_MASSIME.some(item => item.id === row.id)) : [];
+    appState[table] = [...remote, ...local, ...defaults];
+    if (table === 'udienze') renderUdienze(); else renderMassime();
+  }
+
   async function syncFromSupabase() {
-    if (!(await ensureValidSession())) { showLoginOverlay(); return; }
+    const signal = accountRequests.signal;
+    if (!personalStorageKey) return;
+    const headers = getAuthHeaders();
+    await Promise.all(Object.keys(personalChanges).map(async table => {
+      const revision = personalChanges[table];
+      try {
+        const response = await fetch(`${SUPABASE_URL}/${table}?order=id.desc`, { headers, signal });
+        if (!response.ok) return;
+        const rows = await response.json();
+        if (signal.aborted || revision !== personalChanges[table] || !Array.isArray(rows)) return;
+        if (table === 'glossario_custom') {
+          customGlossaryTerms = rows.map(x => ({
+            id: 'custom_' + x.id, sbId: x.id, kind: 'manual',
+            term: x.term, cat: x.cat, ref: x.ref || '', desc: x.descrizione, esempio: x.esempio || '', note: x.note || ''
+          }));
+          window.renderFullGlossary();
+        } else {
+          updatePersonalRows(table, rows);
+          saveState();
+        }
+      } catch (error) {
+        if (error.name !== 'AbortError') console.warn('Sincronizzazione Supabase non riuscita.');
+      }
+    }));
+  }
+
+  async function writePersonalRow(table, { id, row, form, onSave }) {
+    const account = personalStorageKey;
+    const signal = accountRequests.signal;
+    if (!account) return;
+    const lock = `${account}:${table}:${id ?? 'new'}`;
+    if (pendingWrites.has(lock)) return;
+    pendingWrites.add(lock);
+    const button = form?.querySelector('button[type="submit"]');
+    if (button) button.disabled = true;
     try {
-      const h = getAuthHeaders();
-      const [uRes, mRes, gRes] = await Promise.all([
-        fetch(`${SUPABASE_URL}/udienze?order=id.desc`, { headers: h }),
-        fetch(`${SUPABASE_URL}/massime?order=id.desc`, { headers: h }),
-        fetch(`${SUPABASE_URL}/glossario_custom?order=id.desc`, { headers: h })
-      ]);
-      if (uRes.ok) { appState.udienze = await uRes.json(); renderUdienze(); }
-      if (mRes.ok) {
-        const mData = await mRes.json();
-        if (mData.length > 0) { appState.massime = mData; renderMassime(); }
+      if (!(await ensureValidSession())) {
+        if (!signal.aborted) showLoginOverlay();
+        return;
       }
-      if (gRes.ok) {
-        const gData = await gRes.json();
-        customGlossaryTerms = gData.map(x => ({
-          id: 'custom_' + x.id, sbId: x.id, kind: 'manual',
-          term: x.term, cat: x.cat, ref: x.ref || '', desc: x.descrizione, esempio: x.esempio || '', note: x.note || ''
-        }));
-        window.renderFullGlossary();
-      }
+      if (signal.aborted) return;
+      const url = new URL(`${SUPABASE_URL}/${table}`);
+      if (id !== undefined) url.searchParams.set('id', `eq.${id}`);
+      const res = await fetch(url, {
+        method: id === undefined ? 'POST' : 'DELETE', headers: getAuthHeaders(),
+        body: row ? JSON.stringify(row) : undefined, signal
+      });
+      if (!res.ok) throw new Error('Scrittura rifiutata');
+      const [saved] = await res.json();
+      if (!saved) throw new Error('Nessuna riga confermata');
+      if (signal.aborted) return;
+      personalChanges[table]++;
+      form?.reset();
+      onSave(saved);
       saveState();
-    } catch (e) {
-      console.warn('Supabase non raggiungibile.');
+    } catch {
+      if (!signal.aborted) showToast(id === undefined
+        ? 'Salvataggio cloud non confermato. I campi compilati sono ancora disponibili.'
+        : 'Eliminazione cloud non confermata. La voce è ancora visibile.');
+    } finally {
+      if (button) button.disabled = false;
+      pendingWrites.delete(lock);
     }
   }
 
-  window.handleAddUdienza = async function (e) {
-    e.preventDefault();
-    if (!(await ensureValidSession())) { showLoginOverlay(); return; }
+  window.handleAddUdienza = function (event) {
+    event.preventDefault();
     const row = {
       semestre: Number(document.getElementById('ud-sem').value),
       data: document.getElementById('ud-data').value,
@@ -549,29 +639,16 @@
       parti: document.getElementById('ud-parti').value.trim(),
       attivita: document.getElementById('ud-attivita').value.trim()
     };
-    const res = await fetch(`${SUPABASE_URL}/udienze`, { method: 'POST', headers: getAuthHeaders(), body: JSON.stringify(row) });
-    if (!res.ok) { showToast('Errore salvataggio: controlla l\'accesso.'); return; }
-    const saved = (await res.json())[0];
-    appState.udienze.unshift(saved);
-    saveState();
-    renderUdienze();
-    e.target.reset();
-    document.getElementById('ud-data').value = new Date().toISOString().split('T')[0];
-    showToast('Udienza salvata in cloud!');
+    writePersonalRow('udienze', { row, form: event.target, onSave(saved) {
+      appState.udienze = [saved, ...appState.udienze.filter(item => String(item.id) !== String(saved.id))];
+      document.getElementById('ud-data').value = new Date().toISOString().split('T')[0];
+      renderUdienze();
+      showToast('Udienza salvata in cloud.');
+    } });
   };
 
-  window.deleteUdienza = async function (id) {
-    if (!(await ensureValidSession())) { showLoginOverlay(); return; }
-    await fetch(`${SUPABASE_URL}/udienze?id=eq.${id}`, { method: 'DELETE', headers: getAuthHeaders() }).catch(() => {});
-    appState.udienze = appState.udienze.filter(u => u.id !== id);
-    saveState();
-    renderUdienze();
-    showToast('Udienza eliminata.');
-  };
-
-  window.handleAddMassima = async function (e) {
-    e.preventDefault();
-    if (!(await ensureValidSession())) { showLoginOverlay(); return; }
+  window.handleAddMassima = function (event) {
+    event.preventDefault();
     const row = {
       materia: document.getElementById('mas-materia').value,
       estremi: document.getElementById('mas-estremi').value.trim(),
@@ -580,30 +657,44 @@
       testo: document.getElementById('mas-testo').value.trim(),
       note: document.getElementById('mas-note').value.trim()
     };
-    const res = await fetch(`${SUPABASE_URL}/massime`, { method: 'POST', headers: getAuthHeaders(), body: JSON.stringify(row) });
-    if (!res.ok) { showToast('Errore salvataggio: controlla l\'accesso.'); return; }
-    const saved = (await res.json())[0];
-    appState.massime.unshift(saved);
-    saveState();
-    renderMassime();
-    e.target.reset();
-    showToast('Massima salvata in cloud!');
+    writePersonalRow('massime', { row, form: event.target, onSave(saved) {
+      appState.massime = [saved, ...appState.massime.filter(item => String(item.id) !== String(saved.id))];
+      renderMassime();
+      showToast('Massima salvata in cloud.');
+    } });
   };
 
-  window.deleteMassima = async function (id) {
-    if (!(await ensureValidSession())) { showLoginOverlay(); return; }
-    if (typeof id === 'number') {
-      await fetch(`${SUPABASE_URL}/massime?id=eq.${id}`, { method: 'DELETE', headers: getAuthHeaders() }).catch(() => {});
+  function deletePersonalRow(table, id) {
+    if (!personalStorageKey) return;
+    const record = appState[table].find(row => String(row.id) === String(id));
+    if (!record) return;
+    function remove() {
+      appState[table] = appState[table].filter(row => String(row.id) !== String(id));
+      if (table === 'udienze') renderUdienze(); else renderMassime();
+      showToast('Voce rimossa.');
     }
-    appState.massime = appState.massime.filter(m => String(m.id) !== String(id));
-    saveState();
-    renderMassime();
-    showToast('Massima rimossa.');
-  };
+    if (record.localBackup || (table === 'massime' && DEFAULT_MASSIME.some(item => item.id === record.id))) {
+      personalChanges[table]++;
+      remove();
+      saveState();
+    } else {
+      writePersonalRow(table, { id, onSave: remove });
+    }
+  }
 
-  window.handleAddGlossaryTerm = async function (e) {
+  window.deleteUdienza = id => deletePersonalRow('udienze', id);
+  window.deleteMassima = id => deletePersonalRow('massime', id);
+
+  document.querySelector('main').addEventListener('click', event => {
+    const button = event.target.closest('[data-delete-udienza], [data-delete-massima], [data-copy-massima]');
+    if (!button || !personalStorageKey) return;
+    if (button.dataset.deleteUdienza !== undefined) window.deleteUdienza(button.dataset.deleteUdienza);
+    if (button.dataset.deleteMassima !== undefined) window.deleteMassima(button.dataset.deleteMassima);
+    if (button.dataset.copyMassima !== undefined) copyMassimaCitation(button.dataset.copyMassima);
+  });
+
+  window.handleAddGlossaryTerm = function (e) {
     e.preventDefault();
-    if (!(await ensureValidSession())) { showLoginOverlay(); return; }
     if (!glossaryEditor) return;
     const row = {
       term: document.getElementById('gl-term').value.trim(),
@@ -612,19 +703,14 @@
       descrizione: document.getElementById('gl-desc').value.trim(),
       esempio: document.getElementById('gl-esempio').value.trim()
     };
-    const res = await fetch(`${SUPABASE_URL}/glossario_custom`, { method: 'POST', headers: getAuthHeaders(), body: JSON.stringify(row) });
-    if (res.ok) {
-      const x = (await res.json())[0];
+    writePersonalRow('glossario_custom', { row, form: e.target, onSave(x) {
       customGlossaryTerms.unshift({
         id: 'custom_' + x.id, sbId: x.id, kind: 'manual',
         term: x.term, cat: x.cat, ref: x.ref || '', desc: x.descrizione, esempio: x.esempio || '', note: ''
       });
       window.renderFullGlossary();
-      e.target.reset();
-      showToast('Nuovo termine salvato in cloud!');
-    } else {
-      showToast(res.status === 403 ? 'Supabase non autorizza il salvataggio del termine.' : 'Impossibile salvare il termine.');
-    }
+      showToast('Nuovo termine salvato in cloud.');
+    } });
   };
 
   window.pfBaseGlossaryTerms = () => GLOSSARY_TERMS.flatMap(term => {
@@ -645,12 +731,14 @@
   }
 
   async function glossaryApi(endpoint, body) {
+    const signal = accountRequests.signal;
     const token = await window.pfAgentToken();
     if (!token) throw new Error('Accedi di nuovo per gestire il Glossario.');
+    signal.throwIfAborted();
     const response = await fetch(`/api/agent/${endpoint}`, {
       method: body ? 'POST' : 'GET',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: body && JSON.stringify(body)
+      body: body && JSON.stringify(body), signal
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'Impossibile aggiornare il Glossario.');
@@ -731,6 +819,16 @@
       glossaryEditor = editor === true;
       const add = document.getElementById('glossary-owner-add');
       if (add) add.hidden = !glossaryEditor;
+      if (glossaryEditor && (readLocalJSON(LEGACY_STORAGE_KEY) || localStorage.getItem('pf_pratica_start_date'))
+          && !document.getElementById('pf-legacy-backup')) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.id = 'pf-legacy-backup';
+        button.className = 'rounded-xl border border-slate-300 px-3 py-2 text-sm';
+        button.textContent = 'Esporta backup della versione precedente';
+        button.addEventListener('click', exportLegacyPersonalBackup);
+        document.getElementById('pf-logout-btn')?.before(button);
+      }
       renderGlossaryViews();
     } catch {
       // I comandi restano nascosti se non si riesce a verificare il proprietario.
@@ -752,6 +850,12 @@
     for (const item of data.overrides) glossaryOverrides.set(item.id, item);
     renderGlossaryViews();
   }).catch(() => {});
+
+  window.addEventListener('storage', event => {
+    if (event.key !== SESSION_KEY || event.newValue) return;
+    clearSession();
+    showLoginOverlay();
+  });
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initUpgrades);

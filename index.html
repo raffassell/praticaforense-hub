@@ -13,6 +13,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="ripasso.css" />
+  <link rel="stylesheet" href="percorsi.css" />
+  <link rel="stylesheet" href="scrivania.css" />
   <link rel="stylesheet" href="agente.css" />
 
   <!-- Tailwind CSS CDN -->
@@ -48,7 +50,7 @@
   <!-- ===================================================================== -->
   <!-- HEADER STICKY GLASSMORPHISM & NAVIGAZIONE A 6 SEZIONI                 -->
   <!-- ===================================================================== -->
-  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 shadow-sm">
+  <header id="hub-toolbar" class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <!-- Riga Superiore: Brand + Utility Actions -->
       <div class="flex items-center justify-between gap-4 py-3.5">
@@ -97,10 +99,13 @@
       </div>
 
       <!-- Barra di Navigazione a Pillole (Scroll orizzontale fluido su mobile) -->
-      <nav aria-label="Navigazione principale" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-3 pt-0.5">
+      <nav id="hub-navigation" aria-label="Navigazione principale" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-3 pt-0.5">
         <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-pill shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5Z"/></svg>
           Dashboard
+        </button>
+        <button type="button" data-tab="scrivania" onclick="switchTab('scrivania')" class="nav-pill shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition">
+          Scrivania 2.0
         </button>
         <button type="button" data-tab="codici" onclick="switchTab('codici')" class="nav-pill shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5V5a2 2 0 0 1 2-2h14v18H6.5A2.5 2.5 0 0 1 4 19.5Z"/></svg>
@@ -128,7 +133,7 @@
   <!-- ===================================================================== -->
   <!-- MAIN CONTAINER                                                        -->
   <!-- ===================================================================== -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-16">
+  <main id="hub-main" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-16">
 
     <!-- =================================================================== -->
     <!-- SEZIONE 1: DASHBOARD                                                -->
@@ -296,6 +301,23 @@
           </div>
         </div>
       </div>
+      </div>
+    </section>
+
+    <section id="tab-scrivania" class="tab-panel hidden animate-fade hub-section" aria-labelledby="scrivania-title">
+      <header class="hub-section-header hub-welcome">
+        <h1 id="scrivania-title">Da dove iniziamo oggi?</h1>
+        <p>Descrivi quello che devi fare, anche se non conosci il nome dell’atto o dell’articolo.</p>
+        <form id="hub-search" role="search">
+          <label for="hub-query" class="sr-only">Cerca per situazione, procedimento o atto</label>
+          <input id="hub-query" type="search" placeholder="Es. Devo recuperare un credito" maxlength="160" required>
+          <button type="submit">Cerca</button>
+        </form>
+      </header>
+      <div class="hub-section-body">
+      <section id="hub-results" aria-label="Risultati della ricerca" aria-live="polite" hidden></section>
+      <section id="hub-actions" aria-label="Esigenze pratiche" class="hub-actions"></section>
+      <section id="hub-learning" aria-label="Attività didattiche" class="hub-learning"></section>
       </div>
     </section>
 
@@ -496,6 +518,19 @@
           <div id="massime-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
         </div>
       </section>
+      </div>
+    </section>
+
+    <section id="tab-atlante" class="tab-panel hidden animate-fade hub-section" aria-labelledby="atlante-title">
+      <header class="hub-section-header">
+        <div class="practice-intro">
+          <h2 id="atlante-title">Atlante dei procedimenti</h2>
+          <p>Percorsi didattici con documenti simulati.</p>
+        </div>
+        <a class="practice-start" href="#atlante/da-zero/1">Inizia da zero <span aria-hidden="true">→</span></a>
+      </header>
+      <div class="hub-section-body">
+        <div id="atlante-contenuto"></div>
       </div>
     </section>
 
@@ -2263,13 +2298,16 @@ Lo Studio Legale`
     /* -----------------------------------------------------------------------
        2. STATO APPLICATIVO & PERSISTENZA (localStorage: praticaForenseHub_v3)
        ----------------------------------------------------------------------- */
-    const STORAGE_KEY = 'praticaForenseHub_v3';
+    const LEGACY_STORAGE_KEY = 'praticaForenseHub_v3';
+    const PREFERENCES_KEY = 'praticaForenseHub_preferences';
+    let personalStorageKey = '';
 
     let appState = {
       theme: 'light',
       udienze: [],
       massime: DEFAULT_MASSIME,
-      corridorChecked: []
+      corridorChecked: [],
+      practiceStart: ''
     };
 
     let uiState = {
@@ -2286,26 +2324,44 @@ Lo Studio Legale`
 
     let toastTimer = null;
 
+    function readLocalJSON(key) {
+      try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
+    }
+
     function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed.theme === 'dark' || parsed.theme === 'light') appState.theme = parsed.theme;
-          if (Array.isArray(parsed.udienze)) appState.udienze = parsed.udienze;
-          if (Array.isArray(parsed.massime) && parsed.massime.length > 0) appState.massime = parsed.massime;
-          if (Array.isArray(parsed.corridorChecked)) appState.corridorChecked = parsed.corridorChecked;
-        }
-      } catch (e) {
-        // Fallback sicuro allo stato iniziale
-      }
+      const preferences = readLocalJSON(PREFERENCES_KEY) || readLocalJSON(LEGACY_STORAGE_KEY);
+      if (['dark', 'light'].includes(preferences?.theme)) appState.theme = preferences.theme;
+    }
+
+    function readStudioList(value, valid) {
+      return Array.isArray(value) ? [...new Set(value.filter(valid))].slice(0, 100) : [];
+    }
+
+    function setPersonalAccount(id) {
+      personalStorageKey = id ? `praticaForenseHub_account_${id}` : '';
+      const state = personalStorageKey ? readLocalJSON(personalStorageKey) : null;
+      appState.studioRecent = typeof state?.studioRecent === 'string' ? state.studioRecent : '';
+      appState.studioFavorites = readStudioList(state?.studioFavorites, value => typeof value === 'string' && /^[a-z-]{1,40}$/.test(value));
+      appState.studioLessons = readStudioList(state?.studioLessons, value => Number.isInteger(value) && value >= 1 && value <= 100);
+      appState.udienze = Array.isArray(state?.udienze) ? state.udienze : [];
+      appState.massime = Array.isArray(state?.massime) ? state.massime : [...DEFAULT_MASSIME];
+      appState.corridorChecked = Array.isArray(state?.corridorChecked) ? state.corridorChecked : [];
+      appState.practiceStart = /^\d{4}-\d{2}-\d{2}$/.test(state?.practiceStart || '') ? state.practiceStart : '';
+      renderUdienze();
+      renderMassime();
+      renderCorridorChecklist();
+      document.dispatchEvent(new Event('pf-personal-state'));
     }
 
     function saveState() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-      } catch (e) {
-        // Ignora errori di quota storage
+        localStorage.setItem(PREFERENCES_KEY, JSON.stringify({ theme: appState.theme }));
+        if (personalStorageKey) {
+          const { udienze, massime, corridorChecked, practiceStart, studioRecent, studioFavorites, studioLessons } = appState;
+          localStorage.setItem(personalStorageKey, JSON.stringify({ udienze, massime, corridorChecked, practiceStart, studioRecent, studioFavorites, studioLessons }));
+        }
+      } catch {
+        // La sessione corrente resta utilizzabile se lo spazio locale è esaurito.
       }
     }
 
@@ -2340,7 +2396,10 @@ Lo Studio Legale`
       saveState();
     }
 
-    function switchTab(tabId) {
+    function switchTab(tabId, { preserveRoute = false } = {}) {
+      if (!preserveRoute && /^#(?:atlante|codice|studio)(?:\/|$)/.test(location.hash)) {
+        history.replaceState(null, '', location.pathname + location.search);
+      }
       uiState.activeTab = tabId;
       document.querySelectorAll('.tab-panel').forEach(sec => {
         if (sec.id === 'tab-' + tabId) {
@@ -2350,12 +2409,15 @@ Lo Studio Legale`
         }
       });
 
-      document.querySelectorAll('.nav-pill').forEach(btn => {
-        const isActive = btn.dataset.tab === tabId;
+      document.querySelectorAll('.nav-pill[data-tab]').forEach(btn => {
+        const isActive = btn.dataset.tab === tabId && location.hash !== '#studio/scadenze';
+        if (isActive) btn.setAttribute('aria-current', 'page');
+        else btn.removeAttribute('aria-current');
         btn.className = isActive
           ? 'nav-pill shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 shadow-sm transition'
           : 'nav-pill shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition';
       });
+      document.dispatchEvent(new Event('pf-tabchange'));
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -2405,43 +2467,64 @@ Lo Studio Legale`
       showToast(`File .${ext.toUpperCase()} scaricato!`);
     }
 
-    function exportBackupJSON() {
-      const payload = {
-        app: 'PraticaForense Hub',
-        version: 3,
-        exportedAt: new Date().toISOString(),
-        data: appState
-      };
+    function writeBackup(data, label) {
+      const payload = { app: 'PraticaForense Hub', version: 4, exportedAt: new Date().toISOString(), data };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `PraticaForense_Backup_${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(a);
+      a.download = `PraticaForense_${label}_${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
-      document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('Backup JSON esportato!');
+    }
+
+    function exportLegacyPersonalBackup() {
+      const legacy = readLocalJSON(LEGACY_STORAGE_KEY);
+      const practiceStart = localStorage.getItem('pf_pratica_start_date');
+      if (!legacy && !practiceStart) return;
+      writeBackup({ ...legacy, practiceStart: practiceStart || '' }, 'BackupLegacy');
+    }
+
+    function exportBackupJSON() {
+      if (!personalStorageKey) { showToast('Accedi per esportare i tuoi dati.'); return; }
+      writeBackup(appState, 'Backup');
+      showToast('Backup locale esportato.');
     }
 
     function importBackupJSON(event) {
       const file = event.target.files[0];
+      const account = personalStorageKey;
       if (!file) return;
+      if (!account) { event.target.value = ''; showToast('Accedi per ripristinare i tuoi dati.'); return; }
       const reader = new FileReader();
       reader.onload = (e) => {
         try {
+          if (account !== personalStorageKey) return;
           const parsed = JSON.parse(e.target.result);
           const data = parsed.data || parsed;
-          if (Array.isArray(data.udienze)) appState.udienze = data.udienze;
-          if (Array.isArray(data.massime)) appState.massime = data.massime;
-          if (Array.isArray(data.corridorChecked)) appState.corridorChecked = data.corridorChecked;
+          const safeId = value => /^[-a-zA-Z0-9_]{1,100}$/.test(String(value ?? ''));
+          const validRows = (rows, fields) => rows === undefined || (Array.isArray(rows) && rows.every(row =>
+            row && safeId(row.id) && fields.every(field => typeof row[field] === 'string')));
+          if (!validRows(data.udienze, ['data', 'autorita', 'rg', 'parti', 'attivita']) ||
+              !validRows(data.massime, ['materia', 'estremi', 'titolo', 'testo'])) throw new Error('Dati non validi');
+          if (Array.isArray(data.udienze) && data.udienze.some(row => ![1, 2, 3].includes(Number(row.semestre)))) throw new Error('Semestre non valido');
+          if (Array.isArray(data.massime) && data.massime.some(row => row.tags != null &&
+              (!Array.isArray(row.tags) || row.tags.some(tag => typeof tag !== 'string')))) throw new Error('Tag non validi');
+          if (Array.isArray(data.udienze)) appState.udienze = data.udienze.map(row => ({ ...row, localBackup: true }));
+          if (Array.isArray(data.massime)) appState.massime = data.massime.map(row => ({ ...row, localBackup: true }));
+          if (Array.isArray(data.corridorChecked)) appState.corridorChecked = data.corridorChecked.filter(i => Number.isInteger(i) && i >= 0 && i < CORRIDOR_CHECKLIST_ITEMS.length);
+          if (/^\d{4}-\d{2}-\d{2}$/.test(data.practiceStart || '')) appState.practiceStart = data.practiceStart;
+          if (Array.isArray(data.studioFavorites)) appState.studioFavorites = readStudioList(data.studioFavorites, value => typeof value === 'string' && /^[a-z-]{1,40}$/.test(value));
+          if (Array.isArray(data.studioLessons)) appState.studioLessons = readStudioList(data.studioLessons, value => Number.isInteger(value) && value >= 1 && value <= 100);
+          if (typeof data.studioRecent === 'string') appState.studioRecent = data.studioRecent.slice(0, 40);
           if (data.theme === 'dark' || data.theme === 'light') appState.theme = data.theme;
           saveState();
           applyTheme();
           renderUdienze();
           renderMassime();
           renderCorridorChecklist();
-          showToast('Backup JSON ripristinato con successo!');
+          document.dispatchEvent(new Event('pf-personal-state'));
+          showToast('Backup ripristinato su questo dispositivo.');
         } catch (err) {
           showToast('Errore: il file selezionato non è un backup valido.');
         }
@@ -3129,7 +3212,7 @@ ${avv}
           <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">${escapeHtml(u.parti)}</td>
           <td class="py-3.5 px-4 text-slate-600 dark:text-slate-400">${escapeHtml(u.attivita)}</td>
           <td class="py-3.5 px-4 text-right whitespace-nowrap">
-            <button type="button" onclick="deleteUdienza(${u.id})" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 transition">Elimina</button>
+            <button type="button" data-delete-udienza="${escapeHtml(u.id)}" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 transition">Elimina</button>
           </td>
         </tr>
       `).join('');
@@ -3140,6 +3223,12 @@ ${avv}
       renderUdienze();
     }
 
+    function csvCell(value) {
+      let text = String(value ?? '');
+      if (/^(?:\s*[=+@-]|[\t\r\n])/.test(text)) text = "'" + text;
+      return `"${text.replace(/"/g, '""')}"`;
+    }
+
     function exportUdienzeCSV() {
       if (appState.udienze.length === 0) {
         showToast('Nessuna udienza da esportare.');
@@ -3147,14 +3236,8 @@ ${avv}
       }
       const headers = ['Semestre', 'Data', 'Autorità', 'N. R.G.', 'Parti/Oggetto', 'Attività Svolta'];
       const rows = appState.udienze.map(u => [
-        `${u.semestre}° Semestre`,
-        u.data,
-        `"${u.autorita.replace(/"/g, '""')}"`,
-        `"${u.rg.replace(/"/g, '""')}"`,
-        `"${u.parti.replace(/"/g, '""')}"`,
-        `"${u.attivita.replace(/"/g, '""')}"`
-      ].join(';'));
-
+        `${u.semestre}° Semestre`, u.data, u.autorita, u.rg, u.parti, u.attivita
+      ].map(csvCell).join(';'));
       const csv = '\ufeff' + [headers.join(';'), ...rows].join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
       const url = URL.createObjectURL(blob);
@@ -3239,7 +3322,7 @@ ${avv}
     }
 
     function copyMassimaCitation(id) {
-      const m = appState.massime.find(x => x.id === id);
+      const m = appState.massime.find(x => String(x.id) === String(id));
       if (!m) return;
       copyText(`${m.estremi} — ${m.titolo}: "${m.testo}"`, 'Citazione massima copiata!');
     }
@@ -3286,8 +3369,8 @@ ${avv}
             <div class="flex items-center justify-between gap-2">
               <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badgeMap[m.materia] || 'bg-slate-200 text-slate-700'}">${escapeHtml(m.materia)}</span>
               <div class="flex items-center gap-1.5">
-                <button type="button" onclick="copyMassimaCitation('${m.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-amber-500 transition">Copia</button>
-                <button type="button" onclick="deleteMassima('${m.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 transition">Elimina</button>
+                <button type="button" data-copy-massima="${escapeHtml(m.id)}" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-amber-500 transition">Copia</button>
+                <button type="button" data-delete-massima="${escapeHtml(m.id)}" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 transition">Elimina</button>
               </div>
             </div>
             <h3 class="font-serif text-base font-bold text-slate-900 dark:text-white">${escapeHtml(m.titolo)}</h3>
@@ -3360,7 +3443,7 @@ ${avv}
     document.addEventListener('DOMContentLoaded', () => {
       loadState();
       applyTheme();
-      switchTab('dashboard');
+      switchTab('dashboard', { preserveRoute: true });
       switchAttiSubtab('templates');
 
       const today = new Date().toISOString().split('T')[0];
@@ -3468,5 +3551,7 @@ ${avv}
   <script src="features.js"></script>
   <script src="ripasso.js"></script>
   <script src="agente.js"></script>
+  <script type="module" src="percorsi.js"></script>
+  <script type="module" src="scrivania.js"></script>
 </body>
 </html>
