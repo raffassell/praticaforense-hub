@@ -1,8 +1,8 @@
-CREATE TABLE agent_requests (
+CREATE TABLE IF NOT EXISTS agent_requests (
   day TEXT PRIMARY KEY
 );
 
-CREATE TABLE agent_drafts (
+CREATE TABLE IF NOT EXISTS agent_drafts (
   id TEXT PRIMARY KEY,
   owner TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'published', 'discarded')),
@@ -14,6 +14,6 @@ CREATE TABLE agent_drafts (
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE UNIQUE INDEX agent_published_term
+CREATE UNIQUE INDEX IF NOT EXISTS agent_published_term
   ON agent_drafts (term COLLATE NOCASE) WHERE status = 'published';
-CREATE INDEX agent_drafts_status ON agent_drafts (status, owner, created_at);
+CREATE INDEX IF NOT EXISTS agent_drafts_status ON agent_drafts (status, owner, created_at);

@@ -16,3 +16,10 @@ Il login usa gli account già presenti in Supabase. L’aggiornamento non introd
 ## Archivio d’esame
 
 I casi già importati si consultano da **Palestra Esame → Archivio delle tracce d’esame**.
+
+## Verifiche di conservazione e ripristino
+
+- D1: la cartella `migrations/` contiene in ordine lo schema delle bozze, lo storico e le correzioni del Glossario. Provare l'inizializzazione in un ambiente separato. Prima di applicare migrazioni a un D1 esistente, verificare backup, schema reale e registro delle migrazioni.
+- Supabase: `supabase/inventario_sola_lettura.sql` inventaria colonne, permessi e RLS senza aprire dati personali. Prima di ampliare l'accesso, verificare per `udienze` e `massime` le operazioni tra due account di test indipendenti. Il backup della pagina non sostituisce un backup di Supabase o D1.
+- Browser: il backup v4 include la data di inizio pratica e ripristina copie locali associate all’account in uso. La sincronizzazione conserva i record importati che non esistono nel cloud. Una copia identica al dato cloud viene deduplicata. Una versione importata diversa con lo stesso identificativo resta come copia locale. L’archivio v3 rimane disponibile per il recupero dal dispositivo usato in precedenza, mediante **Esporta backup della versione precedente**, riservato al proprietario dell’Hub. Le copie del browser non sono un archivio cifrato.
+- Pubblicazione: `.assetsignore` ammette esplicitamente le risorse del sito e i JSON dei codici e delle tracce. Quando si aggiunge una risorsa, rivedere la lista. Le tracce già pubbliche mantengono gli URL esistenti. Prima di renderle parte di un servizio con accesso riservato, verificare diritti di ripubblicazione e gating sul Worker.

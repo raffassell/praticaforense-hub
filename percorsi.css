@@ -1,0 +1,42 @@
+.practice-card { display: flex; flex-direction: column; gap: .45rem; min-width: 0; padding: 1rem; text-align: left; background: var(--wash); color: var(--ink); border: 1px solid var(--line); border-radius: .75rem; }
+.practice-card > span:last-child { margin-top: auto; padding-top: .25rem; font-size: .85rem; font-weight: 700; }
+.practice-card:hover { border-color: #9c752f; }
+#calcolatore-termini { scroll-margin-block-start: 10rem; }
+#atlante-contenuto { min-width: 0; }
+.atlas-heading { margin-block: .4rem .65rem; font-size: clamp(1.45rem, 3vw, 2rem); line-height: 1.2; scroll-margin-block-start: 10rem; }
+.atlas-muted { color: var(--muted); }
+.atlas-overview { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); margin-block: 1rem; }
+.atlas-chip { align-self: flex-start; font-size: .76rem; font-weight: 750; padding: .2rem .55rem; border-radius: 1rem; }
+.atlas-chip-civile { background: #dce8f6; color: #203d61; }
+.atlas-chip-penale { background: #f2e4dd; color: #703629; }
+.atlas-links, .atlas-progress { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; }
+.atlas-link { display: inline-flex; align-items: center; min-height: 2.75rem; padding: .45rem .7rem; border: 1px solid var(--line); border-radius: .55rem; font-size: .85rem; font-weight: 650; }
+.atlas-link[aria-current], .atlas-primary { background: #373857; color: white; border-color: #373857; }
+.atlas-back { color: var(--muted); text-decoration: underline; text-underline-offset: .2em; font-size: .86rem; }
+.atlas-progress { list-style: none; margin-block: 1rem; }
+.atlas-stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: .85rem; }
+@media (min-width: 850px) { .atlas-stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); } }
+.atlas-panel { border: 1px solid var(--line); border-radius: .75rem; padding: clamp(.85rem, 2vw, 1.2rem); line-height: 1.55; }
+.atlas-panel + .atlas-panel { margin-top: .75rem; }
+.atlas-panel h3, .atlas-panel h4 { font-weight: 750; margin-bottom: .35rem; }
+.atlas-document { background: var(--wash); }
+.atlas-document p + p { margin-top: .45rem; }
+.atlas-panel ul { list-style: disc; padding-inline-start: 1.25rem; }
+.atlas-panel ul li + li { margin-top: .4rem; }
+.atlas-sources { display: grid; gap: .65rem; margin-top: .55rem; }
+.atlas-sources li { display: flex; flex-wrap: wrap; gap: .3rem .8rem; align-items: baseline; }
+.atlas-sources a { text-decoration: underline; text-underline-offset: .2em; font-weight: 650; }
+.atlas-quiz { display: grid; gap: .5rem; margin-block: .6rem; }
+.atlas-quiz legend { font-weight: 700; }
+.atlas-quiz label { display: flex; align-items: baseline; gap: .55rem; min-height: 2.75rem; padding: .55rem; border: 1px solid var(--line); border-radius: .55rem; cursor: pointer; }
+.atlas-quiz label:has(input:checked) { border-color: #9c752f; background: var(--wash); }
+.atlas-feedback:not(:empty) { margin-top: .65rem; font-weight: 600; }
+#tab-atlante :focus-visible { outline: 2px solid #9c752f; outline-offset: 3px; }
+
+.practice-card h3, .atlas-heading { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; }
+.practice-card h3 { font-size: 1.14rem; }
+.practice-card p { color: var(--muted); font-size: .9rem; line-height: 1.5; }
+@media (max-width: 600px) {
+  .atlas-progress { display: grid; }
+  .atlas-progress .atlas-link { width: 100%; }
+}
