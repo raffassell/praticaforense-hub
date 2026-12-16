@@ -88,6 +88,7 @@ export const guides = [
     action: 'L’eventuale opposizione alla richiesta richiede una verifica dei presupposti, del termine e del contenuto. Distinguila dai rimedi contro un provvedimento di archiviazione già emesso.',
     example: 'La richiesta si fonda sull’impossibilità di individuare un presente al fatto. Nel fascicolo manca l’audizione di una persona indicata con recapito nella denuncia illustrativa. Valuta il contributo specifico che potrebbe apportare.',
     missing: 'Motivo preciso della richiesta, regola applicabile all’avviso e riscontri già effettuati.',
+    route: '#atlante/archiviazione-penale/richiesta',
     refs: [['cpp','408','Richiesta e avviso'],['cpp','409','Decisioni del giudice'],['cpp','410','Opposizione']]
   },
   {

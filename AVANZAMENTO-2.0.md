@@ -35,3 +35,11 @@ Le nuove schede didattiche sono marcate da verificare. I collegamenti puntano a 
 ## Convivenza con l’Hub esistente
 
 La Dashboard originale apre il sito. Il menu orizzontale è comune a tutte le schermate e include le sezioni originali, la Scrivania 2.0 e gli accessi diretti ai nuovi percorsi. Su smartphone la barra scorre orizzontalmente. Il layout interno delle sezioni originali resta quello di partenza.
+
+## Mappa del processo penale
+
+La voce «Processo penale» apre una mappa con quattro ingressi documentali e ritorno al ramo consultato. Le schede su conclusione delle indagini e citazione diretta si collegano ai nuovi percorsi per archiviazione e rinvio a giudizio. Gli esempi sono fittizi. I richiami sono stati riscontrati nell’archivio locale e restano soggetti a verifica di vigenza e applicabilità. L’amministrativo conserva i riferimenti esistenti.
+
+Gli esiti principali sono visibili direttamente nei rami della mappa penale. Il menu superiore raggruppa le pagine in Home, Procedimenti, Strumenti ed Esame. La Dashboard conserva il contatore in «Avanzamento della pratica», in fondo e chiuso all’apertura.
+
+Le schede dell’Atlante aprono con la fase e i primi controlli operativi. Esempio, riferimenti e panoramica delle fasi sono consultabili a richiesta. La mappa civile offre un ingresso per documento nel processo ordinario e nel procedimento monitorio, con ritorno alla fase selezionata.

@@ -1,5 +1,7 @@
 (() => {
   const launcher = document.getElementById('agent-launcher');
+  const homeLauncher = document.getElementById('agent-home');
+  let opener = launcher;
   const dialog = document.getElementById('agent-chat');
   const question = document.getElementById('agent-question');
   const answer = document.getElementById('agent-answer');
@@ -113,13 +115,16 @@
     }
   }
 
-  launcher.addEventListener('click', () => {
+  function openChat(event) {
+    opener = event.currentTarget;
     dialog.showModal();
     question.focus();
     run(loadHistory);
-  });
+  }
+  launcher.addEventListener('click', openChat);
+  homeLauncher?.addEventListener('click', openChat);
   document.getElementById('agent-close').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('close', () => { if (!launcher.hidden) launcher.focus(); });
+  dialog.addEventListener('close', () => { if (!opener.hidden) opener.focus(); });
 
   document.getElementById('agent-key-form').addEventListener('submit', event => {
     event.preventDefault();
@@ -186,11 +191,16 @@
     return 'Proposta scartata.';
   }));
 
-  document.addEventListener('pf-authenticated', () => { launcher.hidden = false; refreshPublished(); });
+  document.addEventListener('pf-authenticated', () => {
+    launcher.hidden = false;
+    if (homeLauncher) homeLauncher.hidden = false;
+    refreshPublished();
+  });
   document.addEventListener('pf-login-required', () => {
     session.abort();
     session = new AbortController();
     launcher.hidden = true;
+    if (homeLauncher) homeLauncher.hidden = true;
     if (dialog.open) dialog.close();
     rememberKey('');
     question.value = '';
