@@ -206,9 +206,13 @@ Avv. [NOME DOMINUS]`
       <div id="pf-semesters-bars" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
     `;
 
-    const shortcut = dash.querySelector('[data-practice-target]');
-    if (shortcut) shortcut.after(card);
-    else dash.prepend(card);
+    const disclosure = document.createElement('details');
+    disclosure.className = 'text-sm text-slate-600 dark:text-slate-300';
+    const summary = document.createElement('summary');
+    summary.className = 'cursor-pointer py-2';
+    summary.textContent = 'Avanzamento della pratica';
+    disclosure.append(summary, card);
+    dash.append(disclosure);
 
     const dateInput = document.getElementById('pf-start-date');
     dateInput.value = appState.practiceStart;
@@ -320,7 +324,7 @@ Avv. [NOME DOMINUS]`
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
       </svg>
       Palestra Esame`;
-    nav.appendChild(btn);
+    (document.getElementById('hub-nav-esame') || nav).appendChild(btn);
 
     const sec = document.createElement('section');
     sec.id = 'tab-palestra';

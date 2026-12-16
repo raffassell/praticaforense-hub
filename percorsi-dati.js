@@ -78,6 +78,13 @@ export const percorsi = [
       },
       {
         id: 'notifica', titolo: 'Notifica del decreto',
+        guida: {
+          senso: 'Qualcuno ha chiesto al giudice di ordinarti di pagare una somma o consegnare qualcosa. Con la notifica ricevi il decreto e puoi capire chi lo ha chiesto, che cosa vuole e su quali documenti si basa.',
+          domanda: 'Posso dire che la somma non è dovuta?',
+          udienza: 'Puoi valutare con un avvocato se presentare opposizione, cioè chiedere al giudice di esaminare le tue ragioni. Controlla subito la data della notifica, gli avvertimenti e il termine scritto nel decreto.',
+          esempio: 'Ti chiedono di pagare una fattura, ma hai la ricevuta di un bonifico. La ricevuta aiuta a capire se hai pagato tutto o solo una parte. Tieni insieme il decreto, gli allegati e la prova della notifica.',
+          seguito: 'Se presenti opposizione si apre un giudizio sul credito. Se lasci decorrere il termine, il decreto può diventare esecutivo. Verifica anche se è già provvisoriamente esecutivo.'
+        },
         ruolo: 'Debitore ingiunto',
         documento: { titolo: 'Promemoria di ricezione', testo: 'Caia, titolare di una piccola attività fittizia, consegna allo studio copia del ricorso, del decreto e della PEC con gli allegati. Dice di avere già pagato una parte della somma e porta una ricevuta.' },
         percorso: 'Il provvedimento è stato emesso. Dal punto di vista del debitore, il primo passo è ricostruire notifica e contenuto del decreto.',
@@ -107,12 +114,18 @@ export const percorsi = [
     descrizione: 'Riconosci l’avviso, ricostruisci la posizione dell’assistito e valuta le attività difensive.',
     fasi: [
       {
-        id: 'avviso', titolo: 'Ricezione dell’avviso',
+        id: 'avviso', titolo: 'Hai ricevuto l’avviso di conclusione delle indagini',
+        guida: {
+          senso: 'Il pubblico ministero ti informa che ha finito di raccogliere informazioni su un fatto per cui sei sotto indagine. Se ricevi questo avviso, puoi leggere gli atti raccolti e far conoscere la tua versione con l’aiuto del difensore.',
+          udienza: 'Questo avviso, da solo, non ti convoca in tribunale. Sei ancora una persona sottoposta alle indagini.',
+          esempio: 'Negli atti c’è scritto che alle 15 eri in un certo posto. Il tuo difensore può chiedere di vedere su quali elementi si basa questa ricostruzione e valutare se presentare un registro che mostra che eri altrove.',
+          seguito: 'Il pubblico ministero può chiedere al giudice di chiudere il caso oppure avviare il percorso verso il processo. Dal documento successivo capirai quale strada ha preso.'
+        },
         ruolo: 'Persona sottoposta alle indagini e difensore',
         documento: { titolo: 'Avviso sintetico di conclusione delle indagini', testo: 'La Procura di Esempio comunica a Tizio e al difensore la conclusione delle indagini. La comunicazione riporta il fatto contestato e indica dove consultare gli atti depositati.' },
-        percorso: 'L’avviso appartiene alla fase delle indagini. La difesa deve leggere il fatto contestato, verificare gli atti disponibili e ricostruire le notifiche.',
+        percorso: 'Il pubblico ministero ti comunica che ha concluso le indagini. Se assisti la persona indagata, puoi consultare gli atti e valutare come rispondere prima della prossima decisione del PM.',
         verifica: ['Quale fatto viene contestato e quali atti risultano depositati?', 'Quando è stato notificato l’avviso e a chi?', 'Quali atti servono per valutare la posizione dell’assistito?'],
-        atto: 'Prendi visione degli atti e valuta se estrarne copia per preparare la difesa.',
+        atto: 'Recupera l’avviso completo e la prova della notifica. Poi verifica quando e come accedere agli atti depositati.',
         fonti: [{ art: '415-bis', uso: 'Contenuto dell’avviso, deposito degli atti e facoltà difensive' }],
         prossime: [{ id: 'difesa', testo: 'La difesa ha esaminato gli atti e valuta come intervenire' }]
       },
@@ -164,6 +177,13 @@ export const percorsi = [
       },
       {
         id: 'istruzione', titolo: 'Udienza e prove', ruolo: 'Parti, difensori e giudice',
+        guida: {
+          senso: 'Alla prima udienza le parti si confrontano davanti al giudice. Se restano fatti da chiarire, il giudice può decidere quali prove raccogliere. Il verbale o il provvedimento ti dice cosa è successo e che cosa è previsto per la prossima udienza.',
+          domanda: 'Che differenza c’è tra chiedere una prova e ottenerla?',
+          udienza: 'Chiedere una prova significa proporre al giudice un modo per chiarire un fatto. Una prova ammessa è quella che il giudice ha deciso di raccogliere. Leggi il provvedimento per capire chi deve fare cosa e quando.',
+          esempio: 'In una causa su un pagamento, le parti discutono a quale fattura si riferisca un bonifico. Una parte chiede di sentire un testimone. Il giudice può ammettere la testimonianza solo su alcuni fatti e fissare una data per sentirlo.',
+          seguito: 'Dopo aver raccolto le prove ammesse, oppure quando ritiene che la causa sia pronta per essere decisa, il giudice indica come si passa alla decisione.'
+        },
         documento: { titolo: 'Verbale fittizio della prima udienza', testo: 'Il giudice prende atto del disaccordo sulla causale del versamento. Ammette una prova testimoniale su un fatto specifico e fissa l’udienza per assumerla.' },
         percorso: 'Distingui le prove richieste dalle prove ammesse. Il verbale e l’ordinanza stabiliscono cosa occorre preparare per il seguito.',
         verifica: ['Quali fatti restano contestati?', 'Quali prove sono ammesse e quali attività sono state fissate?', 'Chi deve curare gli adempimenti per la prossima udienza?'],
@@ -190,6 +210,13 @@ export const percorsi = [
     fasi: [
       {
         id: 'decreto', titolo: 'Decreto del pubblico ministero', ruolo: 'Pubblico ministero, imputato e difensore',
+        guida: {
+          senso: 'Il pubblico ministero ti manda un atto che dice quale fatto ti contesta e indica la data della prima udienza davanti al giudice. In questo percorso la prima udienza è quella predibattimentale.',
+          domanda: 'Che cosa succede alla prima udienza?',
+          udienza: 'Il giudice controlla che le parti siano state regolarmente chiamate e affronta le questioni da risolvere prima dell’eventuale dibattimento, la fase in cui si discutono le prove.',
+          esempio: 'Leggi nel decreto il nome del tribunale, la data e il fatto contestato. Portalo per intero al difensore insieme alla prova della consegna. L’intestazione e gli avvertimenti aiutano a capire come prepararsi.',
+          seguito: 'Il giudice può chiudere il procedimento con una sentenza di non luogo a procedere, trattare una richiesta di rito alternativo quando previsto oppure fissare la data del dibattimento.'
+        },
         documento: { titolo: 'Decreto fittizio di citazione a giudizio', testo: 'Il pubblico ministero cita Tizio davanti al tribunale in composizione monocratica. L’atto indica l’imputazione, la data della prima udienza e gli avvertimenti.' },
         percorso: 'Individua il rito leggendo il decreto, la norma richiamata e il tipo di udienza fissata.',
         verifica: ['Quale imputazione è riportata?', 'Quali sono destinatari e date delle notifiche?', 'Quali avvertimenti e attività risultano dal decreto?'],
@@ -218,3 +245,87 @@ export const percorsi = [
     ]
   }
 ];
+
+export const mappaPenale = [
+  {
+    percorso: 'conclusione-indagini', fase: 'avviso',
+    titolo: 'Avviso di conclusione delle indagini', nota: 'Ti avvisa che le indagini sono concluse. Puoi leggere gli atti e far conoscere la tua versione prima della prossima decisione.',
+    etichetta: 'Attività difensive da valutare',
+    esiti: ['Memoria o produzione documentale', 'Richiesta di nuove indagini', 'Richiesta di interrogatorio']
+  },
+  {
+    percorso: 'archiviazione-penale', fase: 'richiesta',
+    titolo: 'Richiesta di archiviazione', nota: 'Il pubblico ministero chiede di chiudere il caso. La decisione spetta al giudice.',
+    esiti: ['Archiviazione', 'Ulteriori indagini', 'Ordine di formulare l’imputazione']
+  },
+  {
+    percorso: 'rinvio-giudizio', fase: 'richiesta',
+    titolo: 'Richiesta di rinvio a giudizio', nota: 'Il pubblico ministero chiede di andare a processo. In un’udienza preliminare il giudice valuta se proseguire.',
+    esiti: ['Non luogo a procedere', 'Decreto che dispone il giudizio']
+  },
+  {
+    percorso: 'penale-citazione-diretta', fase: 'decreto',
+    titolo: 'Decreto di citazione diretta', nota: 'Il pubblico ministero indica la prima udienza. Il giudice esamina il caso prima dell’eventuale dibattimento, la fase in cui si discutono le prove.',
+    esiti: ['Non luogo a procedere', 'Rito alternativo, se applicabile', 'Fissazione del dibattimento']
+  }
+];
+
+percorsi.push(
+  {
+    id: 'archiviazione-penale', materia: 'Penale', codice: 'cpp',
+    titolo: 'Richiesta di archiviazione', domanda: 'Ho ricevuto un avviso di richiesta di archiviazione',
+    descrizione: 'Dall’avviso alla decisione del giudice.',
+    fasi: [
+      {
+        id: 'richiesta', titolo: 'Richiesta e avviso', ruolo: 'Pubblico ministero e persona offesa',
+        guida: {
+          senso: 'Il pubblico ministero ha chiesto al giudice di chiudere il caso. Se hai ricevuto l’avviso come persona offesa, puoi capire perché il PM lo ha chiesto e verificare come consultare gli atti.',
+          domanda: 'Il caso è già chiuso?',
+          udienza: 'La richiesta deve ancora essere decisa dal giudice. Con un avvocato puoi verificare se presentare opposizione e indicare quali accertamenti mancano.',
+          esempio: 'Nella denuncia hai indicato una persona che ha visto il fatto, ma dagli atti risulta che non è stata sentita. Puoi valutare se spiegare al giudice che cosa potrebbe chiarire quella testimonianza.',
+          seguito: 'Il giudice può chiudere il caso, chiedere altre indagini o ordinare al pubblico ministero di formulare l’imputazione, cioè l’accusa formale.'
+        },
+        documento: { titolo: 'Avviso fittizio di richiesta di archiviazione', testo: 'La Procura di Esempio avvisa la persona offesa che il PM ha chiesto l’archiviazione. L’avviso indica come consultare gli atti.' },
+        percorso: 'La richiesta del PM è sottoposta al giudice. Se assisti la persona offesa, parti dalla ragione indicata nella richiesta e dalla disciplina dell’avviso.',
+        verifica: ['Hai la richiesta integrale e la prova della notifica?', 'Quale termine è applicabile e da quando decorre?', 'Quale attività investigativa ulteriore sarebbe pertinente?'],
+        atto: 'Valuta un’opposizione. Individua l’oggetto dell’investigazione suppletiva e i relativi elementi di prova.',
+        fonti: [{ art: '408', uso: 'Richiesta di archiviazione e avviso' }, { art: '410', uso: 'Opposizione alla richiesta' }],
+        prossime: [{ id: 'decisione', testo: 'Il giudice esamina la richiesta e l’eventuale opposizione' }]
+      },
+      {
+        id: 'decisione', titolo: 'Decisione del giudice', ruolo: 'Giudice per le indagini preliminari e parti interessate',
+        documento: { titolo: 'Provvedimento fittizio del giudice', testo: 'Il giudice indica un accertamento ancora da svolgere e trasmette gli atti al pubblico ministero.' },
+        percorso: 'Leggi il dispositivo. La richiesta può portare all’archiviazione oppure a un seguito diverso secondo il provvedimento.',
+        verifica: ['Che cosa dispone il giudice?', 'Quali attività sono previste nel provvedimento?', 'Serve distinguere un’opposizione alla richiesta da un rimedio contro il provvedimento?'],
+        atto: 'Annota l’esito e verifica le attività richieste dal provvedimento.',
+        fonti: [{ art: '409', uso: 'Provvedimenti del giudice sulla richiesta' }],
+        prossime: [{ esito: 'Il giudice può archiviare, disporre ulteriori indagini o ordinare la formulazione dell’imputazione secondo i presupposti applicabili.' }]
+      }
+    ]
+  },
+  {
+    id: 'rinvio-giudizio', materia: 'Penale', codice: 'cpp',
+    titolo: 'Rinvio a giudizio e udienza preliminare', domanda: 'Ho in mano un avviso di udienza preliminare',
+    descrizione: 'Dalla richiesta del PM agli esiti dell’udienza preliminare.',
+    fasi: [
+      {
+        id: 'richiesta', titolo: 'Richiesta del PM e avviso', ruolo: 'Pubblico ministero, imputato e difesa',
+        documento: { titolo: 'Avviso fittizio di udienza preliminare', testo: 'La cancelleria comunica la data dell’udienza preliminare e trasmette gli atti previsti. Nel fascicolo è presente la richiesta di rinvio a giudizio del PM.' },
+        percorso: 'La richiesta del PM sottopone il caso al giudice dell’udienza preliminare. L’avviso permette di identificare l’udienza e organizzare la difesa.',
+        verifica: ['Che cosa contesta la richiesta?', 'Quale giudice, data e luogo indica l’avviso?', 'A chi sono stati notificati gli atti?'],
+        atto: 'Acquisisci richiesta, avviso e notifiche. Prepara una nota sui fatti contestati e sulle scelte da valutare prima dell’udienza.',
+        fonti: [{ art: '416', uso: 'Presentazione della richiesta di rinvio a giudizio' }, { art: '419', uso: 'Atti introduttivi dell’udienza preliminare' }],
+        prossime: [{ id: 'udienza', testo: 'Si celebra l’udienza preliminare' }]
+      },
+      {
+        id: 'udienza', titolo: 'Udienza preliminare ed esiti', ruolo: 'Giudice dell’udienza preliminare, pubblico ministero e difesa',
+        documento: { titolo: 'Verbale fittizio di udienza preliminare', testo: 'Terminata la discussione, il giudice legge il dispositivo. La difesa deve identificare se il provvedimento chiude questa fase o dispone il giudizio.' },
+        percorso: 'Nel percorso ordinario qui illustrato, il provvedimento conclusivo identifica se si prosegue verso il giudizio. Verifica a parte eventuali richieste di rito alternativo.',
+        verifica: ['Quale provvedimento è stato adottato?', 'Se è disposto il giudizio, quali data e giudice risultano dal decreto?', 'Quali notifiche o adempimenti vanno verificati?'],
+        atto: 'Leggi il dispositivo e prepara una checklist per il seguito indicato dal giudice.',
+        fonti: [{ art: '425', uso: 'Sentenza di non luogo a procedere' }, { art: '429', uso: 'Decreto che dispone il giudizio' }],
+        prossime: [{ esito: 'Sentenza di non luogo a procedere: verifica il provvedimento e gli eventuali rimedi.' }, { esito: 'Decreto che dispone il giudizio: individua il dibattimento e gli adempimenti preparatori.' }]
+      }
+    ]
+  }
+);

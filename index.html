@@ -99,7 +99,7 @@
       </div>
 
       <!-- Barra di Navigazione a Pillole (Scroll orizzontale fluido su mobile) -->
-      <nav id="hub-navigation" aria-label="Navigazione principale" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-3 pt-0.5">
+      <nav id="hub-navigation" aria-label="Navigazione principale" class="flex items-center gap-1.5 flex-wrap pb-3 pt-0.5">
         <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-pill shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5Z"/></svg>
           Dashboard
@@ -139,34 +139,41 @@
     <!-- SEZIONE 1: DASHBOARD                                                -->
     <!-- =================================================================== -->
     <section id="tab-dashboard" class="tab-panel animate-fade hub-section" aria-labelledby="dashboard-title">
-      <header class="hub-section-header">
-        <div class="flex w-full flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-          <div class="max-w-2xl space-y-2.5">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/30">
-              <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-              Pratica Forense &amp; Esame di Stato
-            </span>
-            <h1 id="dashboard-title">
-              La tua scrivania per la Pratica Forense
-            </h1>
-            <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
-              Consulta i 4 codici, redigi atti e relate PEC, gestisci il registro udienze e calcola i termini Cartabia e penali in un unico spazio ordinato.
-            </p>
-          </div>
-          <div class="flex flex-wrap items-center gap-3 shrink-0">
-            <button type="button" onclick="switchTab('codici')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-sm transition">
-              Codici
-            </button>
-            <button type="button" onclick="switchTab('atti')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-white/10 hover:bg-white/15 text-white border border-white/15 transition">
-              Atti &amp; PEC
-            </button>
-            <button type="button" onclick="switchTab('udienze')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-white/10 hover:bg-white/15 text-amber-300 border border-amber-400/30 transition">
-              Registro Udienze
-            </button>
-          </div>
-        </div>
+      <header class="hub-section-header hub-home-header">
+        <h1 id="dashboard-title">La tua scrivania forense</h1>
       </header>
       <div class="hub-section-body">
+        <div class="hub-reference-actions" aria-label="Consultazione rapida">
+          <button type="button" class="practice-card" onclick="openFullGlossary()">Glossario giuridico</button>
+          <button type="button" class="practice-card" id="agent-home" aria-haspopup="dialog" hidden>Chiedi all’assistente</button>
+        </div>
+
+        <div class="hub-home-areas">
+          <section aria-labelledby="hub-home-pratica">
+            <h2 id="hub-home-pratica">Diritto e pratica</h2>
+            <ul>
+              <li><button type="button" onclick="switchTab('codici')">Consultare i codici</button></li>
+              <li><a href="#atlante/mappa-penale">Capire il processo penale</a></li>
+              <li><a href="#atlante/mappa-civile">Capire il processo civile</a></li>
+              <li><a href="#studio/fascicolo">Leggere un fascicolo</a></li>
+              <li><a href="#studio/redazione">Preparare un atto</a></li>
+              <li><button type="button" onclick="switchTab('atti')">Usare modelli e PEC</button></li>
+              <li><button type="button" onclick="switchTab('udienze')">Aprire il registro udienze</button></li>
+              <li><a href="#studio/scadenze">Calcolare una scadenza</a></li>
+              <li><a href="#studio/ricerca">Impostare una ricerca</a></li>
+              <li><button type="button" onclick="switchTab('roadmap')">Consultare le guide operative</button></li>
+            </ul>
+          </section>
+          <section aria-labelledby="hub-home-esame">
+            <h2 id="hub-home-esame">Esame avvocato e studio</h2>
+            <ul>
+              <li><button type="button" onclick="switchTab('ripasso')">Ripassare schemi e istituti</button></li>
+              <li><button type="button" onclick="switchTab('palestra')">Consultare le tracce e simulare la prova</button></li>
+              <li><a href="#studio/simulatore">Esercitarsi con un caso guidato</a></li>
+              <li><a href="#atlante/da-zero/1">Studiare dalle basi</a></li>
+            </ul>
+          </section>
+        </div>
       <!-- Sintesi & Remind: Glossario Forense e Termini Chiave -->
       <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
@@ -195,7 +202,7 @@
       <!-- Calcolatore Termini Esteso (2 Colonne: Civile Cartabia & Penale art. 585 c.p.p.) -->
       <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-6">
         <div class="mb-6">
-          <h2 class="font-serif text-xl font-bold text-slate-900 dark:text-white">Calcolatore Termini Esteso</h2>
+          <h2 id="calcolatore-termini" tabindex="-1" class="font-serif text-xl font-bold text-slate-900 dark:text-white">Calcolatore Termini Esteso</h2>
           <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Calcolo automatico di scadenze civili (Riforma Cartabia) e penali (art. 585 c.p.p.) con sospensione feriale e festivi italiani.</p>
         </div>
 
@@ -987,15 +994,18 @@
             </div>
           </details>
 
-          <details class="group rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 overflow-hidden">
+          <details class="pec-checklist group rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 overflow-hidden">
             <summary class="flex items-center justify-between gap-4 p-4 sm:p-5 font-semibold text-slate-900 dark:text-white cursor-pointer select-none">
-              <span>2. Come si fa una Notifica in Proprio via PEC (L. 53/1994)</span>
+              <span>Notificare un atto via PEC</span>
               <span class="text-amber-600 dark:text-amber-400 font-bold text-lg group-open:rotate-45 transition-transform">+</span>
             </summary>
             <div class="px-5 pb-5 pt-2 text-sm text-slate-600 dark:text-slate-300 border-t border-slate-200/70 dark:border-slate-800 space-y-2 leading-relaxed">
-              <p><strong>1. Verifica l'indirizzo:</strong> estrai sempre la PEC del destinatario il giorno stesso da un pubblico elenco valido (INI-PEC, ReGIndE, IPA o INAD).</p>
-              <p><strong>2. Oggetto obbligatorio:</strong> scrivi esattamente <em>"Notificazione ai sensi della legge n. 53 del 1994"</em>.</p>
-              <p><strong>3. Allegati e prova:</strong> allega atto principale, eventuale procura e Relata di notifica firmata digitalmente. Conserva le ricevute di accettazione e consegna in formato <code>.eml</code> o <code>.msg</code> per depositarle nel fascicolo telematico.</p>
+              <p class="pec-reference">Notifica in proprio · L. 53/1994</p>
+              <ol class="pec-steps">
+                <li><div><strong>Verifica l’indirizzo</strong><p>Estrai la PEC del destinatario il giorno stesso da un pubblico elenco valido per la notifica, come INI-PEC, ReGIndE, IPA o INAD.</p></div></li>
+                <li><div><strong>Scrivi l’oggetto</strong><p>Usa questa formula:</p><code>Notificazione ai sensi della legge n. 53 del 1994</code></div></li>
+                <li><div><strong>Allega gli atti e conserva le ricevute</strong><p>Allega l’atto principale, l’eventuale procura e la relata di notifica firmata digitalmente. Conserva le ricevute di accettazione e consegna in formato <code>.eml</code> o <code>.msg</code> per il fascicolo telematico.</p></div></li>
+              </ol>
             </div>
           </details>
 

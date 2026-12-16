@@ -1,4 +1,4 @@
-import { codici } from './percorsi-dati.js';
+import { codici, percorsi } from './percorsi-dati.js';
 import { actExamples, documents, guides, sources, stations } from './scrivania-dati.js';
 
 const navigation = document.getElementById('hub-navigation');
@@ -19,16 +19,18 @@ const iconPaths = {
   court: 'M2 9l10-6 10 6zM5 10v8m5-8v8m4-8v8m5-8v8M2 21h20'
 };
 
-const destinations = [
-  ['Parti da zero', '#atlante/da-zero/1'],
-  ['Processo civile', '#studio/scheda/ordinario'],
-  ['Processo penale', '#studio/processi/penale'],
-  ['Enciclopedia degli atti', '#studio/redazione'],
-  ['Non so da dove iniziare', '#studio/orientamento'],
-  ['Lettura dei fascicoli', '#studio/fascicolo'],
-  ['Ricerca giuridica', '#studio/ricerca'],
-  ['Scadenze', '#studio/scadenze'],
-  ['Casi guidati', '#studio/simulatore']
+const menuGroups = [
+  ['Procedimenti', 'procedimenti', [
+    'scrivania', ['Processo penale', '#atlante/mappa-penale'],
+    ['Processo civile', '#atlante/mappa-civile'], ['Atlante', '#atlante'],
+    ['Non so da dove iniziare', '#studio/orientamento'], ['Lettura dei fascicoli', '#studio/fascicolo']
+  ]],
+  ['Strumenti', 'strumenti', [
+    'codici', 'atti', 'udienze', 'roadmap',
+    ['Enciclopedia degli atti', '#studio/redazione'], ['Ricerca giuridica', '#studio/ricerca'],
+    ['Scadenze', '#studio/scadenze']
+  ]],
+  ['Esame', 'esame', ['ripasso', 'palestra', ['Parti da zero', '#atlante/da-zero/1'], ['Casi guidati', '#studio/simulatore']]]
 ];
 
 const relatedGuides = {
@@ -50,14 +52,54 @@ const icon = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
 const list = items => `<ul class="hub-list">${items.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`;
 
 function addDestinations() {
-  for (const [label, href] of destinations) {
-    const item = document.createElement('a');
-    item.href = href;
-    item.dataset.studioNav = '';
-    item.textContent = label;
-    item.className = 'nav-pill shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition';
-    navigation.append(item);
+  const home = navigation.querySelector('[data-tab="dashboard"]');
+  home.textContent = 'Home';
+  const glossary = navigation.querySelector('[data-tab="glossario"]');
+  if (glossary) home.after(glossary);
+  for (const [label, id, destinations] of menuGroups) {
+    const group = document.createElement('details');
+    group.className = 'hub-nav-group';
+    group.name = 'hub-nav';
+    const summary = document.createElement('summary');
+    summary.textContent = label;
+    const entries = document.createElement('div');
+    entries.id = 'hub-nav-' + id;
+    entries.className = 'hub-nav-entries';
+    for (const destination of destinations) {
+      if (typeof destination === 'string') {
+        const tab = navigation.querySelector(`[data-tab="${destination}"]`);
+        if (tab) entries.append(tab);
+        continue;
+      }
+      const [text, href] = destination;
+      const item = document.createElement('a');
+      item.href = href;
+      item.dataset.studioNav = '';
+      item.textContent = text;
+      item.className = 'nav-pill rounded-xl px-4 py-2 text-sm font-medium';
+      entries.append(item);
+    }
+    group.append(summary, entries);
+    navigation.append(group);
   }
+
+  navigation.addEventListener('click', event => {
+    const item = event.target.closest('.hub-nav-entries :is(a,button)');
+    if (!item) return;
+    const group = item.closest('details');
+    group.open = false;
+    group.querySelector('summary').focus();
+  });
+  document.addEventListener('click', event => {
+    if (!navigation.contains(event.target)) navigation.querySelector('.hub-nav-group[open]')?.removeAttribute('open');
+  });
+  navigation.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    const group = navigation.querySelector('.hub-nav-group[open]');
+    if (!group) return;
+    group.open = false;
+    group.querySelector('summary').focus();
+  });
   updateNavigation();
 }
 
@@ -115,25 +157,30 @@ function render(title, content, description = '') {
 
 function renderGuide(guide) {
   const related = guides.filter(item => relatedGuides[guide.id]?.includes(item.id));
-  render(guide.title, `<div class="hub-guide-grid">
-    <div>
-      <section class="atlas-panel"><h2>In che fase sei</h2><p><strong>${guide.phase}</strong></p><p>${guide.context}</p></section>
-      <section class="atlas-panel"><h2>Cosa controllare</h2>${list(guide.checks)}</section>
-      <section class="atlas-panel"><h2>Quale attività valutare</h2><p>${guide.action}</p></section>
-      <section class="atlas-panel"><h2>Esempio fittizio</h2><p>${guide.example}</p><h3>Informazioni ancora mancanti</h3><p>${guide.missing}</p></section>
-    </div>
-    <aside class="atlas-panel hub-related" aria-label="Riferimenti e percorsi collegati">
-      <h2>Norme da consultare</h2>${references(guide)}
+  render(guide.title, `<article class="hub-reading">
+    <section class="hub-reading-intro">
+      <h2>${guide.phase}</h2><p>${guide.context}</p>
+      ${guide.route ? link(guide.route, 'Leggi la fase nell’Atlante') : ''}
       ${personalStorageKey ? '<button class="atlas-link" type="button" data-favorite></button>' : ''}
-      <p class="atlas-muted">Scheda didattica da verificare. Controlla testo vigente, eccezioni e disciplina transitoria.</p>
-      ${guide.route ? link(guide.route, 'Apri la mappa del procedimento') : ''}
+    </section>
+    <section><h2>Da dove cominciare</h2>
+      <ol class="hub-reading-checks">${guide.checks.map(check => `<li>${escapeHtml(check)}</li>`).join('')}</ol>
+      <h3>Quale attività valutare</h3><p>${guide.action}</p>
+    </section>
+    <details><summary>Esempio e informazioni mancanti</summary>
+      <p>${guide.example}</p><h3>Che cosa manca</h3><p>${guide.missing}</p>
+    </details>
+    <details><summary>Norme da consultare</summary>${references(guide)}
+      <p class="atlas-muted">Verifica il testo vigente, le eccezioni e la disciplina transitoria.</p>
+    </details>
+    <section><h2>Strumenti per questo caso</h2><div class="atlas-links">
       ${link('#studio/redazione/' + guide.id, 'Imposta la bozza')}
       ${link('#studio/fascicolo/' + guide.id, 'Leggi il fascicolo')}
       ${link('#studio/ricerca/' + guide.id, 'Imposta la ricerca')}
       ${link('#studio/simulatore/' + guide.id, 'Esercitati sul caso')}
-      ${related.length ? `<h3>Situazioni collegate</h3>${related.map(item => link(pathTo(item.id), item.title)).join('')}` : ''}
-    </aside>
-  </div>`, guide.area);
+    </div></section>
+    ${related.length ? `<section><h2>Situazioni collegate</h2><div class="atlas-links">${related.map(item => link(pathTo(item.id), item.title)).join('')}</div></section>` : ''}
+  </article>`, guide.area);
   if (personalStorageKey) {
     const favorite = panel.querySelector('[data-favorite]');
     const updateFavorite = () => {
@@ -226,9 +273,13 @@ function downloadDraft(title, value) {
 
 function renderDraft(guide) {
   if (!guide) {
-    render('Enciclopedia degli atti', `<div class="atlas-panel"><h2>Quale incarico hai ricevuto?</h2>
-      <p>Chiedi nome dell’atto, parte assistita, obiettivo e data di consegna. Scegli un incarico per aprire la scheda di preparazione.</p>
-      ${guideLinks(guides.filter(item => item.id !== 'penale-udienza'), 'redazione')}
+    render('Enciclopedia degli atti', `<div class="hub-reading">
+      <p>Individua il tuo incarico. Prima di iniziare, chiarisci chi assisti, l’obiettivo e la data di consegna.</p>
+      ${[...new Set(guides.map(item => item.area))].map(area => `<section class="hub-act-index">
+        <h2>${escapeHtml(area)}</h2>
+        <ul>${guides.filter(item => item.area === area && item.id !== 'penale-udienza').map(item =>
+          `<li><a href="#studio/redazione/${item.id}"><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.phase)}</small></a></li>`).join('')}</ul>
+      </section>`).join('')}
       <button class="atlas-link" type="button" data-open-tab="atti">Apri i modelli e gli strumenti PEC esistenti</button></div>`);
     return;
   }
@@ -318,12 +369,19 @@ function renderLearning() {
 
 function updateNavigation() {
   const current = location.hash;
+  const [page, slug] = current.slice(1).split('/');
+  const percorso = page === 'atlante' ? percorsi.find(item => item.id === slug) : null;
+  const atlasDestination = percorso ? (percorso.codice === 'cpp' ? '#atlante/mappa-penale' : '#atlante/mappa-civile') : '';
   navigation.querySelectorAll('[data-studio-nav]').forEach(item => {
-    const active = current === item.hash || current.startsWith(item.hash + '/') ||
+    const active = current === item.hash || (item.hash !== '#atlante' && current.startsWith(item.hash + '/')) ||
+      item.hash === atlasDestination ||
       (item.hash === '#atlante/da-zero/1' && current.startsWith('#atlante/da-zero/'));
     item.classList.toggle('studio-nav-current', active);
     if (active) item.setAttribute('aria-current', 'page');
     else item.removeAttribute('aria-current');
+  });
+  navigation.querySelectorAll('.hub-nav-group').forEach(group => {
+    group.classList.toggle('hub-nav-current', Boolean(group.querySelector('[aria-current="page"]')));
   });
 }
 
@@ -341,8 +399,10 @@ function route(focus = true) {
   else if (slug === 'fascicolo') renderFascicolo(guide);
   else if (slug === 'ricerca') renderResearch(guide);
   else if (slug === 'simulatore') renderSimulator(guide);
-  else if (slug === 'processi') render('Capire un processo', `${guideLinks(item === 'penale' ? guides.filter(g => g.area === 'Penale') : guides)}
-    <div class="atlas-links">${link('#atlante', 'Apri le mappe interattive')}</div>`);
+  else if (slug === 'processi') render('Capire un processo', `<div class="atlas-links">
+    ${link('#atlante/mappa-penale', 'Mappa del processo penale')}
+    ${link('#atlante/mappa-civile', 'Mappa del processo civile')}
+  </div>`);
   else if (slug === 'udienza') render('Preparare un’udienza', `<div class="atlas-panel"><h2>Da quale documento parti?</h2>
     ${guideLinks(guides.filter(g => g.id === 'penale-udienza' || g.id === 'ordinario'))}
     <button class="atlas-link" type="button" data-open-tab="udienze">Apri registro e prontuario</button></div>`);

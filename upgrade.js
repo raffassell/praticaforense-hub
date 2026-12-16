@@ -339,32 +339,29 @@
     if (!iterCard || iterCard.dataset.enhanced) return;
     iterCard.dataset.enhanced = '1';
 
-    const badges = [
-      { label: 'BASI', cls: 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-200' },
-      { label: 'CIVILE', cls: 'bg-blue-100 text-blue-800 dark:bg-blue-500/20 dark:text-blue-300' },
-      { label: 'PENALE', cls: 'bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300' },
-      { label: 'ESECUZIONE', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300' },
-      { label: 'ATTI', cls: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-500/20 dark:text-indigo-300' },
-      { label: 'REDAZIONE', cls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300' },
-      { label: 'ESEMPI', cls: 'bg-purple-100 text-purple-800 dark:bg-purple-500/20 dark:text-purple-300' }
-    ];
-
-    iterCard.querySelectorAll('details').forEach((det, idx) => {
-      det.classList.add('shadow-sm');
-      const summarySpan = det.querySelector('summary > span:first-child');
-      if (summarySpan && badges[idx]) {
-        const b = badges[idx];
-        summarySpan.innerHTML = `<span class="inline-block mr-2.5 px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wider align-middle ${b.cls}">${b.label}</span>${summarySpan.textContent}`;
-      }
-      const body = det.querySelector(':scope > div');
-      if (body && (idx === 1 || idx === 2 || idx === 3)) {
-        body.classList.remove('space-y-2.5', 'space-y-3');
-        body.classList.add('space-y-3', 'pt-4');
-        body.querySelectorAll(':scope > p').forEach(p => {
-          p.className = 'p-3.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 border-l-4 border-l-amber-500/80 leading-relaxed';
-        });
-      }
+    iterCard.classList.add('manual-guide');
+    const index = document.createElement('nav');
+    index.className = 'manual-index';
+    index.setAttribute('aria-label', 'Argomenti del manuale');
+    const labels = ['Basi del processo', 'Civile', 'Penale', 'Esecuzione', 'Atti', 'Redazione', 'Esempi'];
+    iterCard.querySelectorAll(':scope > div > details').forEach((section, position) => {
+      const summary = section.querySelector('summary');
+      if (!summary) return;
+      const title = summary.firstElementChild;
+      title.textContent = title.textContent.replace(/^[A-G]\.\s*/, '');
+      summary.lastElementChild.setAttribute('aria-hidden', 'true');
+      section.open = false;
+      const jump = document.createElement('button');
+      jump.type = 'button';
+      jump.textContent = labels[position] || title.textContent;
+      jump.addEventListener('click', () => {
+        section.open = true;
+        summary.focus({ preventScroll: true });
+        summary.scrollIntoView({ block: 'start' });
+      });
+      index.append(jump);
     });
+    iterH2.parentElement.parentElement.after(index);
 
     const termsH3 = Array.from(iterCard.querySelectorAll('h3'))
       .find(h => h.textContent.includes('Termini Perentori'));
