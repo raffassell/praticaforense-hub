@@ -209,6 +209,20 @@ body {
 .ripasso-table th:first-child { background: #f3ead8 !important; }
 .dark .ripasso-table th:first-child { background: #1d2a42 !important; }
 
+/* Definizioni, soluzioni e testi esplicativi in blu Ratio; i titoli restano invariati. */
+.hub-section-body :is(p, li, dd, td, blockquote, figcaption) {
+  color: #2b3f68 !important;
+}
+.hub-section-body :is(p, li, dd, td, blockquote) strong {
+  color: #17243a !important;
+}
+.dark .hub-section-body :is(p, li, dd, td, blockquote, figcaption) {
+  color: #b9cdf2 !important;
+}
+.dark .hub-section-body :is(p, li, dd, td, blockquote) strong {
+  color: #e4edff !important;
+}
+
 /* Form e controlli coerenti con il workspace */
 .hub-section :is(input, select, textarea) {
   border-color: var(--ratio-line) !important;
