@@ -391,7 +391,40 @@ body {
 #hub-main [class*="text-neutral-"],
 #hub-main [class*="text-zinc-"],
 #hub-main [class*="text-stone-"],
+#hub-main [class*="text-amber-"],
+#hub-main [class*="text-orange-"],
+#hub-main [class*="text-yellow-"],
 #hub-main [class*="text-black"] { color: #2b3f68 !important; }
+#hub-main :is(div, article, section, details, aside)[class*="bg-white"] {
+  background: var(--ratio-paper) !important;
+}
+/* Badge, etichette e link legacy: le regole sopra coprono solo i blocchi. */
+#hub-main :is(span, a, p, label)[class*="bg-amber-50"],
+#hub-main :is(span, a, p, label)[class*="bg-amber-100"],
+#hub-main :is(span, a, p, label)[class*="bg-amber-200"],
+#hub-main :is(span, a, p, label)[class*="bg-yellow-50"],
+#hub-main :is(span, a, p, label)[class*="bg-yellow-100"],
+#hub-main :is(span, a, p, label)[class*="bg-orange-50"],
+#hub-main :is(span, a, p, label)[class*="bg-orange-100"] {
+  background: var(--ratio-blue-wash) !important;
+  color: var(--ratio-ink) !important;
+}
+#hub-main span[class*="bg-amber-400"],
+#hub-main span[class*="bg-amber-500"],
+#hub-main span[class*="bg-amber-600"] { background: var(--ratio-blue) !important; }
+#hub-main a[class*="bg-slate-900"],
+#hub-main a[class*="bg-slate-800"] {
+  background: var(--ratio-ink) !important;
+  color: #fffaf0 !important;
+}
+#hub-main a[class*="bg-slate-50"],
+#hub-main a[class*="bg-slate-100"],
+#hub-main a[class*="bg-slate-200"],
+#hub-main span[class*="bg-slate-100"],
+#hub-main span[class*="bg-slate-200"] {
+  background: var(--ratio-blue-wash) !important;
+  color: var(--ratio-ink) !important;
+}
 #hub-main :is(h1, h2, h3, h4, h5, h6, summary, strong) { color: var(--ratio-ink) !important; }
 #hub-main :is(p, li, dd, td, blockquote, figcaption, label) { line-height: 1.65; }
 #hub-main p { max-width: 76ch; }
@@ -434,7 +467,19 @@ body {
 }
 .dark #hub-main [class*="text-slate-"],
 .dark #hub-main [class*="text-gray-"],
+.dark #hub-main [class*="text-amber-"],
+.dark #hub-main [class*="text-orange-"],
+.dark #hub-main [class*="text-yellow-"],
 .dark #hub-main [class*="text-stone-"] { color: #b9cdf2 !important; }
+.dark #hub-main button[class*="bg-slate-"],
+.dark #hub-main button[class*="bg-amber-"],
+.dark #hub-main button[class*="bg-orange-"],
+.dark #hub-main a[class*=" bg-slate-800"],
+.dark #hub-main a[class*=" bg-slate-900"] {
+  background: #2f66b3 !important;
+  border-color: #2f66b3 !important;
+  color: #fffaf0 !important;
+}
 .dark #hub-main :is(h1, h2, h3, h4, h5, h6, summary, strong) { color: #fff8e9 !important; }
 .dark #hub-main td { background: #172238 !important; }
 .dark #hub-main tr:nth-child(even) td { background: #1d2d4d !important; }
