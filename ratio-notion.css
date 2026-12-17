@@ -306,9 +306,16 @@ body {
 @media (max-width: 1023px) {
   #hub-toolbar > div { padding-inline: 1rem !important; }
   #hub-navigation {
-    flex-wrap: nowrap !important;
-    overflow-x: auto;
+    flex-wrap: wrap !important;
+    overflow: visible;
     padding-bottom: .8rem !important;
+  }
+  .hub-nav-group { position: static; }
+  .hub-nav-entries {
+    inset-inline: 0;
+    width: auto !important;
+    max-width: none;
+    z-index: 50;
   }
   #hub-main { padding: 1rem 1rem 3rem !important; }
   .hub-section-header { align-items: flex-start; flex-direction: column; }
