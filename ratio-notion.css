@@ -1,0 +1,317 @@
+/* PraticaForense Hub — organizzazione tipo Notion, stile editoriale Ratio. */
+:root {
+  --ratio-cream: #f7f0e2;
+  --ratio-paper: #fffaf0;
+  --ratio-ink: #17243a;
+  --ratio-muted: #6f6250;
+  --ratio-line: #e3d5ba;
+  --ratio-gold: #a17c38;
+  --ratio-blue: #2f66b3;
+  --ratio-blue-wash: #e9eefb;
+  --hub-chrome: var(--ratio-paper);
+  --hub-line: var(--ratio-line);
+  --hub-ink: var(--ratio-ink);
+  --hub-soft: var(--ratio-muted);
+  --hub-tint: #efe3cb;
+}
+.dark {
+  --ratio-cream: #101827;
+  --ratio-paper: #172238;
+  --ratio-ink: #f7f0e2;
+  --ratio-muted: #c9bda6;
+  --ratio-line: #35435c;
+  --ratio-gold: #d7ad5f;
+  --ratio-blue: #8db4ec;
+  --ratio-blue-wash: #1d2d4d;
+  --hub-chrome: var(--ratio-paper);
+  --hub-line: var(--ratio-line);
+  --hub-ink: var(--ratio-ink);
+  --hub-soft: var(--ratio-muted);
+  --hub-tint: #22304a;
+}
+
+html { background: var(--ratio-cream); }
+body {
+  background: var(--ratio-cream) !important;
+  color: var(--ratio-ink) !important;
+}
+::selection { background: #ead9ae; color: #17243a; }
+
+/* Barra superiore / sidebar */
+#hub-toolbar {
+  background: color-mix(in srgb, var(--ratio-paper) 94%, transparent) !important;
+  border-color: var(--ratio-line) !important;
+  box-shadow: none !important;
+}
+#hub-toolbar > div { max-width: none; }
+#hub-toolbar .font-serif { letter-spacing: .01em; }
+#hub-toolbar button { border-radius: .65rem; }
+#hub-navigation { scrollbar-width: none; }
+#hub-navigation::-webkit-scrollbar { display: none; }
+#hub-navigation .nav-pill,
+#hub-navigation summary {
+  border-radius: .6rem !important;
+  color: var(--ratio-muted) !important;
+  box-shadow: none !important;
+}
+#hub-navigation .nav-pill:hover,
+#hub-navigation summary:hover { background: var(--hub-tint) !important; color: var(--ratio-ink) !important; }
+#hub-navigation .nav-pill[aria-current="page"],
+#hub-navigation .studio-nav-current,
+#hub-navigation .hub-nav-current summary {
+  background: #eadfc8 !important;
+  color: var(--ratio-ink) !important;
+  font-weight: 700 !important;
+}
+.dark #hub-navigation .nav-pill[aria-current="page"],
+.dark #hub-navigation .studio-nav-current,
+.dark #hub-navigation .hub-nav-current summary { background: #2a3a58 !important; color: #fff8e9 !important; }
+.hub-nav-entries {
+  background: var(--ratio-paper) !important;
+  border-color: var(--ratio-line) !important;
+  box-shadow: 0 1rem 2.5rem rgb(23 36 58 / .14) !important;
+}
+
+/* Pagina principale tipo documento Notion */
+#hub-main { width: 100%; max-width: 92rem; }
+.hub-section {
+  --paper: var(--ratio-paper);
+  --line: var(--ratio-line);
+  --ink: var(--ratio-ink);
+  --muted: var(--ratio-muted);
+  --wash: #f3ead8;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--ratio-ink);
+}
+.dark .hub-section { --wash: #1d2a42; }
+.hub-section-header {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: clamp(1.4rem, 4vw, 3.2rem) clamp(.2rem, 2vw, 1rem) 1.35rem !important;
+  border-bottom: 1px solid var(--ratio-line);
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--ratio-ink) !important;
+}
+.hub-section-header::before {
+  content: "RATIO · PRATICA FORENSE";
+  position: absolute;
+  inset-block-start: clamp(.35rem, 1.5vw, .8rem);
+  inset-inline-start: clamp(.2rem, 2vw, 1rem);
+  color: var(--ratio-gold);
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .18em;
+}
+.hub-section-header :is(h1, h2) {
+  max-width: 18ch;
+  color: var(--ratio-ink);
+  font-size: clamp(2.15rem, 5vw, 4rem);
+  line-height: 1.04;
+  letter-spacing: -.025em;
+}
+.hub-section-header p { color: var(--ratio-muted) !important; }
+.hub-section-header::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: clamp(.2rem, 2vw, 1rem);
+  inset-block-end: -1px;
+  width: 3.8rem;
+  height: 3px;
+  background: var(--ratio-gold);
+}
+.hub-section-body { padding: clamp(1.1rem, 3vw, 2rem) clamp(.2rem, 2vw, 1rem) 3rem !important; }
+.hub-welcome { background: transparent !important; color: var(--ratio-ink) !important; }
+.hub-welcome p { color: var(--ratio-muted) !important; }
+#hub-search input {
+  background: var(--ratio-paper) !important;
+  border-color: var(--ratio-line) !important;
+  border-radius: .8rem !important;
+  padding: .85rem 1rem !important;
+}
+#hub-search button {
+  background: var(--ratio-ink) !important;
+  color: var(--ratio-cream) !important;
+  border-radius: .8rem !important;
+  padding-inline: 1.2rem !important;
+}
+
+/* Blocchi e card */
+.hub-section-body > div.rounded-2xl,
+#massime > div,
+.hub-home-areas section,
+.hub-actions a,
+.hub-guide-links a,
+.practice-card,
+.atlas-panel,
+.ripasso-card {
+  background: var(--ratio-paper) !important;
+  border: 1px solid var(--ratio-line) !important;
+  border-radius: 1rem !important;
+  box-shadow: 0 .35rem 1.4rem rgb(80 61 28 / .05) !important;
+}
+.hub-home-areas { gap: 1rem; }
+.hub-home-areas h2 {
+  border-color: var(--ratio-line) !important;
+  color: var(--ratio-gold) !important;
+  font-size: .78rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.hub-home-areas li + li { border-color: var(--ratio-line) !important; }
+.hub-home-areas :is(a, button) { border-radius: .55rem; padding: .78rem .65rem; }
+.hub-home-areas :is(a, button):hover,
+.hub-actions a:hover,
+.hub-guide-links a:hover,
+.practice-card:hover { background: var(--hub-tint) !important; border-color: #c8ad72 !important; }
+.hub-reference-actions button { min-height: 4.2rem; font-size: 1rem; }
+
+/* Schede Ratio: risposta in breve e parole chiave */
+#home-glossary-detail,
+#code-article-preview-box,
+.ripasso-notes > div,
+.hub-reading-intro {
+  background: var(--ratio-blue-wash) !important;
+  border: 1px solid color-mix(in srgb, var(--ratio-blue) 28%, transparent) !important;
+  border-left: 1px solid color-mix(in srgb, var(--ratio-blue) 28%, transparent) !important;
+  border-radius: 1rem !important;
+}
+#home-glossary-chips button,
+#salvavita-filters button,
+#massime-filters button,
+#template-filters button,
+.ripasso-chip {
+  border: 1.5px solid var(--ratio-blue) !important;
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--ratio-blue-wash) 55%, white) !important;
+  color: var(--ratio-blue) !important;
+  font-weight: 700 !important;
+}
+.dark #home-glossary-chips button,
+.dark #salvavita-filters button,
+.dark #massime-filters button,
+.dark #template-filters button,
+.dark .ripasso-chip { background: var(--ratio-blue-wash) !important; }
+.ripasso-buttons button { border-radius: 999px !important; }
+.hub-section-header button[aria-pressed="true"],
+#ripasso-viste button[aria-pressed="true"] {
+  background: var(--ratio-blue) !important;
+  border-color: var(--ratio-blue) !important;
+  color: white !important;
+}
+#ripasso-contenuto h3 { max-width: 24ch; line-height: 1.12; }
+.ripasso-table { border-color: var(--ratio-line) !important; border-radius: 1rem !important; }
+.ripasso-table th:first-child { background: #f3ead8 !important; }
+.dark .ripasso-table th:first-child { background: #1d2a42 !important; }
+
+/* Form e controlli coerenti con il workspace */
+.hub-section :is(input, select, textarea) {
+  border-color: var(--ratio-line) !important;
+  border-radius: .75rem !important;
+}
+.hub-section :is(input, select, textarea):focus {
+  border-color: var(--ratio-blue) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ratio-blue) 18%, transparent) !important;
+  outline: none !important;
+}
+.hub-section :focus-visible { outline: 2px solid var(--ratio-blue) !important; outline-offset: 3px; }
+
+/* Desktop: vera sidebar Notion */
+@media (min-width: 1024px) {
+  body { display: grid; grid-template-columns: 17.5rem minmax(0, 1fr); align-items: start; }
+  #hub-toolbar {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    overflow-y: auto;
+    border-right: 1px solid var(--ratio-line);
+    border-bottom: 0 !important;
+    background: #fbf6ea !important;
+  }
+  .dark #hub-toolbar { background: #141f33 !important; }
+  #hub-toolbar > div {
+    min-height: 100%;
+    padding: 1.15rem .85rem 1rem !important;
+    display: flex;
+    flex-direction: column;
+  }
+  #hub-toolbar > div > div:first-child {
+    align-items: flex-start !important;
+    flex-direction: column;
+    gap: 1rem !important;
+    padding: .25rem .35rem 1rem !important;
+  }
+  #hub-toolbar > div > div:first-child > button:first-child { width: 100%; }
+  #hub-toolbar > div > div:first-child > div:last-child { width: 100%; flex-wrap: wrap; }
+  #hub-toolbar > div > div:first-child > div:last-child button { flex: 1; justify-content: center; }
+  #hub-navigation {
+    display: flex !important;
+    flex-direction: column;
+    align-items: stretch !important;
+    flex-wrap: nowrap !important;
+    gap: .18rem !important;
+    padding: .65rem 0 1rem !important;
+    border-top: 1px solid var(--ratio-line);
+  }
+  #hub-navigation::before {
+    content: "WORKSPACE";
+    padding: .35rem .7rem .45rem;
+    color: var(--ratio-gold);
+    font-size: .66rem;
+    font-weight: 800;
+    letter-spacing: .16em;
+  }
+  #hub-navigation .nav-pill,
+  #hub-navigation summary {
+    width: 100%;
+    justify-content: flex-start !important;
+    padding: .58rem .7rem !important;
+    font-size: .9rem !important;
+  }
+  .hub-nav-group { width: 100%; }
+  .hub-nav-group summary {
+    margin-top: .75rem;
+    color: var(--ratio-gold) !important;
+    font-size: .68rem !important;
+    font-weight: 800 !important;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+  .hub-nav-group summary::after { display: none; }
+  .hub-nav-entries {
+    position: static !important;
+    display: grid !important;
+    width: auto !important;
+    min-width: 0 !important;
+    padding: .1rem 0 .25rem .55rem !important;
+    border: 0 !important;
+    border-left: 1px solid var(--ratio-line) !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  #hub-main {
+    min-width: 0;
+    padding: clamp(1.5rem, 4vw, 3.5rem) clamp(2rem, 5vw, 5rem) 4rem !important;
+  }
+  .hub-section { max-width: 76rem; margin-inline: auto; }
+}
+
+/* Mobile: testata compatta e navigazione scorrevole */
+@media (max-width: 1023px) {
+  #hub-toolbar > div { padding-inline: 1rem !important; }
+  #hub-navigation {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    padding-bottom: .8rem !important;
+  }
+  #hub-main { padding: 1rem 1rem 3rem !important; }
+  .hub-section-header { align-items: flex-start; flex-direction: column; }
+  .hub-section-header :is(h1, h2) { font-size: clamp(2rem, 11vw, 3rem); }
+  .hub-nav-entries { max-width: calc(100vw - 2rem); }
+}
