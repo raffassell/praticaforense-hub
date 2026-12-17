@@ -223,6 +223,33 @@ body {
   color: #e4edff !important;
 }
 
+/* Schede interne azzurre e elenchi separati, come la “Risposta in breve” Ratio. */
+.hub-section-body details > div {
+  background: var(--ratio-blue-wash) !important;
+  border-color: color-mix(in srgb, var(--ratio-blue) 24%, transparent) !important;
+}
+.hub-section-body details > div > :is(p, .ratio-enumerated),
+.hub-section-body :is(ul, ol) > li:not(:has(> a, > button)),
+.hub-section-body label:has(> input[type="radio"], > input[type="checkbox"]) {
+  background: color-mix(in srgb, var(--ratio-blue-wash) 62%, white) !important;
+  border: 1px solid color-mix(in srgb, var(--ratio-blue) 24%, transparent) !important;
+  border-radius: .9rem !important;
+  padding: .85rem 1rem !important;
+}
+.dark .hub-section-body details > div > :is(p, .ratio-enumerated),
+.dark .hub-section-body :is(ul, ol) > li:not(:has(> a, > button)),
+.dark .hub-section-body label:has(> input[type="radio"], > input[type="checkbox"]) {
+  background: #22365c !important;
+}
+.hub-section-body :is(ul, ol) {
+  display: grid;
+  gap: .65rem;
+  padding-left: 1.35rem;
+}
+.hub-section-body li::marker { color: var(--ratio-blue); font-weight: 800; }
+.ratio-enumerated-lead { margin-bottom: .65rem; }
+.ratio-enumerated ol { margin: 0; }
+
 /* Form e controlli coerenti con il workspace */
 .hub-section :is(input, select, textarea) {
   border-color: var(--ratio-line) !important;
