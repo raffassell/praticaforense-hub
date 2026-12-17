@@ -363,3 +363,100 @@ body {
   .hub-section-header :is(h1, h2) { font-size: clamp(2rem, 11vw, 3rem); }
   .hub-nav-entries { max-width: calc(100vw - 2rem); }
 }
+
+/* Pulizia completa: elimina superfici beige/grigie e testo nero dei componenti legacy. */
+:root {
+  --ratio-muted: #5d6f8f;
+  --ratio-line: #d8deeb;
+  --hub-soft: var(--ratio-muted);
+  --hub-tint: #eef2fb;
+}
+.hub-section { --wash: var(--ratio-blue-wash); }
+#hub-main :is(div, article, section, details, aside, li, td, th)[class*="bg-amber-"],
+#hub-main :is(div, article, section, details, aside, li, td, th)[class*="bg-yellow-"],
+#hub-main :is(div, article, section, details, aside, li, td, th)[class*="bg-orange-"],
+#hub-main :is(div, article, section, details, aside, li, td, th)[class*="bg-stone-"],
+#hub-main :is(div, article, section, details, aside, li, td, th)[class*="bg-slate-"],
+#hub-main :is(div, article, section, details, aside, li, td, th)[class*="bg-gray-"],
+#hub-main :is(div, article, section, details, aside, li, td, th)[class*="bg-neutral-"],
+#hub-main :is(div, article, section, details, aside, li, td, th)[class*="bg-zinc-"] {
+  background: var(--ratio-paper) !important;
+}
+#hub-main details :is(div, article, section, aside, li, td)[class*="bg-"],
+#hub-main :is(.practice-card, .atlas-panel, .ripasso-card) :is(div, article, section, aside, li, td)[class*="bg-"] {
+  background: var(--ratio-blue-wash) !important;
+}
+#hub-main [class*="text-slate-"],
+#hub-main [class*="text-gray-"],
+#hub-main [class*="text-neutral-"],
+#hub-main [class*="text-zinc-"],
+#hub-main [class*="text-stone-"],
+#hub-main [class*="text-black"] { color: #2b3f68 !important; }
+#hub-main :is(h1, h2, h3, h4, h5, h6, summary, strong) { color: var(--ratio-ink) !important; }
+#hub-main :is(p, li, dd, td, blockquote, figcaption, label) { line-height: 1.65; }
+#hub-main p { max-width: 76ch; }
+#hub-main [class*="border-slate-"],
+#hub-main [class*="border-gray-"],
+#hub-main [class*="border-amber-"],
+#hub-main [class*="border-stone-"] { border-color: var(--ratio-line) !important; }
+#hub-main :is(details, article, .practice-card, .atlas-panel, .ripasso-card) {
+  border: 1px solid var(--ratio-line) !important;
+  border-radius: 1rem !important;
+  box-shadow: 0 .35rem 1.4rem rgb(23 36 58 / .05) !important;
+}
+#hub-main details > summary {
+  background: var(--ratio-paper) !important;
+  border-radius: 1rem 1rem 0 0;
+}
+#hub-main details:not([open]) > summary { border-radius: 1rem; }
+#hub-main blockquote,
+#hub-main [class*="bg-amber-50"],
+#hub-main [class*="bg-yellow-50"] {
+  background: var(--ratio-blue-wash) !important;
+  border-left: 4px solid var(--ratio-gold) !important;
+  color: #2b3f68 !important;
+}
+#hub-main table { border-collapse: separate; border-spacing: 0; overflow: hidden; }
+#hub-main th { background: var(--ratio-blue-wash) !important; color: var(--ratio-ink) !important; }
+#hub-main td { background: var(--ratio-paper) !important; }
+#hub-main tr:nth-child(even) td { background: #f4f7fd !important; }
+#hub-main :is(code, pre) { background: var(--ratio-blue-wash) !important; color: #244a7d !important; }
+#hub-main button[class*="bg-slate-"],
+#hub-main button[class*="bg-amber-"],
+#hub-main button[class*="bg-orange-"] {
+  background: var(--ratio-ink) !important;
+  border-color: var(--ratio-ink) !important;
+  color: #fffaf0 !important;
+}
+#hub-main :is(input, select, textarea) {
+  background: #fffdf8 !important;
+  color: var(--ratio-ink) !important;
+}
+.dark #hub-main [class*="text-slate-"],
+.dark #hub-main [class*="text-gray-"],
+.dark #hub-main [class*="text-stone-"] { color: #b9cdf2 !important; }
+.dark #hub-main :is(h1, h2, h3, h4, h5, h6, summary, strong) { color: #fff8e9 !important; }
+.dark #hub-main td { background: #172238 !important; }
+.dark #hub-main tr:nth-child(even) td { background: #1d2d4d !important; }
+.dark #hub-main :is(input, select, textarea) { background: #101827 !important; color: #fff8e9 !important; }
+
+@media (max-width: 1023px) {
+  #hub-toolbar > div > div:first-child { gap: .65rem !important; padding-block: .65rem !important; }
+  #hub-toolbar > div > div:first-child > div:last-child {
+    max-width: 58vw;
+    overflow-x: auto;
+    flex-wrap: nowrap !important;
+    scrollbar-width: none;
+  }
+  #hub-toolbar > div > div:first-child > div:last-child::-webkit-scrollbar { display: none; }
+  #hub-toolbar > div > div:first-child > div:last-child button {
+    flex: 0 0 auto;
+    min-height: 2.35rem;
+    padding: .45rem .65rem !important;
+    font-size: .78rem !important;
+    white-space: nowrap;
+  }
+  #hub-navigation { gap: .25rem !important; padding-block: .45rem .65rem !important; }
+  #hub-navigation .nav-pill,
+  #hub-navigation summary { padding: .45rem .6rem !important; font-size: .9rem !important; }
+}
