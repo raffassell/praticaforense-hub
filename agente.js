@@ -46,7 +46,15 @@
     key = value;
     keyInput.value = '';
     keyState.textContent = key ? 'Chiave collegata per questa sessione.' : 'Nessuna chiave collegata.';
+    document.dispatchEvent(new CustomEvent('pf-gemini-key', { detail: { connected: Boolean(key) } }));
   }
+
+  // Condivisa solo in memoria con Elaborati corretti: mai localStorage/sessionStorage.
+  window.pfGeminiSessionKey = {
+    get: () => key,
+    set: value => rememberKey(value || ''),
+    connected: () => Boolean(key)
+  };
 
   function showTurn(turn) {
     const article = document.createElement('article');

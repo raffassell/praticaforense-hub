@@ -26,7 +26,7 @@ const menuGroups = [
     ['Non so da dove iniziare', '#studio/orientamento'], ['Lettura dei fascicoli', '#studio/fascicolo']
   ]],
   ['Strumenti', 'strumenti', [
-    'atti', 'udienze', 'roadmap',
+    'atti', ['Elaborati corretti', '#elaborati'], 'udienze', 'roadmap',
     ['Ricerca giuridica', '#studio/ricerca'],
     ['Scadenze', '#studio/scadenze']
   ]],
@@ -361,7 +361,7 @@ function renderSimulator(guide) {
 
 /* Hub unico Atti & Pareri: raccoglie template, pareri, guide di redazione,
    relata PEC, procura/nomina e Kit Mail senza rimuovere le funzioni esistenti. */
-const attiHubFilters = ['Tutti', 'Atti civili', 'Atti penali', 'Pareri', 'PEC e procure', 'Guide di redazione'];
+const attiHubFilters = ['Tutti', 'Atti civili', 'Atti penali', 'Pareri', 'PEC e procure', 'Guide di redazione', 'Elaborati corretti'];
 let attiHubFilter = 'Tutti';
 let attiHubQuery = '';
 const templateGuideLinks = {
@@ -419,7 +419,15 @@ function attiHubItems() {
       meta: '4 modelli · Copia oggetto e testo', search: 'mail cliente collega diffida messa in mora richiesta documenti udienza', view: 'mail'
     }
   ];
-  return [...templates, ...draftingGuides, ...tools];
+  const elaborati = {
+    key: 'tool:elaborati', kind: 'tool', filter: 'Elaborati corretti', badge: 'Archivio privato',
+    title: 'Elaborati corretti della scuola forense',
+    description: 'Carica foto o PDF di atti e pareri corretti, trascrivili, distingui le correzioni del docente e conserva la versione pulita.',
+    meta: 'Foto/PDF · Trascrizione · Errori da non ripetere · Archivio privato',
+    search: 'elaborati corretti scuola forense foto pdf trascrizione correzioni docente pareri atti',
+    view: 'elaborati'
+  };
+  return [...templates, ...draftingGuides, ...tools, elaborati];
 }
 
 function openAttiTool(view) {

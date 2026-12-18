@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="percorsi.css" />
   <link rel="stylesheet" href="scrivania.css" />
   <link rel="stylesheet" href="agente.css" />
+  <link rel="stylesheet" href="elaborati.css" />
   <link rel="stylesheet" href="ratio-notion.css" />
 
   <!-- Tailwind CSS CDN -->
@@ -592,7 +593,14 @@
           <button type="button" id="subtab-btn-pec" onclick="switchAttiSubtab('pec')" class="px-4 py-2 rounded-lg text-sm font-semibold transition">
             Relata PEC
           </button>
+          <button type="button" id="subtab-btn-elaborati" onclick="switchAttiSubtab('elaborati')" class="px-4 py-2 rounded-lg text-sm font-semibold transition">
+            Elaborati corretti
+          </button>
         </div>
+      </div>
+
+      <div id="atti-sub-elaborati" class="hidden">
+        <div id="elaborati-root" aria-live="polite"></div>
       </div>
 
       <!-- Vista A: Database Template -->
@@ -3585,6 +3593,7 @@ ${avv}
   <script src="features.js"></script>
   <script src="ripasso.js"></script>
   <script src="agente.js"></script>
+  <script src="elaborati.js"></script>
   <script type="module" src="percorsi.js"></script>
   <script type="module" src="scrivania.js"></script>
   <script src="ratio-notion.js" defer></script>
