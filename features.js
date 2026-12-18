@@ -512,7 +512,8 @@ Avv. [NOME DOMINUS]`
         templates: { btn: 'subtab-btn-templates', panel: 'atti-sub-templates' },
         pec: { btn: 'subtab-btn-pec', panel: 'atti-sub-pec' },
         procura: { btn: 'subtab-btn-procura', panel: 'atti-sub-procura' },
-        mail: { btn: 'subtab-btn-mail', panel: 'atti-sub-mail' }
+        mail: { btn: 'subtab-btn-mail', panel: 'atti-sub-mail' },
+        elaborati: { btn: 'subtab-btn-elaborati', panel: 'atti-sub-elaborati' }
       };
       Object.keys(map).forEach(k => {
         const b = document.getElementById(map[k].btn);

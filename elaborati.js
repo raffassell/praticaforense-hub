@@ -466,34 +466,54 @@
     setMessage('Accedi per vedere il tuo archivio privato.');
   });
 
-  const previousSwitch = window.switchAttiSubtab;
-  window.switchAttiSubtab = function(view) {
+  function showElaborati() {
     const panel = document.getElementById('atti-sub-elaborati');
     const button = document.getElementById('subtab-btn-elaborati');
-    if (view === 'elaborati') {
-      ['templates','pec','procura','mail'].forEach(name => {
-        document.getElementById('atti-sub-' + name)?.classList.add('hidden');
-        const btn = document.getElementById('subtab-btn-' + name);
-        if (btn) btn.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition';
-      });
-      panel?.classList.remove('hidden');
-      if (button) button.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition bg-white dark:bg-slate-700 shadow-sm text-slate-900 dark:text-white';
-      if (!state.loaded) run(() => loadArchive(), 'Carico archivio privato…');
-      panel?.scrollIntoView({behavior:'smooth', block:'start'});
-      return;
-    }
-    panel?.classList.add('hidden');
-    if (button) button.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition';
-    if (typeof previousSwitch === 'function') previousSwitch(view);
-  };
+    ['templates','pec','procura','mail'].forEach(name => {
+      document.getElementById('atti-sub-' + name)?.classList.add('hidden');
+      const btn = document.getElementById('subtab-btn-' + name);
+      if (btn) btn.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition';
+    });
+    panel?.classList.remove('hidden');
+    if (button) button.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition bg-white dark:bg-slate-700 shadow-sm text-slate-900 dark:text-white';
+    if (!state.loaded) run(() => loadArchive(), 'Carico archivio privato…');
+    panel?.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+  function installElaboratiSwitch() {
+    if (window.switchAttiSubtab?.__elaboratiWrapped) return;
+    const previousSwitch = window.switchAttiSubtab;
+    const wrappedSwitch = function(view) {
+      if (view === 'elaborati') {
+        showElaborati();
+        return;
+      }
+      document.getElementById('atti-sub-elaborati')?.classList.add('hidden');
+      const button = document.getElementById('subtab-btn-elaborati');
+      if (button) button.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition';
+      if (typeof previousSwitch === 'function') previousSwitch(view);
+    };
+    wrappedSwitch.__elaboratiWrapped = true;
+    window.switchAttiSubtab = wrappedSwitch;
+  }
+  installElaboratiSwitch();
+  // features.js sostituisce switchAttiSubtab durante il boot ritardato:
+  // reinstalla il wrapper sopra la versione definitiva.
+  setTimeout(installElaboratiSwitch, 300);
   window.openElaboratiCorretti = () => {
     if (typeof switchTab === 'function') switchTab('atti');
-    window.switchAttiSubtab('elaborati');
+    showElaborati();
   };
   function routeElaborati() {
     if (location.hash === '#elaborati') window.openElaboratiCorretti();
   }
   window.addEventListener('hashchange', routeElaborati);
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[href="#elaborati"]');
+    if (!link) return;
+    event.preventDefault();
+    if (location.hash !== '#elaborati') history.pushState(null, '', '#elaborati');
+    window.openElaboratiCorretti();
+  });
   state.current = blankItem();
   renderEditor(); renderList();
   if (document.readyState === 'loading') {
