@@ -87,3 +87,87 @@ if (document.readyState === 'loading') {
 } else {
   initReadingControls();
 }
+
+/* Restyle editoriale approvato: top bar, accento persistente e footer.
+   Aggiunge solo elementi di presentazione e collegamenti a sezioni esistenti. */
+const initEditorialChrome = () => {
+  if (!document.getElementById('hub-topbar')) {
+    const topbar = document.createElement('div');
+    topbar.id = 'hub-topbar';
+    topbar.innerHTML = '<span>Pratica Forense Hub</span><span aria-hidden="true">·</span><strong>Studio, pratica ed esame in un unico spazio</strong>';
+    document.body.prepend(topbar);
+  }
+
+  const utilityBar = document.querySelector('#hub-toolbar > div > div:first-child > div:last-child');
+  if (utilityBar && !document.getElementById('hub-accent-controls')) {
+    const accentControls = document.createElement('div');
+    accentControls.id = 'hub-accent-controls';
+    accentControls.className = 'hub-accent-controls';
+    accentControls.setAttribute('role', 'group');
+    accentControls.setAttribute('aria-label', 'Colore di accento');
+    accentControls.innerHTML = `
+      <button type="button" data-accent="terracotta" aria-pressed="true">Terracotta</button>
+      <button type="button" data-accent="blue" aria-pressed="false">Blu</button>`;
+    utilityBar.prepend(accentControls);
+
+    const applyAccent = (accent) => {
+      const value = accent === 'blue' ? 'blue' : 'terracotta';
+      document.documentElement.dataset.accent = value;
+      localStorage.setItem('pf-accent', value);
+      accentControls.querySelectorAll('button').forEach((button) => {
+        button.setAttribute('aria-pressed', String(button.dataset.accent === value));
+      });
+    };
+    accentControls.addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-accent]');
+      if (button) applyAccent(button.dataset.accent);
+    });
+    applyAccent(localStorage.getItem('pf-accent') || 'terracotta');
+  }
+
+  const main = document.getElementById('hub-main');
+  if (main && !document.getElementById('hub-footer')) {
+    const footer = document.createElement('footer');
+    footer.id = 'hub-footer';
+    footer.innerHTML = `
+      <div class="hub-footer-inner">
+        <div class="hub-footer-brand">
+          <span class="hub-footer-mark" aria-hidden="true">§</span>
+          <div><strong>PraticaForense Hub</strong><p>La tua scrivania digitale per la pratica legale e l’Esame di Stato.</p></div>
+        </div>
+        <nav aria-label="Collegamenti rapidi nel footer">
+          <h2>Studio</h2>
+          <button type="button" data-footer-tab="codici">Codici</button>
+          <button type="button" data-footer-tab="ripasso">Ripasso esame</button>
+          <button type="button" data-footer-tab="palestra">Palestra Esame</button>
+          <button type="button" data-footer-tab="glossario">Glossario</button>
+        </nav>
+        <nav aria-label="Strumenti nel footer">
+          <h2>Pratica</h2>
+          <button type="button" data-footer-tab="scrivania">Scrivania 2.0</button>
+          <button type="button" data-footer-tab="atti">Atti &amp; PEC</button>
+          <button type="button" data-footer-tab="udienze">Udienze</button>
+          <button type="button" data-footer-tab="roadmap">Guide</button>
+        </nav>
+        <nav aria-label="Percorsi nel footer">
+          <h2>Percorsi</h2>
+          <a href="#atlante">Atlante dei procedimenti</a>
+          <a href="#studio/simulatore">Casi guidati</a>
+          <a href="#atlante/da-zero/1">Parti da zero</a>
+          <a href="#studio/scadenze">Scadenze</a>
+        </nav>
+      </div>
+      <div class="hub-footer-bottom"><span>PraticaForense Hub</span><span>Contenuti e strumenti personali di studio</span></div>`;
+    main.after(footer);
+    footer.addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-footer-tab]');
+      if (button && typeof window.switchTab === 'function') window.switchTab(button.dataset.footerTab);
+    });
+  }
+};
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initEditorialChrome, { once: true });
+} else {
+  initEditorialChrome();
+}

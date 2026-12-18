@@ -59,8 +59,8 @@ function addDestinations() {
   for (const [label, id, destinations] of menuGroups) {
     const group = document.createElement('details');
     group.className = 'hub-nav-group';
-    if (!window.matchMedia('(min-width: 1024px)').matches) group.name = 'hub-nav';
-    group.open = window.matchMedia('(min-width: 1024px)').matches;
+    group.name = 'hub-nav';
+    group.open = false;
     const summary = document.createElement('summary');
     summary.textContent = label;
     const entries = document.createElement('div');
@@ -86,13 +86,13 @@ function addDestinations() {
 
   navigation.addEventListener('click', event => {
     const item = event.target.closest('.hub-nav-entries :is(a,button)');
-    if (!item || window.matchMedia('(min-width: 1024px)').matches) return;
+    if (!item) return;
     const group = item.closest('details');
     group.open = false;
     group.querySelector('summary').focus();
   });
   document.addEventListener('click', event => {
-    if (!window.matchMedia('(min-width: 1024px)').matches && !navigation.contains(event.target)) {
+    if (!navigation.contains(event.target)) {
       navigation.querySelector('.hub-nav-group[open]')?.removeAttribute('open');
     }
   });
@@ -102,14 +102,6 @@ function addDestinations() {
     if (!group) return;
     group.open = false;
     group.querySelector('summary').focus();
-  });
-  const desktopSidebar = window.matchMedia('(min-width: 1024px)');
-  desktopSidebar.addEventListener('change', event => {
-    navigation.querySelectorAll('.hub-nav-group').forEach(group => {
-      if (event.matches) group.removeAttribute('name');
-      else group.name = 'hub-nav';
-      group.open = event.matches;
-    });
   });
   updateNavigation();
 }
