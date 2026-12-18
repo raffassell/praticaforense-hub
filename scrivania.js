@@ -26,8 +26,8 @@ const menuGroups = [
     ['Non so da dove iniziare', '#studio/orientamento'], ['Lettura dei fascicoli', '#studio/fascicolo']
   ]],
   ['Strumenti', 'strumenti', [
-    'codici', 'atti', 'udienze', 'roadmap',
-    ['Enciclopedia degli atti', '#studio/redazione'], ['Ricerca giuridica', '#studio/ricerca'],
+    'atti', 'udienze', 'roadmap',
+    ['Ricerca giuridica', '#studio/ricerca'],
     ['Scadenze', '#studio/scadenze']
   ]],
   ['Esame', 'esame', ['ripasso', 'palestra', ['Parti da zero', '#atlante/da-zero/1'], ['Casi guidati', '#studio/simulatore']]]
@@ -55,7 +55,9 @@ function addDestinations() {
   const home = navigation.querySelector('[data-tab="dashboard"]');
   home.textContent = 'Home';
   const glossary = navigation.querySelector('[data-tab="glossario"]');
+  const codici = navigation.querySelector('[data-tab="codici"]');
   if (glossary) home.after(glossary);
+  if (codici) (glossary || home).after(codici);
   for (const [label, id, destinations] of menuGroups) {
     const group = document.createElement('details');
     group.className = 'hub-nav-group';
@@ -177,7 +179,7 @@ function renderGuide(guide) {
       <p class="atlas-muted">Verifica il testo vigente, le eccezioni e la disciplina transitoria.</p>
     </details>
     <section><h2>Strumenti per questo caso</h2><div class="atlas-links">
-      ${link('#studio/redazione/' + guide.id, 'Imposta la bozza')}
+      ${link('#studio/redazione/' + guide.id, 'Apri in Atti & Pareri')}
       ${link('#studio/fascicolo/' + guide.id, 'Leggi il fascicolo')}
       ${link('#studio/ricerca/' + guide.id, 'Imposta la ricerca')}
       ${link('#studio/simulatore/' + guide.id, 'Esercitati sul caso')}
@@ -276,14 +278,14 @@ function downloadDraft(title, value) {
 
 function renderDraft(guide) {
   if (!guide) {
-    render('Enciclopedia degli atti', `<div class="hub-reading">
+    render('Atti & Pareri', `<div class="hub-reading">
       <p>Individua il tuo incarico. Prima di iniziare, chiarisci chi assisti, l’obiettivo e la data di consegna.</p>
       ${[...new Set(guides.map(item => item.area))].map(area => `<section class="hub-act-index">
         <h2>${escapeHtml(area)}</h2>
         <ul>${guides.filter(item => item.area === area && item.id !== 'penale-udienza').map(item =>
           `<li><a href="#studio/redazione/${item.id}"><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.phase)}</small></a></li>`).join('')}</ul>
       </section>`).join('')}
-      <button class="atlas-link" type="button" data-open-tab="atti">Apri i modelli e gli strumenti PEC esistenti</button></div>`);
+      <button class="atlas-link" type="button" data-open-tab="atti">Apri Atti & Pareri</button></div>`);
     return;
   }
   const example = actExamples[guide.id];
@@ -352,10 +354,210 @@ function renderSimulator(guide) {
     <h2>${guide.title}</h2><p>${guide.example}</p>
     ${list(['Individua la fase e il soggetto che assisti.', 'Elenca i documenti mancanti e le verifiche urgenti.', 'Scegli una possibile attività e motiva la scelta.'])}
     <details><summary>Apri la soluzione commentata</summary><p>${guide.phase}. ${guide.action}</p><p>${guide.missing}</p>${references(guide)}</details>
-    ${link('#studio/redazione/' + guide.id, 'Prepara la scaletta')}
+    ${link('#studio/redazione/' + guide.id, 'Apri in Atti & Pareri')}
     ${link(pathTo(guide.id), 'Rivedi la scheda')}
   </div>` : guideLinks(guides, 'simulatore'));
 }
+
+/* Hub unico Atti & Pareri: raccoglie template, pareri, guide di redazione,
+   relata PEC, procura/nomina e Kit Mail senza rimuovere le funzioni esistenti. */
+const attiHubFilters = ['Tutti', 'Atti civili', 'Atti penali', 'Pareri', 'PEC e procure', 'Guide di redazione'];
+let attiHubFilter = 'Tutti';
+let attiHubQuery = '';
+const templateGuideLinks = {
+  'citazione-cartabia': 'ordinario',
+  'comparsa-costituzione': 'ordinario',
+  'precetto': 'esecuzione',
+  'intervento-esecuzione': 'esecuzione',
+  'denuncia-querela': 'indagini',
+  'parte-civile': 'penale-udienza',
+  'appello-penale': 'condanna',
+  'riesame-309': 'indagini',
+  'incidente-confisca': 'esecuzione'
+};
+
+function attiHubItems() {
+  const templates = (typeof TEMPLATES !== 'undefined' ? TEMPLATES : []).map(template => ({
+    key: 'template:' + template.id,
+    kind: 'template',
+    filter: template.cat === 'Pareri' ? 'Pareri' : template.cat === 'Penale' ? 'Atti penali' : 'Atti civili',
+    badge: template.cat === 'Esecuzioni' ? 'Atti civili · Esecuzioni' : template.cat,
+    title: template.title,
+    description: template.desc,
+    meta: 'Template editor · Checklist · Export Word/TXT',
+    search: [template.title, template.desc, template.cat, template.checklist.join(' ')].join(' '),
+    template
+  }));
+  const draftingGuides = guides.filter(guide => guide.id !== 'penale-udienza').map(guide => ({
+    key: 'guide:' + guide.id,
+    kind: 'guide',
+    filter: 'Guide di redazione',
+    badge: 'Guida · ' + guide.area,
+    title: guide.title,
+    description: guide.context,
+    meta: guide.phase + ' · Struttura · Checklist · Esempio · Scaletta',
+    search: [guide.title, guide.area, guide.phase, guide.context, guide.action, guide.keywords].join(' '),
+    guide
+  }));
+  const tools = [
+    {
+      key: 'tool:pec', kind: 'tool', filter: 'PEC e procure', badge: 'Generatore PEC',
+      title: 'Relata di notifica PEC',
+      description: 'Genera relata e attestazione di conformità, con copia ed export Word/TXT.',
+      meta: 'L. 53/1994 · Copia · Export', search: 'relata notifica pec conformità 53 1994', view: 'pec'
+    },
+    {
+      key: 'tool:procura', kind: 'tool', filter: 'PEC e procure', badge: 'Generatore procura',
+      title: 'Procura alle liti & Nomina difensore',
+      description: 'Procura civile in calce, a margine o separata; nomina e procura speciale penale.',
+      meta: 'Art. 83 c.p.c. · Art. 96 c.p.p. · Export', search: 'procura liti mandato calce nomina difensore fiducia parte civile', view: 'procura'
+    },
+    {
+      key: 'tool:mail', kind: 'tool', filter: 'Guide di redazione', badge: 'Kit Mail da Studio',
+      title: 'Mail per clienti, colleghi e diffide',
+      description: 'Aggiornamento post-udienza, richiesta documenti, mail al collega e messa in mora copiabili in un clic.',
+      meta: '4 modelli · Copia oggetto e testo', search: 'mail cliente collega diffida messa in mora richiesta documenti udienza', view: 'mail'
+    }
+  ];
+  return [...templates, ...draftingGuides, ...tools];
+}
+
+function openAttiTool(view) {
+  switchTab('atti');
+  let attempts = 0;
+  const open = () => {
+    if (typeof window.switchAttiSubtab === 'function') window.switchAttiSubtab(view);
+    const panel = document.getElementById('atti-sub-' + view);
+    if (panel && !panel.classList.contains('hidden')) {
+      panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    if (++attempts < 12) setTimeout(open, 100);
+  };
+  open();
+}
+
+function attiDetailShell(item, body, actions = '') {
+  const detail = document.getElementById('atti-hub-detail');
+  detail.hidden = false;
+  detail.innerHTML = `
+    <div class="atti-detail-head">
+      <div><span class="atti-card-badge">${escapeHtml(item.badge)}</span>
+      <h3 tabindex="-1">${escapeHtml(item.title)}</h3><p>${escapeHtml(item.description)}</p></div>
+      <button type="button" class="atti-detail-close" data-atti-close aria-label="Chiudi scheda">Chiudi</button>
+    </div>
+    <nav class="atti-detail-tabs" aria-label="Sezioni della scheda">
+      <span>01 Quando serve</span><span>02 Struttura</span><span>03 Template</span>
+      <span>04 Checklist</span><span>05 Esempio</span><span>06 PEC e procura</span>
+    </nav>
+    <div class="atti-detail-body">${body}</div>
+    ${actions ? `<div class="atti-detail-actions">${actions}</div>` : ''}`;
+  detail.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  detail.querySelector('h3')?.focus({ preventScroll: true });
+}
+
+function openAttiHubItem(key) {
+  const item = attiHubItems().find(entry => entry.key === key);
+  if (!item) return;
+  switchTab('atti', { preserveRoute: location.hash.startsWith('#studio/redazione') });
+  if (item.kind === 'template') {
+    const template = item.template;
+    const guide = guides.find(entry => entry.id === templateGuideLinks[template.id]);
+    attiDetailShell(item, `
+      <section><h4>01 · Quando serve</h4><p>${escapeHtml(template.desc)}</p></section>
+      <section><h4>02 · Struttura del template</h4><ul>${template.fields.map(field => `<li>${escapeHtml(field.label)}</li>`).join('')}</ul></section>
+      <section><h4>03 · Template</h4><p>Apri l’editor live per compilare i campi, copiare il testo o esportarlo in Word/TXT.</p></section>
+      <section><h4>04 · Checklist</h4><ul>${template.checklist.map(check => `<li>${escapeHtml(check)}</li>`).join('')}</ul></section>
+      <section><h4>05 · Esempio e guida collegata</h4>${guide ? `<p><strong>${escapeHtml(guide.title)}</strong> · ${escapeHtml(guide.phase)}</p><p>${escapeHtml(guide.example)}</p>` : '<p>Il template contiene già campi e testo di partenza; verifica sempre il caso concreto con il dominus.</p>'}</section>
+      <section><h4>06 · PEC e procura</h4><p>Quando l’atto è pronto, usa gli strumenti collegati per relata PEC, procura alle liti o nomina del difensore.</p></section>`,
+      `<button type="button" class="atti-primary" data-atti-editor="${escapeHtml(template.id)}">Apri editor live</button>
+       ${guide ? `<button type="button" data-atti-open="guide:${escapeHtml(guide.id)}">Apri guida collegata</button>` : ''}
+       <button type="button" data-atti-tool="pec">Relata PEC</button>
+       <button type="button" data-atti-tool="procura">Procura / Nomina</button>`);
+    return;
+  }
+  if (item.kind === 'guide') {
+    const guide = item.guide;
+    const example = actExamples[guide.id];
+    attiDetailShell(item, `
+      <section><h4>01 · Quando serve</h4><p><strong>${escapeHtml(guide.phase)}</strong></p><p>${escapeHtml(guide.context)}</p><p>${escapeHtml(guide.action)}</p></section>
+      <section><h4>02 · Struttura e verifiche</h4><ol>${guide.checks.map(check => `<li>${escapeHtml(check)}</li>`).join('')}</ol></section>
+      <section><h4>03 · Template e scaletta</h4><p>Usa la scaletta guidata esistente oppure cerca nell’hub il template compilabile corrispondente.</p></section>
+      <section><h4>04 · Checklist</h4><ul>${guide.checks.map(check => `<li>${escapeHtml(check)}</li>`).join('')}</ul><p><strong>Informazioni da recuperare:</strong> ${escapeHtml(guide.missing)}</p></section>
+      <section><h4>05 · Esempio</h4><p>${escapeHtml(guide.example)}</p>${example ? `<details><summary>${escapeHtml(example.title)}</summary>${example.sections.map(([title, excerpt, explanation]) => `<section><h5>${escapeHtml(title)}</h5><p>${escapeHtml(excerpt)}</p><p><em>${escapeHtml(explanation)}</em></p></section>`).join('')}</details>` : ''}</section>
+      <section><h4>06 · Norme, PEC e procura</h4>${references(guide)}<p>Per notifica e mandato usa relata PEC, procura alle liti o nomina del difensore.</p></section>`,
+      `<button type="button" class="atti-primary" data-atti-scaletta="${escapeHtml(guide.id)}">Apri scaletta guidata</button>
+       <button type="button" data-atti-tool="pec">Relata PEC</button>
+       <button type="button" data-atti-tool="procura">Procura / Nomina</button>
+       ${link(pathTo(guide.id), 'Scheda del procedimento')}`);
+    return;
+  }
+  attiDetailShell(item, `
+    <section><h4>Strumento collegato</h4><p>${escapeHtml(item.description)}</p><p>${escapeHtml(item.meta)}</p></section>`,
+    `<button type="button" class="atti-primary" data-atti-tool="${escapeHtml(item.view)}">Apri strumento</button>`);
+}
+
+function renderAttiHub() {
+  const grid = document.getElementById('atti-hub-grid');
+  const filters = document.getElementById('atti-hub-filters');
+  const count = document.getElementById('atti-hub-count');
+  if (!grid || !filters || !count) return;
+  filters.innerHTML = attiHubFilters.map(filter => `<button type="button" data-atti-filter="${escapeHtml(filter)}" aria-pressed="${filter === attiHubFilter}">${escapeHtml(filter)}</button>`).join('');
+  const query = normalize(attiHubQuery);
+  const items = attiHubItems().filter(item =>
+    (attiHubFilter === 'Tutti' || item.filter === attiHubFilter) &&
+    (!query || normalize(item.search).includes(query)));
+  count.textContent = `${items.length} schede e strumenti`;
+  grid.innerHTML = items.length ? items.map(item => `
+    <button type="button" class="atti-card" data-atti-open="${escapeHtml(item.key)}">
+      <span class="atti-card-badge">${escapeHtml(item.badge)}</span>
+      <strong>${escapeHtml(item.title)}</strong>
+      <span>${escapeHtml(item.description)}</span>
+      <small>${escapeHtml(item.meta)}</small>
+      <em>Apri scheda →</em>
+    </button>`).join('') : '<p class="atti-hub-empty">Nessuna scheda trovata. Prova un altro termine o filtro.</p>';
+}
+
+function initAttiPareriHub() {
+  const hub = document.getElementById('atti-pareri-hub');
+  if (!hub || hub.dataset.ready === 'true') return;
+  hub.dataset.ready = 'true';
+  document.getElementById('atti-hub-query')?.addEventListener('input', event => {
+    attiHubQuery = event.target.value;
+    renderAttiHub();
+  });
+  hub.addEventListener('click', event => {
+    const filter = event.target.closest('[data-atti-filter]');
+    if (filter) { attiHubFilter = filter.dataset.attiFilter; renderAttiHub(); return; }
+    const open = event.target.closest('[data-atti-open]');
+    if (open) { openAttiHubItem(open.dataset.attiOpen); return; }
+    const editor = event.target.closest('[data-atti-editor]');
+    if (editor && typeof window.openTemplateModal === 'function') { window.openTemplateModal(editor.dataset.attiEditor); return; }
+    const tool = event.target.closest('[data-atti-tool]');
+    if (tool) { openAttiTool(tool.dataset.attiTool); return; }
+    const scaletta = event.target.closest('[data-atti-scaletta]');
+    if (scaletta) {
+      const guide = guides.find(entry => entry.id === scaletta.dataset.attiScaletta);
+      if (guide) renderDraft(guide);
+      return;
+    }
+    if (event.target.closest('[data-atti-close]')) {
+      const detail = document.getElementById('atti-hub-detail');
+      detail.hidden = true;
+      detail.innerHTML = '';
+      hub.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+  renderAttiHub();
+}
+
+window.openAttiPareri = (filter = 'Tutti', key = '') => {
+  attiHubFilter = attiHubFilters.includes(filter) ? filter : 'Tutti';
+  initAttiPareriHub();
+  renderAttiHub();
+  if (key) openAttiHubItem(key);
+  else switchTab('atti', { preserveRoute: location.hash.startsWith('#studio/redazione') });
+};
 
 function renderLearning() {
   const recent = guides.find(guide => guide.id === appState.studioRecent);
@@ -398,7 +600,7 @@ function route(focus = true) {
   const guide = guides.find(entry => entry.id === item);
   if (slug === 'scheda' && guide) renderGuide(guide);
   else if (slug === 'orientamento') renderOrientation(item);
-  else if (slug === 'redazione') renderDraft(guide);
+  else if (slug === 'redazione') window.openAttiPareri(guide ? 'Guide di redazione' : 'Tutti', guide ? 'guide:' + guide.id : '');
   else if (slug === 'fascicolo') renderFascicolo(guide);
   else if (slug === 'ricerca') renderResearch(guide);
   else if (slug === 'simulatore') renderSimulator(guide);
@@ -432,6 +634,7 @@ document.addEventListener('pf-tabchange', updateNavigation);
 window.addEventListener('hashchange', () => route());
 document.addEventListener('DOMContentLoaded', () => {
   addDestinations();
+  initAttiPareriHub();
   renderLearning();
   route(false);
 }, { once: true });

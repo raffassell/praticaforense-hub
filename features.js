@@ -2,7 +2,7 @@
    PRATICAFORENSE HUB — FEATURES PACK
    1. Contatore Pratica Forense (Dashboard)
    2. Palestra Esame di Stato con Timer & Scalette (Nuova Scheda)
-   3. Kit Mail da Studio copiabili in 1 clic (Atti & PEC -> 4ª scheda)
+   3. Kit Mail da Studio copiabili in 1 clic (Atti & Pareri -> 4ª scheda)
    4. Flashcard "In Corridoio" (Udienze & Prontuario)
    ========================================================================== */
 (function () {
@@ -464,7 +464,7 @@ Avv. [NOME DOMINUS]`
   };
 
   /* ========================================================================
-     3. KIT MAIL DA STUDIO (4ª sotto-scheda in Atti & PEC)
+     3. KIT MAIL DA STUDIO (4ª sotto-scheda in Atti & Pareri)
      ======================================================================== */
   function initKitMail() {
     const btnProcura = document.getElementById('subtab-btn-procura');

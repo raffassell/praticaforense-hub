@@ -145,7 +145,7 @@ const initEditorialChrome = () => {
         <nav aria-label="Strumenti nel footer">
           <h2>Pratica</h2>
           <button type="button" data-footer-tab="scrivania">Scrivania 2.0</button>
-          <button type="button" data-footer-tab="atti">Atti &amp; PEC</button>
+          <button type="button" data-footer-tab="atti">Atti &amp; Pareri</button>
           <button type="button" data-footer-tab="udienze">Udienze</button>
           <button type="button" data-footer-tab="roadmap">Guide</button>
         </nav>

@@ -254,7 +254,7 @@
     // 4. Riordina "Iter Processuale" e stacca i "Termini Perentori"
     enhanceIterAndTerms();
 
-    // 5. Separa "Procura alle Liti & Nomina" in una 3ª scheda dentro Atti & PEC
+    // 5. Separa "Procura alle Liti & Nomina" in una 3ª scheda dentro Atti & Pareri
     const btnPec = document.getElementById('subtab-btn-pec');
     const panelPec = document.getElementById('atti-sub-pec');
     const cardProcura = document.getElementById('atti-procura-card');

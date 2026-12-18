@@ -1,7 +1,7 @@
 export const stations = [
   { id: 'orientamento', title: 'Non so da dove iniziare', icon: 'compass', description: 'Parti dal documento o dall’attività che ti hanno assegnato.' },
   { id: 'processi', title: 'Capire un processo', icon: 'route', description: 'Guarda le fasi in ordine e riconosci quella in cui ti trovi.' },
-  { id: 'redazione', title: 'Scrivere un atto', icon: 'file', description: 'Raccogli ciò che serve e metti in ordine la bozza.' },
+  { id: 'redazione', title: 'Atti & Pareri', icon: 'file', description: 'Raccogli ciò che serve e metti in ordine la bozza.' },
   { id: 'fascicolo', title: 'Leggere un fascicolo', icon: 'folder', description: 'Ricostruisci la sequenza dei documenti e individua cosa manca.' },
   { id: 'ricerca', title: 'Dove devo cercare?', icon: 'book', description: 'Scegli una fonte e costruisci la tua ricerca giuridica.' },
   { id: 'udienza', title: 'Preparare un’udienza', icon: 'court', description: 'Riconosci la fase a partire dal verbale e dall’avviso.' }

@@ -114,7 +114,7 @@
         </button>
         <button type="button" data-tab="atti" onclick="switchTab('atti')" class="nav-pill shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Zm0 0v6h6M8 13h8M8 17h5"/></svg>
-          Atti &amp; PEC
+          Atti &amp; Pareri
         </button>
         <button type="button" data-tab="ripasso" onclick="switchTab('ripasso')" class="nav-pill shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition">
           Ripasso esame
@@ -164,8 +164,7 @@
               <li><a href="#atlante/mappa-penale">Capire il processo penale</a></li>
               <li><a href="#atlante/mappa-civile">Capire il processo civile</a></li>
               <li><a href="#studio/fascicolo">Leggere un fascicolo</a></li>
-              <li><a href="#studio/redazione">Preparare un atto</a></li>
-              <li><button type="button" onclick="switchTab('atti')">Usare modelli e PEC</button></li>
+              <li><button type="button" onclick="switchTab('atti')">Apri Atti &amp; Pareri</button></li>
               <li><button type="button" onclick="switchTab('udienze')">Aprire il registro udienze</button></li>
               <li><a href="#studio/scadenze">Calcolare una scadenza</a></li>
               <li><a href="#studio/ricerca">Impostare una ricerca</a></li>
@@ -565,17 +564,33 @@
     <!-- =================================================================== -->
     <section id="tab-atti" class="tab-panel hidden animate-fade hub-section" aria-labelledby="atti-title">
       <header class="hub-section-header">
-        <h2 id="atti-title">Atti &amp; PEC</h2>
+        <h2 id="atti-title">Atti &amp; Pareri</h2>
       </header>
       <div class="hub-section-body">
+      <div id="atti-pareri-hub" class="atti-hub" aria-labelledby="atti-hub-title">
+        <div class="atti-hub-intro">
+          <span class="atti-hub-eyebrow">Biblioteca unica</span>
+          <h3 id="atti-hub-title">Atti, pareri e strumenti di redazione</h3>
+          <p>Cerca un atto o un parere: guida, struttura, template, checklist, esempio e strumenti PEC/procura sono raccolti nella stessa scheda.</p>
+        </div>
+        <label class="atti-hub-search" for="atti-hub-query">
+          <span>Cerca in Atti &amp; Pareri</span>
+          <input id="atti-hub-query" type="search" placeholder="Es. comparsa, querela, parere civile, relata PEC…" autocomplete="off" />
+        </label>
+        <div id="atti-hub-filters" class="atti-hub-filters" role="group" aria-label="Filtra Atti e Pareri"></div>
+        <p id="atti-hub-count" class="atti-hub-count" role="status"></p>
+        <div id="atti-hub-grid" class="atti-hub-grid"></div>
+        <article id="atti-hub-detail" class="atti-hub-detail" hidden></article>
+      </div>
+      <h3 class="atti-tools-title">Strumenti collegati</h3>
       <!-- Sotto-tab Elegante -->
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div class="inline-flex flex-wrap p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 gap-1">
           <button type="button" id="subtab-btn-templates" onclick="switchAttiSubtab('templates')" class="px-4 py-2 rounded-lg text-sm font-semibold transition">
-            Database Template Atti
+            Editor template e pareri
           </button>
           <button type="button" id="subtab-btn-pec" onclick="switchAttiSubtab('pec')" class="px-4 py-2 rounded-lg text-sm font-semibold transition">
-            Relata PEC &amp; Procura alle Liti
+            Relata PEC
           </button>
         </div>
       </div>
@@ -584,8 +599,8 @@
       <div id="atti-sub-templates" class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-6 space-y-6">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <h2 class="font-serif text-2xl font-bold text-slate-900 dark:text-white">Database Template (Civile, Penale &amp; Pareri)</h2>
-            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Seleziona un modello per aprire l'Editor Live a 2 colonne, compilare i campi ed esportare in Word (.DOC) o .TXT.</p>
+            <h2 class="font-serif text-2xl font-bold text-slate-900 dark:text-white">Editor template e pareri</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Seleziona un modello per aprire l'Editor Live, compilare i campi ed esportare in Word (.DOC) o .TXT.</p>
           </div>
           <div class="relative w-full lg:w-72">
             <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16Z"/></svg>
@@ -1211,7 +1226,7 @@
                     <li><strong>Processo già pendente:</strong> le 3 memorie ex art. 171-ter (trattazione) · la comparsa conclusionale (fase decisoria) · istanze, note 127-ter, ecc.</li>
                     <li><strong>Dopo la sentenza:</strong> restano Appello e Cassazione.</li>
                   </ul>
-                  <p>Database completo di atti: <a href="https://www.ilpraticantemedioevale.it/database" target="_blank" rel="noopener" class="font-semibold text-amber-700 dark:text-amber-400 hover:underline">ilpraticantemedioevale.it/database ↗</a> · Modelli compilabili nella sezione <button type="button" onclick="switchTab('atti')" class="font-semibold text-amber-700 dark:text-amber-400 hover:underline">Atti &amp; PEC</button>.</p>
+                  <p>Database completo di atti: <a href="https://www.ilpraticantemedioevale.it/database" target="_blank" rel="noopener" class="font-semibold text-amber-700 dark:text-amber-400 hover:underline">ilpraticantemedioevale.it/database ↗</a> · Modelli compilabili nella sezione <button type="button" onclick="switchTab('atti')" class="font-semibold text-amber-700 dark:text-amber-400 hover:underline">Atti &amp; Pareri</button>.</p>
                 </div>
                 <div class="space-y-3">
                   <div class="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Come si indicano le parti</div>
@@ -1219,7 +1234,7 @@
 
 L’avvocato: UGO BIAZZO (C.F. —), con studio legale presso — in via —, PEC —</pre>
                   <p class="rounded-lg bg-amber-50/70 dark:bg-amber-500/10 border border-amber-200/70 dark:border-amber-500/20 p-3"><strong>Attenzione:</strong> mai spazi tra un elemento e l’altro quando si scrive.</p>
-                  <p><strong>Procura alle liti:</strong> il “permesso” firmato dal cliente per farsi difendere.<br><strong>Mandato steso in calce:</strong> la procura non è un documento separato né scritta “a margine”, ma è redatta e firmata alla fine dell’atto, subito dopo la firma dell’avvocato. Puoi generarla nella sezione Atti &amp; PEC, sotto la relata.</p>
+                  <p><strong>Procura alle liti:</strong> il “permesso” firmato dal cliente per farsi difendere.<br><strong>Mandato steso in calce:</strong> la procura non è un documento separato né scritta “a margine”, ma è redatta e firmata alla fine dell’atto, subito dopo la firma dell’avvocato. Puoi generarla nella sezione Atti &amp; Pareri, sotto la relata.</p>
                   <p><strong>Parere vs atto giudiziario:</strong> l’atto è per il giudice o la controparte e mette in luce solo ciò che dà ragione al cliente (formule “Premesso” / “Chiede”); il parere è una consulenza privata, neutrale e realistica, con leggi a favore e rischi concreti.</p>
                 </div>
               </div>
@@ -1579,7 +1594,7 @@ L’avvocato: UGO BIAZZO (C.F. —), con studio legale presso — in via —, PE
       {"id": "processo_verbale", "term": "Processo Verbale", "cat": "Atti", "home": false, "ref": "Manuale Cap. 4.1", "desc": "Redatto dal cancelliere, attesta le attività svolte e le dichiarazioni rese in udienza.", "note": ""},
       {"id": "comunicazione", "term": "Comunicazione di Cancelleria", "cat": "Atti", "home": false, "ref": "Manuale Cap. 4.1", "desc": "Atto con cui il cancelliere informa le parti di un fatto processuale o di un provvedimento. Non va confusa con la notificazione, che è la consegna formale di un atto.", "note": ""},
       {"id": "istanze", "term": "Istanze", "cat": "Atti", "home": false, "ref": "Manuale Cap. 4", "desc": "Domande specifiche rivolte al giudice nel corso del processo (es. istanza di rinvio). Nel penale memorie e istanze sono gli scritti difensivi presentabili in ogni stato e grado.", "note": ""},
-      {"id": "mandato_calce", "term": "Mandato steso in calce", "cat": "Atti", "home": false, "ref": "Manuale Cap. 8", "desc": "La procura firmata dal cliente non è un documento separato né scritta “a margine”, ma è redatta e firmata alla fine dell’atto stesso, subito dopo la firma dell’avvocato.", "note": "Generatore pronto nella sezione Atti & PEC, sotto la relata."},
+      {"id": "mandato_calce", "term": "Mandato steso in calce", "cat": "Atti", "home": false, "ref": "Manuale Cap. 8", "desc": "La procura firmata dal cliente non è un documento separato né scritta “a margine”, ma è redatta e firmata alla fine dell’atto stesso, subito dopo la firma dell’avvocato.", "note": "Generatore pronto in Atti & Pareri, filtro PEC e procure."},
       {"id": "redazione_parti", "term": "Come indicare le parti negli atti", "cat": "Atti", "home": false, "ref": "Manuale Cap. 8", "desc": "Parte: COGNOME NOME (Mario Rossi), nato a — il —, C.F. (—), residente a — in —. Avvocato: NOME COGNOME (C.F.), con studio legale presso — in via —, PEC —.", "note": "Attenzione: mai spazi tra un elemento e l’altro quando si scrive."},
       {"id": "parere_vs_atto", "term": "Parere Legale vs Atto Giudiziario", "cat": "Esame", "home": false, "ref": "Manuale Cap. 7 e 10", "desc": "Atto giudiziario: documento formale per il Giudice o la controparte, aggressivo o difensivo, con formule fisse (“Premesso”/“Chiede”), che evidenzia solo ciò che dà ragione al cliente. Parere legale: consulenza scritta privata al cliente, neutrale e realistica, con leggi a favore e rischi concreti (es. sconsigliare una causa persa in partenza).", "note": ""},
       {"id": "parere_def", "term": "Parere Legale: cos’è e quando serve", "cat": "Esame", "home": false, "ref": "Manuale Cap. 7", "desc": "Documento con cui l’avvocato analizza una questione giuridica su richiesta del cliente: riassume i fatti, esamina norme, giurisprudenza e dottrina e dà conclusioni pratiche (probabilità di successo, rischi, strategie). Può essere orale o scritto, su qualsiasi materia. Si chiede prima di iniziare una causa, in ambito aziendale (contratti, compliance) o per questioni complesse (fusioni, successioni, responsabilità).", "note": "Struttura base: caso di specie, diritto → fatto, giurisprudenza."},
@@ -1590,8 +1605,8 @@ L’avvocato: UGO BIAZZO (C.F. —), con studio legale presso — in via —, PE
       {"id": "verbali_pg", "term": "Verbali della Polizia Giudiziaria", "cat": "Penale", "home": false, "ref": "Manuale Cap. 4.2", "desc": "Verbale di sommarie informazioni (dichiarazioni di testimoni o indagato); verbale di perquisizione e sequestro (ricerca e blocco di cose pertinenti al reato); verbale di arresto in flagranza o fermo (privazione d’urgenza della libertà personale).", "note": ""},
       {"id": "incidente_probatorio", "term": "Incidente Probatorio", "cat": "Penale", "home": false, "ref": "Manuale Cap. 3 (ruolo del GIP)", "desc": "Assunzione anticipata di una prova davanti al GIP durante le indagini, quando non si può aspettare il dibattimento. È uno dei casi in cui ci si rivolge al GIP.", "note": ""},
       {"id": "misure_cautelari", "term": "Misure Cautelari Personali", "cat": "Penale", "home": false, "ref": "Manuale Cap. 3", "desc": "Provvedimenti che limitano la libertà dell’indagato prima della condanna (es. custodia in carcere, arresti domiciliari). Le applica o revoca il GIP su richiesta.", "note": "Contro l’ordinanza si propone la richiesta di riesame ex art. 309 c.p.p."},
-      {"id": "riesame", "term": "Richiesta di Riesame (art. 309 c.p.p.)", "cat": "Penale", "home": false, "ref": "Art. 309 c.p.p. · Manuale Cap. 8.1", "desc": "Impugnazione dell’ordinanza che applica una misura coercitiva: si contestano i gravi indizi, l’attualità e concretezza delle esigenze cautelari e l’adeguatezza della misura, chiedendo l’annullamento o, in subordine, una misura meno gravosa.", "note": "Si propone entro 10 giorni dall’esecuzione o notificazione. Modello nel Database Template."},
-      {"id": "nomina_difensore", "term": "Nomina del Difensore di Fiducia", "cat": "Penale", "home": false, "ref": "Art. 96 c.p.p.", "desc": "Atto con cui il cittadino sceglie il proprio avvocato nel processo penale, di solito con elezione di domicilio.", "note": "Generatore pronto nella sezione Atti & PEC."},
+      {"id": "riesame", "term": "Richiesta di Riesame (art. 309 c.p.p.)", "cat": "Penale", "home": false, "ref": "Art. 309 c.p.p. · Manuale Cap. 8.1", "desc": "Impugnazione dell’ordinanza che applica una misura coercitiva: si contestano i gravi indizi, l’attualità e concretezza delle esigenze cautelari e l’adeguatezza della misura, chiedendo l’annullamento o, in subordine, una misura meno gravosa.", "note": "Si propone entro 10 giorni dall’esecuzione o notificazione. Modello in Atti & Pareri."},
+      {"id": "nomina_difensore", "term": "Nomina del Difensore di Fiducia", "cat": "Penale", "home": false, "ref": "Art. 96 c.p.p.", "desc": "Atto con cui il cittadino sceglie il proprio avvocato nel processo penale, di solito con elezione di domicilio.", "note": "Generatore pronto in Atti & Pareri, filtro PEC e procure."},
       {"id": "archiviazione_opposizione", "term": "Opposizione all’Archiviazione", "cat": "Penale", "home": false, "ref": "Manuale Cap. 3", "desc": "Se il PM chiede l’archiviazione e la persona offesa si oppone, o il GIP non concorda, si fissa udienza in camera di consiglio. Se il GIP accoglie la richiesta o respinge l’opposizione emette decreto o ordinanza di archiviazione e il procedimento si chiude.", "note": ""},
       {"id": "rinvio_giudizio", "term": "Richiesta di Rinvio a Giudizio", "cat": "Penale", "home": false, "ref": "Manuale Cap. 3 · Fase 2", "desc": "Esauriti i 20 giorni dell’avviso 415-bis, se il PM è convinto della colpevolezza chiede al giudice di iniziare il processo: da qui l’indagato diventa imputato e si apre l’udienza preliminare davanti al GUP.", "note": ""},
       {"id": "udienza_preliminare", "term": "Udienza Preliminare", "cat": "Penale", "home": false, "ref": "Manuale Cap. 3 · Fase 2", "desc": "Udienza davanti al GUP che fa da filtro contro le accuse deboli, per i reati di competenza del Tribunale collegiale e per quelli gravi del monocratico. Può chiudersi con sentenza di non luogo a procedere, con un rito alternativo o con il decreto che dispone il giudizio.", "note": "È il momento per depositare la costituzione di parte civile."},
@@ -1608,11 +1623,11 @@ L’avvocato: UGO BIAZZO (C.F. —), con studio legale presso — in via —, PE
       {"id": "provvisionale", "term": "Provvisionale", "cat": "Penale", "home": false, "ref": "Manuale Cap. 3", "desc": "Somma liquidata subito alla parte civile con la condanna, come anticipo sul risarcimento complessivo.", "note": ""},
       {"id": "misure_alternative", "term": "Misure Alternative alla Detenzione", "cat": "Penale", "home": false, "ref": "Manuale Cap. 3", "desc": "Con pena residua sotto i 4 anni si presenta istanza al Tribunale di Sorveglianza per affidamento in prova o detenzione domiciliare. Con pena alta o recidiva grave si va in carcere.", "note": ""},
       {"id": "esecuzione_pena", "term": "Esecuzione della Pena & Recupero dei Danni", "cat": "Penale", "home": false, "ref": "Manuale Cap. 3", "desc": "Se la condanna non è impugnata o passa in giudicato si apre la fase esecutiva. La sentenza penale di condanna al risarcimento è un Titolo Esecutivo: si chiede la formula esecutiva, si notifica il precetto e, se non si paga entro 10 giorni, si pignora.", "note": ""},
-      {"id": "appello_penale", "term": "Atto di Appello Penale", "cat": "Penale", "home": false, "ref": "Manuale Cap. 8.1", "desc": "Impugnazione della sentenza penale di primo grado davanti alla Corte d’Appello (o Corte d’Assise d’Appello): indica capi e punti impugnati, motivi (passaggio della motivazione censurato, errore, prove, soluzione richiesta), eventuale rinnovazione istruttoria e conclusioni.", "note": "Termini: art. 585 c.p.p. Modello nel Database Template."},
+      {"id": "appello_penale", "term": "Atto di Appello Penale", "cat": "Penale", "home": false, "ref": "Manuale Cap. 8.1", "desc": "Impugnazione della sentenza penale di primo grado davanti alla Corte d’Appello (o Corte d’Assise d’Appello): indica capi e punti impugnati, motivi (passaggio della motivazione censurato, errore, prove, soluzione richiesta), eventuale rinnovazione istruttoria e conclusioni.", "note": "Termini: art. 585 c.p.p. Modello in Atti & Pareri."},
       {"id": "rinnovazione_603", "term": "Rinnovazione dell’Istruzione Dibattimentale (art. 603 c.p.p.)", "cat": "Penale", "home": false, "ref": "Art. 603 c.p.p.", "desc": "Richiesta al giudice d’appello di assumere di nuovo o per la prima volta una prova, indicandone rilevanza e presupposto di ammissibilità.", "note": ""},
       {"id": "concordato_appello", "term": "Concordato sui Motivi d’Appello (art. 599-bis c.p.p.)", "cat": "Penale", "home": false, "ref": "Art. 599-bis c.p.p.", "desc": "Accordo in appello tra imputato e PM sulla pena da applicare, che la riduce o ridetermina; la Corte decide senza dibattimento.", "note": ""},
-      {"id": "riabilitazione", "term": "Riabilitazione: rimedi contro il diniego", "cat": "Penale", "home": false, "ref": "Manuale Cap. 8.1", "desc": "Contro il provvedimento semplificato che nega la riabilitazione si propone opposizione al Tribunale competente (fatti, ragioni, richiesta di decisione in contraddittorio). Contro l’ordinanza successiva si propone ricorso per Cassazione con motivi riconducibili a quelli consentiti.", "note": "Modello nel Database Template."},
-      {"id": "incidente_esecuzione", "term": "Incidente di Esecuzione in materia di Confisca", "cat": "Penale", "home": false, "ref": "Manuale Cap. 8.1", "desc": "Istanza al giudice dell’esecuzione con cui il terzo estraneo al reato tutela il proprio diritto su un bene confiscato: titolo di acquisto, provenienza delle risorse, disponibilità del bene; chiede riconoscimento del diritto, restituzione o rimozione del vincolo.", "note": "Modello nel Database Template."},
+      {"id": "riabilitazione", "term": "Riabilitazione: rimedi contro il diniego", "cat": "Penale", "home": false, "ref": "Manuale Cap. 8.1", "desc": "Contro il provvedimento semplificato che nega la riabilitazione si propone opposizione al Tribunale competente (fatti, ragioni, richiesta di decisione in contraddittorio). Contro l’ordinanza successiva si propone ricorso per Cassazione con motivi riconducibili a quelli consentiti.", "note": "Modello in Atti & Pareri."},
+      {"id": "incidente_esecuzione", "term": "Incidente di Esecuzione in materia di Confisca", "cat": "Penale", "home": false, "ref": "Manuale Cap. 8.1", "desc": "Istanza al giudice dell’esecuzione con cui il terzo estraneo al reato tutela il proprio diritto su un bene confiscato: titolo di acquisto, provenienza delle risorse, disponibilità del bene; chiede riconoscimento del diritto, restituzione o rimozione del vincolo.", "note": "Modello in Atti & Pareri."},
       {"id": "tentativo", "term": "Delitto Tentato (art. 56 c.p.)", "cat": "Penale", "home": false, "ref": "Art. 56 c.p. · Manuale Cap. 3", "desc": "Si risponde di tentativo quando si compiono atti idonei, diretti in modo non equivoco a commettere un delitto, se l’azione non si compie o l’evento non si verifica.", "note": "Esempio del manuale: un aggressore spara ma la vittima si salva → tentato omicidio."},
       {"id": "formula_esecutiva", "term": "Titolo Esecutivo & Formula Esecutiva", "cat": "Esecuzione", "home": false, "ref": "Manuale Cap. 5.1", "desc": "La sentenza o il decreto ingiuntivo definitivo vanno richiesti in cancelleria con la formula esecutiva: il timbro che dice “questo documento vale per pignorare”. Il titolo esecutivo è emesso da un Giudice a fine procedimento: lo Stato ha controllato i fatti e messo il sigillo di garanzia.", "note": ""},
       {"id": "pignoramento", "term": "Pignoramento (presso terzi, mobiliare, immobiliare)", "cat": "Esecuzione", "home": false, "ref": "Manuale Cap. 5.2", "desc": "Notificato e iscritto, blocca i beni del debitore. Presso terzi: blocca somme dovute al debitore da altri (conto corrente, stipendio). Mobiliare: l’Ufficiale Giudiziario va dal debitore a pignorare beni materiali. Immobiliare: si trascrive nei Registri Immobiliari e poi si va all’asta.", "note": "Presso terzi si salta l’asta: pignoramento → dichiarazione del terzo → ordinanza di assegnazione → bonifico."},
