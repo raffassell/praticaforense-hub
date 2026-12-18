@@ -2171,3 +2171,115 @@ html[data-accent="blue"] #tab-palestra .hub-section-body a { color: #b9d2f7 !imp
 #hub-main :is(button, span, div, small)[class*="text-indigo-"] { color: var(--accent-strong) !important; }
 #hub-main :is(span, div, small)[class*="text-slate-"] { color: var(--ratio-muted) !important; }
 #hub-main #tab-palestra :is(span, div, small)[class*="text-slate-"] { color: #eee7da !important; }
+
+/* Palestra Esame leggibile: azzurrino chiaro e testo scuro, in entrambi gli accenti.
+   Il pannello nero rendeva difficile la lettura delle tracce lunghe. */
+#hub-main #tab-palestra .hub-section-body > div {
+  background: linear-gradient(145deg, #e9eefb, #f7faff) !important;
+  border: 1px solid #bfd0ef !important;
+  color: #17243a !important;
+  box-shadow: 0 1.25rem 3.5rem rgb(47 102 179 / .12) !important;
+}
+#hub-main #tab-palestra .hub-section-body :is(h2, h3, h4, strong, summary, label) {
+  color: #17243a !important;
+}
+#hub-main #tab-palestra .hub-section-body :is(p, li, dd, td, blockquote, figcaption, span, small) {
+  color: #24324a !important;
+}
+#hub-main #tab-palestra .hub-section-body a { color: #24548f !important; }
+#hub-main #tab-palestra details,
+#hub-main #tab-palestra #pf-palestra-list > div {
+  background: #eef3fd !important;
+  border: 1px solid #c8d7f2 !important;
+  color: #17243a !important;
+}
+#hub-main #tab-palestra details > summary {
+  background: #e9eefb !important;
+  color: #17243a !important;
+}
+#hub-main #tab-palestra #pf-palestra-list p[class*="bg-white"],
+#hub-main #tab-palestra #pf-palestra-list :is(p, div)[class*="bg-slate-"] {
+  background: #f7faff !important;
+  border-color: #c8d7f2 !important;
+  color: #1d2b42 !important;
+  line-height: 1.72 !important;
+}
+#hub-main #tab-palestra .hub-section-body > div > div:first-child > div:last-child {
+  background: #f7faff !important;
+  border: 1px solid #bfd0ef !important;
+  color: #17243a !important;
+}
+#hub-main #tab-palestra #pf-timer-display { color: #17243a !important; }
+#hub-main #tab-palestra :is(input, select, textarea) {
+  background: #ffffff !important;
+  border-color: #bfd0ef !important;
+  color: #17243a !important;
+}
+#hub-main #tab-palestra #pf-palestra-filters button {
+  background: #f7faff !important;
+  border: 1px solid #bfd0ef !important;
+  color: #24548f !important;
+}
+#hub-main #tab-palestra #pf-palestra-filters button[class*="bg-slate-900"],
+#hub-main #tab-palestra button[class*="bg-slate-900"],
+#hub-main #tab-palestra button[class*="bg-amber-"],
+#hub-main #tab-palestra button[class*="bg-orange-"] {
+  background: #2f66b3 !important;
+  border-color: #2f66b3 !important;
+  color: #ffffff !important;
+}
+#hub-main #tab-palestra #pf-palestra-filters button:hover,
+#hub-main #tab-palestra button[class*="bg-slate-900"]:hover {
+  background: #24548f !important;
+  border-color: #24548f !important;
+  color: #ffffff !important;
+}
+#hub-main #tab-palestra #pf-palestra-list span[class*="bg-"] {
+  background: #dbe7fa !important;
+  color: #24548f !important;
+}
+#hub-main #tab-palestra :is(span, div, small)[class*="text-slate-"] { color: #52627a !important; }
+
+/* Tema scuro volontario: blu notte, mai nero pieno dietro le tracce. */
+.dark #hub-main #tab-palestra .hub-section-body > div {
+  background: linear-gradient(145deg, #162033, #1d2d4d) !important;
+  border-color: #35517c !important;
+  color: #f2f6ff !important;
+  box-shadow: 0 1.25rem 3.5rem rgb(0 0 0 / .28) !important;
+}
+.dark #hub-main #tab-palestra .hub-section-body :is(h2, h3, h4, strong, summary, label) {
+  color: #ffffff !important;
+}
+.dark #hub-main #tab-palestra .hub-section-body :is(p, li, dd, td, blockquote, figcaption, span, small) {
+  color: #e7eefc !important;
+}
+.dark #hub-main #tab-palestra details,
+.dark #hub-main #tab-palestra #pf-palestra-list > div,
+.dark #hub-main #tab-palestra details > summary,
+.dark #hub-main #tab-palestra .hub-section-body > div > div:first-child > div:last-child {
+  background: #1d2d4d !important;
+  border-color: #35517c !important;
+  color: #f2f6ff !important;
+}
+.dark #hub-main #tab-palestra #pf-palestra-list p[class*="bg-white"],
+.dark #hub-main #tab-palestra #pf-palestra-list :is(p, div)[class*="bg-slate-"] {
+  background: #162033 !important;
+  border-color: #35517c !important;
+  color: #f2f6ff !important;
+}
+.dark #hub-main #tab-palestra #pf-timer-display { color: #ffffff !important; }
+.dark #hub-main #tab-palestra :is(input, select, textarea) {
+  background: #162033 !important;
+  border-color: #35517c !important;
+  color: #ffffff !important;
+}
+.dark #hub-main #tab-palestra #pf-palestra-filters button {
+  background: #162033 !important;
+  border-color: #4a6b9c !important;
+  color: #dbe7fa !important;
+}
+.dark #hub-main #tab-palestra #pf-palestra-list span[class*="bg-"] {
+  background: #2b4a78 !important;
+  color: #ffffff !important;
+}
+.dark #hub-main #tab-palestra :is(span, div, small)[class*="text-slate-"] { color: #c7d6f2 !important; }
