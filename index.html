@@ -2023,39 +2023,59 @@ ${v.avvocato}`
         id: 'appello-penale',
         title: 'Atto di Appello Penale',
         cat: 'Penale',
-        desc: 'Impugnazione ex artt. 581 e 593 c.p.p. con motivi specifici sui capi, punti e prove a pena di inammissibilità.',
+        desc: 'Impugnazione ex artt. 581 e 593 c.p.p.: premessa con estremi di sentenza e procedimento, motivi numerati in cascata (principale, subordine, ulteriore ed estremo subordine), conclusioni graduate e nomina di difensore di fiducia in calce.',
         checklist: [
           'Verificato termine ex art. 585 c.p.p. (15/30/45 gg)',
           'Rispettata specificità dei motivi ex art. 581, co. 1-bis, c.p.p.',
-          'Verificata elezione/dichiarazione di domicilio (art. 581, co. 1-ter, ove richiesta)'
+          'Verificata elezione/dichiarazione di domicilio (art. 581, co. 1-ter, ove richiesta)',
+          'Motivi e conclusioni in cascata coerenti tra loro (principale → estremo subordine)',
+          'Nomina di difensore di fiducia in calce firmata dall’imputato e autenticata'
         ],
         fields: [
-          { key: 'autorita', label: 'Corte d\'Appello', def: 'Corte d\'Appello di Catania' },
-          { key: 'imputato', label: 'Imputato', def: 'Sig. Matteo Neri' },
-          { key: 'sentenza', label: 'Sentenza Impugnata', def: 'Sentenza n. 410/2026 del Tribunale di Ragusa (R.G.N.R. 980/2024)' },
-          { key: 'avvocato', label: 'Difensore & Foro', def: 'Avv. Mario Rossi del Foro di Ragusa' },
-          { key: 'fatti', label: 'Motivi Specifici di Appello', def: '1) Erronea valutazione delle prove dichiarative e insussistenza dell\'elemento soggettivo (richiesta assoluzione ex art. 530 c.p.p.); 2) In subordine, eccessività della pena e concessione delle attenuanti generiche ex art. 62-bis c.p.', textarea: true }
+          { key: 'corte', label: 'Corte di appello (città)', def: 'Catania' },
+          { key: 'avvocato', label: 'Difensore', def: 'Avv. Mario Rossi' },
+          { key: 'foro', label: 'Foro del difensore', def: 'Ragusa' },
+          { key: 'studio', label: 'Studio (via e numero civico)', def: 'via Roma n. 1' },
+          { key: 'pec', label: 'PEC del difensore', def: 'mario.rossi@pec.it' },
+          { key: 'imputato', label: 'Imputato (nome)', def: 'Matteo Neri' },
+          { key: 'imputatoDati', label: 'Imputato (nascita, c.f., residenza)', def: 'nato a Ragusa il 01/01/1990, c.f. NREMTT90A01H163X, residente in Ragusa alla via Dante n. 2' },
+          { key: 'procedimento', label: 'Procedimento (R.G. n.r. / R.G. dib.)', def: 'nn. 980/2024 R.G. n.r. - 120/2025 R.G. dib.' },
+          { key: 'sentenza', label: 'Sentenza impugnata (n., Tribunale, emissione/deposito)', def: 'n. 410/2026, emessa dal Tribunale di Ragusa il 10/09/2026 e depositata il 25/09/2026' },
+          { key: 'reato', label: 'Reato oggetto di condanna', def: 'art. 640 c.p.' },
+          { key: 'pena', label: 'Pena inflitta', def: 'un anno di reclusione' },
+          { key: 'parteCivile', label: 'Parte civile (lasciare vuoto se assente)', def: 'Luca Bianchi' },
+          { key: 'motivo1Titolo', label: 'Motivo 1 (principale) — titolo', def: 'Assoluzione dell’imputato perché il fatto non sussiste' },
+          { key: 'motivo1', label: 'Motivo 1 — argomentazione', def: 'Il Tribunale ha affermato la responsabilità sulla base di una valutazione delle prove che non regge a un esame critico degli atti: [indicare i passaggi della motivazione contestati, le prove a discarico trascurate o travisate e le ragioni per cui gli elementi raccolti non provano il fatto oltre ogni ragionevole dubbio, ex art. 530, co. 2, c.p.p.].', textarea: true },
+          { key: 'motivo2Titolo', label: 'Motivo 2 (in subordine) — titolo', def: 'Non punibilità per particolare tenuità del fatto ex art. 131-bis c.p.' },
+          { key: 'motivo2', label: 'Motivo 2 — argomentazione', def: 'In subordine, ricorrono i presupposti dell’art. 131-bis c.p.: [modalità della condotta e modesta entità del danno o del pericolo; occasionalità del comportamento; assenza di abitualità].', textarea: true },
+          { key: 'motivo3Titolo', label: 'Motivo 3 (in ulteriore subordine) — titolo', def: 'Esclusione dell’aggravante contestata e rideterminazione della sanzione' },
+          { key: 'motivo3', label: 'Motivo 3 — argomentazione', def: 'In ulteriore subordine, l’aggravante ritenuta in sentenza non sussiste perché [ragioni in fatto e in diritto], con conseguente rideterminazione della pena nei limiti edittali della fattispecie base.', textarea: true },
+          { key: 'motivo4Titolo', label: 'Motivo 4 (in estremo subordine) — titolo', def: 'Attenuanti generiche prevalenti, pena nel minimo e benefici di legge' },
+          { key: 'motivo4', label: 'Motivo 4 — argomentazione', def: 'In estremo subordine, la gravità del caso è modesta e non eccezionale: vanno riconosciute le attenuanti generiche ex art. 62-bis c.p. in misura prevalente sull’aggravante, applicata la sola pena pecuniaria nel minimo edittale ove prevista e concessi i benefici di legge, non sussistendo ragioni per ritenere che l’imputato commetterà ulteriori reati.', textarea: true },
+          { key: 'luogoData', label: 'Luogo e data', def: 'Ragusa, lì _______________' }
         ],
-        render: (v) => `ECC.MA ${v.autorita.toUpperCase()}
-(Per il tramite della Cancelleria del Giudice che ha emesso la sentenza)
-
-ATTO DI APPELLO EX ARTT. 581 E 593 C.P.P.
-
-Il sottoscritto ${v.avvocato}, difensore di fiducia dell’imputato ${v.imputato}, dichiara di proporre formale
-
-APPELLO
-avverso la ${v.sentenza}, impugnandola in tutti i suoi capi e punti relativi all’affermazione di responsabilità penale e al trattamento sanzionatorio, per i seguenti
-
-MOTIVI
-${v.fatti}
-
-CONCLUSIONI
-Si chiede che l’Ecc.ma Corte d’Appello, in riforma della sentenza impugnata, voglia:
-- In via principale, assolvere l’imputato perché il fatto non sussiste o non costituisce reato (art. 530 c.p.p.);
-- In via subordinata, ridurre la pena nei minimi edittali previo riconoscimento delle circostanze attenuanti generiche ex art. 62-bis c.p. e benefici di legge.
-
-Luogo e data, _______________
-${v.avvocato}`
+        boldFixed: true,
+        render: (v) => {
+          const F = (t) => '\u0001' + t + '\u0002';
+          return F('Ecc.ma Corte di appello di ') + v.corte + '\n\n' +
+            F('Atto di appello') + '\n\n' +
+            F('Il sottoscritto ') + v.avvocato + F(', del foro di ') + v.foro + F(', con studio in ') + v.foro + F(' alla ') + v.studio + F(', pec ') + v.pec + F(', difensore di fiducia, come da nomina in calce al presente atto, di ') + v.imputato + F(', ') + v.imputatoDati + F(', imputato nel procedimento penale ') + v.procedimento + F(', propone appello avverso la sentenza ') + v.sentenza + F(', mediante la quale è stato condannato per il reato di cui all\u2019') + v.reato + F(' alla pena di ') + v.pena + F('.') + '\n\n' +
+            F('L\u2019appello concerne tutti i capi e i punti della sentenza di primo grado, per come meglio indicato nei seguenti motivi.') + '\n\n' +
+            F('1. ') + v.motivo1Titolo + '\n' + v.motivo1 + '\n\n' +
+            F('2. ') + v.motivo2Titolo + '\n' + v.motivo2 + '\n\n' +
+            F('3. ') + v.motivo3Titolo + '\n' + v.motivo3 + '\n\n' +
+            F('4. ') + v.motivo4Titolo + '\n' + v.motivo4 + '\n\n' +
+            F('Sulla base di quanto argomentato, lo scrivente difensore chiede che codesta Ecc.ma Corte voglia:') + '\n' +
+            F('- in via principale, assolvere ') + v.imputato + F(' perché il fatto non sussiste, quantomeno ai sensi dell\u2019art. 530, co. 2, c.p.p.') + (v.parteCivile ? F(', con conseguente revoca della condanna al risarcimento dei danni in favore di ') + v.parteCivile : '') + F(';') + '\n' +
+            F('- in subordine, assolvere ') + v.imputato + F(' perché il fatto è stato commesso da persona non punibile ex art. 131-bis c.p.;') + '\n' +
+            F('- in ulteriore subordine, escludere l\u2019aggravante contestata, con conseguente rideterminazione della sanzione nei limiti edittali della fattispecie base;') + '\n' +
+            F('- in estremo subordine, riconoscere la circostanza attenuante di cui all\u2019art. 62-bis c.p. in misura prevalente rispetto all\u2019aggravante, applicare la sola pena della multa nel minimo edittale e in ogni caso concedere i benefici di legge.') + '\n\n' +
+            F('Con ossequio,') + '\n' + v.luogoData + '\n\n' + v.avvocato + '\n\n' +
+            F('Nomina di difensore di fiducia') + '\n\n' +
+            F('Il sottoscritto ') + v.imputato + F(', ') + v.imputatoDati + F(', dichiara di nominare difensore di fiducia nell\u2019ambito del procedimento penale ') + v.procedimento + F(' l\u2019') + v.avvocato + F(' del foro di ') + v.foro + F(', con studio in ') + v.foro + F(' alla ') + v.studio + F(', pec ') + v.pec + F(', ove elegge domicilio, conferendo ogni più ampio potere di legge, incluso quello di impugnare tutti i provvedimenti emessi nel corso del procedimento.') + '\n\n' +
+            v.luogoData + '\n\n' + v.imputato + '\n\n' +
+            F('Per autentica.') + '\n' + v.avvocato;
+        }
       },
       {
         id: 'riesame-309',
@@ -3057,7 +3077,17 @@ Lo Studio Legale`
         const el = document.getElementById('tpl-in-' + f.key);
         values[f.key] = el ? el.value : f.def;
       });
-      document.getElementById('modal-tpl-preview').textContent = tpl.render(values, uiState.entityMode);
+      const previewEl = document.getElementById('modal-tpl-preview');
+      if (tpl.boldFixed) {
+        // Parti fisse in grassetto: render marca i segmenti fissi con \u0001/\u0002.
+        // Escape prima, poi conversione in <strong>: textContent resta testo pulito
+        // per copia/download. I marcatori digitati dall'utente vengono rimossi.
+        Object.keys(values).forEach(k => { values[k] = String(values[k]).replace(/[\u0001\u0002]/g, ''); });
+        previewEl.innerHTML = escapeHtml(tpl.render(values, uiState.entityMode))
+          .replace(/\u0001/g, '<strong>').replace(/\u0002/g, '</strong>');
+      } else {
+        previewEl.textContent = tpl.render(values, uiState.entityMode);
+      }
     }
 
     function closeTemplateModal() {

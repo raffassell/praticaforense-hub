@@ -47,10 +47,10 @@
       norme: 'Artt. 624, 624-bis, 62 n. 4, 62-bis c.p.; Artt. 581, 593 c.p.p.',
       giurisprudenza: 'Cass. Pen., Sez. Un., n. 31345/2017: la nozione di "privata dimora" richiede l\'esplicazione di atti della vita privata in modo riservato; un garage condominiale comune o non pertinenziale in senso stretto può escludere il 624-bis.',
       scaletta: [
-        '1. Intestazione e ammissibilità: Atto di Appello ex art. 581 c.p.p. con specifica indicazione dei capi e punti impugnati (riforma Cartabia) + dichiarazione/elezione di domicilio.',
+        '1. Intestazione (Ecc.ma Corte di appello) e premessa: difensore di fiducia come da nomina in calce, imputato, procedimento (R.G. n.r./R.G. dib.), sentenza impugnata, reato e pena; l’appello concerne tutti i capi e i punti, con motivi specifici ex art. 581, co. 1-bis, c.p.p. e domicilio ex co. 1-ter.',
         '2. Primo motivo (principale): riqualificazione del fatto in furto semplice (art. 624 c.p.) o furto aggravato, per assenza del requisito della "privata dimora" secondo i criteri delle Sezioni Unite.',
         '3. Secondo motivo (subordinato): riconoscimento dell\'attenuante del danno patrimoniale di speciale tenuità (art. 62 n. 4 c.p.) dato il modesto valore del bene (€ 150) e concessione delle attenuanti generiche (art. 62-bis c.p.).',
-        '4. Conclusioni: in via principale riqualificazione e rideterminazione della pena; in subordine attenuanti e sospensione condizionale.'
+        '4. Conclusioni in cascata: in via principale riqualificazione e rideterminazione della pena; in subordine attenuanti generiche prevalenti, pena nel minimo e benefici di legge. Chiusura con ossequio, luogo/data e firma; nomina di difensore di fiducia in calce con elezione di domicilio e autentica.'
       ]
     },
     {
