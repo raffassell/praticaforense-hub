@@ -2315,6 +2315,68 @@ ${v.conclusione}
 
 Luogo e data, _______________
 Lo Studio Legale`
+      },
+      {
+        id: 'parere-penale-m2law',
+        title: 'Parere Penale — Struttura m2law (esame)',
+        cat: 'Pareri',
+        desc: 'Struttura discorsiva in stile m2law, senza titoli numerati: inquadramento con profili annunciati, questione preliminare, nucleo centrale, diverso profilo, questione finale e conclusione con subordinata. Formule-guida fisse in grassetto nell’anteprima; ogni questione è preceduta dalla sua premessa giuridica.',
+        checklist: [
+          'Profili da trattare elencati già nell’inquadramento iniziale, in ordine',
+          'Prima di ogni questione, la premessa giuridica (fattispecie/istituto, elementi, principi e limiti)',
+          'Fatti distinti tra ciò che è certo e ciò che è incerto sotto il profilo probatorio',
+          'Principi applicati al caso concreto («calando tali principi…»), con obiezione/profilo probatorio affrontato',
+          'Conclusione con sintesi oggettivo/soggettivo, esito e subordinata'
+        ],
+        fields: [
+          { key: 'cliente', label: 'Assistito / Indagato', def: 'Sig. Caio' },
+          { key: 'quesito', label: 'Quesito Penale', def: 'Qualificazione giuridica della condotta e valutazione della responsabilità penale dell’assistito.', textarea: true },
+          { key: 'reatoArt', label: 'Inquadramento — reato e articolo', def: '[reato] di cui all’art. … c.p.' },
+          { key: 'profili', label: 'Inquadramento — profili da analizzare', def: '[elencare in ordine i profili che saranno trattati: questione preliminare, nucleo centrale, elemento soggettivo, concorso/circostanze]', textarea: true },
+          { key: 'questionePrel', label: 'Questione preliminare — quesito', def: '[formulare la questione preliminare in forma di domanda indiretta: se la condotta integri…, se sia applicabile…]', textarea: true },
+          { key: 'premessaPrel', label: 'Questione preliminare — premessa giuridica', def: '[natura della fattispecie, elementi costitutivi, circostanze rilevanti e principi giurisprudenziali applicabili]', textarea: true },
+          { key: 'soluzionePrel', label: 'Questione preliminare — soluzione', def: '[applicare le premesse al caso e trarre la conclusione sulla questione preliminare]', textarea: true },
+          { key: 'profiloChiarito', label: 'Nucleo centrale — profilo già chiarito', def: '[il profilo appena risolto, es. la qualificazione della condotta]' },
+          { key: 'fatti', label: 'Nucleo centrale — fatti', def: '[ricostruzione dei fatti rilevanti ai fini del nucleo centrale della vicenda]', textarea: true },
+          { key: 'certo', label: 'Profilo probatorio — ciò che è certo', def: '[elementi di fatto pacifici o provati]' },
+          { key: 'incerto', label: 'Profilo probatorio — ciò che è incerto', def: '[elementi dubbi, contraddittori o privi di riscontro]' },
+          { key: 'questioneCentrale', label: 'Nucleo centrale — questione', def: '[formulare la questione centrale in forma di domanda indiretta]', textarea: true },
+          { key: 'istitutoCentrale', label: 'Nucleo centrale — istituto della premessa', def: '[istituto giuridico da premettere, es. nesso causale, scriminante, tentativo]' },
+          { key: 'principi', label: 'Nucleo centrale — principi e limiti', def: '[principi che governano l’istituto e loro limiti applicativi, con eventuali orientamenti giurisprudenziali]', textarea: true },
+          { key: 'applicazione', label: 'Nucleo centrale — applicazione al caso', def: '[applicare i principi ai fatti concreti, elemento per elemento]', textarea: true },
+          { key: 'obiezione', label: 'Nucleo centrale — obiezione / profilo probatorio', def: '[rilievo contrario o elemento probatorio che potrebbe indebolire la soluzione prospettata]', textarea: true },
+          { key: 'esitoCentrale', label: 'Nucleo centrale — esito', def: '[conclusione sul nucleo centrale, in forma prudente: parrebbe integrato/escluso…]' },
+          { key: 'profiloDiverso', label: 'Diverso profilo', def: 'dell’elemento soggettivo' },
+          { key: 'fattoQuestDiverso', label: 'Diverso profilo — fatto rilevante e questione', def: '[fatto rilevante ai fini del diverso profilo e questione che ne deriva]', textarea: true },
+          { key: 'premessaDiverso', label: 'Diverso profilo — premessa (istituto)', def: '[istituto da premettere, es. dolo/colpa, errore, cause di esclusione della colpevolezza]' },
+          { key: 'stabilireSe', label: 'Diverso profilo — punto da stabilire', def: '[il punto decisivo da accertare sulla base delle premesse]' },
+          { key: 'analisiDiverso', label: 'Diverso profilo — analisi concreta / confronto', def: '[analisi del caso concreto, anche a voler aderire alla tesi contraria]', textarea: true },
+          { key: 'conclusioneDiverso', label: 'Diverso profilo — conclusione', def: '[conclusione sul diverso profilo]' },
+          { key: 'sottoDiverso', label: 'Sotto diverso profilo', def: '[ulteriore rilievo collegato, es. procedibilità, circostanze, conseguenze sanzionatorie]', textarea: true },
+          { key: 'considerazioneFinale', label: 'Questione finale — considerazione', def: '[elemento ulteriore da considerare: concorso di reati/persone, circostanze, istituti premiali]', textarea: true },
+          { key: 'questioneFinale', label: 'Questione finale — quesito', def: '[formulare la questione finale in forma di domanda indiretta]' },
+          { key: 'soluzioneFinale', label: 'Questione finale — soluzione', def: '[soluzione della questione finale alla luce dei principi richiamati]', textarea: true },
+          { key: 'attenuante', label: 'Attenuante / subordinata eventuale (lasciare vuoto se assente)', def: '[circostanza attenuante o istituto applicabile in via subordinata]', textarea: true },
+          { key: 'sintesi', label: 'Conclusione — sintesi oggettivo/soggettivo', def: '[sintesi: profilo oggettivo…, profilo soggettivo…]', textarea: true },
+          { key: 'esitoFinale', label: 'Conclusione — esito', def: '[esito complessivo del parere sulla responsabilità dell’assistito]' },
+          { key: 'subordinata', label: 'Conclusione — subordinata', def: '[istituto che potrebbe operare ove la responsabilità fosse comunque affermata]' },
+          { key: 'luogoData', label: 'Luogo e data', def: 'Luogo e data, _______________' }
+        ],
+        boldFixed: true,
+        render: (v) => {
+          const F = (t) => '\u0001' + t + '\u0002';
+          return F('PARERE MOTIVATO DI DIRITTO PENALE') + '\n' +
+            F('Assistito: ') + v.cliente + '\n\n' +
+            F('QUESITO') + '\n' + v.quesito + '\n\n' +
+            F('Per inquadrare al meglio il caso in esame è opportuno analizzare il reato di ') + v.reatoArt + F(', con particolare riguardo ai profili ') + v.profili + F('.') + '\n\n' +
+            F('Anzitutto, si pone la questione se ') + v.questionePrel + F('. Per meglio argomentare la soluzione a tale quesito, è necessario premettere che ') + v.premessaPrel + F('. Sulla base di tali premesse giuridiche, pertanto, ') + v.soluzionePrel + F('.') + '\n\n' +
+            F('Chiarito il profilo ') + v.profiloChiarito + F(', viene in rilievo il nucleo centrale della vicenda: ') + v.fatti + F('. Sotto il profilo probatorio, mentre è certo ') + v.certo + F(', è incerto ') + v.incerto + F('. In relazione a tali elementi di fatto, pertanto, si pone anzitutto la questione se ') + v.questioneCentrale + F('. Per inquadrare al meglio la soluzione a tale quesito, è necessaria una breve premessa su ') + v.istitutoCentrale + F(': ') + v.principi + F('. Calando tali principi nel caso di specie, ') + v.applicazione + F('. Tuttavia, occorre rilevare, sotto il profilo probatorio, che ') + v.obiezione + F('. Pertanto, ') + v.esitoCentrale + F('.') + '\n\n' +
+            F('Occorre poi considerare il diverso profilo ') + v.profiloDiverso + F('. ') + v.fattoQuestDiverso + F('. Per meglio argomentare la soluzione a tale quesito, è necessaria una breve premessa su ') + v.premessaDiverso + F('. Sulla base di tali premesse giuridiche, occorre anzitutto stabilire se ') + v.stabilireSe + F('. ') + v.analisiDiverso + F('. Può pertanto concludersi che ') + v.conclusioneDiverso + F('. Sotto diverso profilo, ') + v.sottoDiverso + F('.') + '\n\n' +
+            F('Occorre, infine, considerare che ') + v.considerazioneFinale + F('. In relazione a ciò, si pone la questione ') + v.questioneFinale + F('. ') + v.soluzioneFinale + F('.') +
+            (v.attenuante ? '\n\n' + F('In via subordinata, potrebbe inoltre operare ') + v.attenuante + F('.') : '') + '\n\n' +
+            F('In conclusione, ') + v.sintesi + F('. Pertanto, ') + v.esitoFinale + F('; ove la responsabilità fosse comunque affermata, potrebbe operare ') + v.subordinata + F('.') + '\n\n' +
+            v.luogoData + '\n' + F('Lo Studio Legale');
+        }
       }
     ];
 
