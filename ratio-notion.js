@@ -171,3 +171,209 @@ if (document.readyState === 'loading') {
 } else {
   initEditorialChrome();
 }
+
+/* Ricerca globale con lente (29 dic 2026): cerca in tutto l'Hub.
+   Indice costruito al primo uso: sezioni DOM (esclusi dati privati:
+   Udienze, Elaborati, form, chat) + schede Atlante e guide Scrivania
+   importate dai dati JS, così anche le fasi non ancora aperte si trovano. */
+const initGlobalSearch = () => {
+  const nav = document.getElementById('hub-navigation');
+  if (!nav || document.getElementById('hub-search-btn')) return;
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.id = 'hub-search-btn';
+  btn.className = 'hub-search-btn';
+  btn.setAttribute('aria-label', 'Cerca in tutto l’Hub');
+  btn.title = 'Cerca in tutto l’Hub';
+  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><span>Cerca</span>';
+  nav.append(btn);
+  // Il menu a gruppi viene ricostruito da scrivania.js: tieni la lente in fondo.
+  let tries = 0;
+  const keepLast = setInterval(() => {
+    if (nav.lastElementChild !== btn) nav.append(btn);
+    if (++tries > 20) clearInterval(keepLast);
+  }, 250);
+
+  const overlay = document.createElement('div');
+  overlay.id = 'hub-search-overlay';
+  overlay.hidden = true;
+  overlay.innerHTML = `
+    <div class="hub-search-box" role="dialog" aria-modal="true" aria-label="Ricerca in tutto l’Hub">
+      <div class="hub-search-head">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="hub-search-input" type="search" placeholder="Cerca una parola in tutto l’Hub… es. archiviazione, 415-bis" autocomplete="off" />
+        <button type="button" id="hub-search-close" aria-label="Chiudi ricerca">✕</button>
+      </div>
+      <div id="hub-search-results" class="hub-search-results">
+        <p class="hub-search-hint">Scrivi almeno 2 lettere: cerco in Glossario, Codici, Procedimenti, Atlante, Atti &amp; Pareri, Guide ed Esame.</p>
+      </div>
+    </div>`;
+  document.body.append(overlay);
+  const input = overlay.querySelector('#hub-search-input');
+  const resultsEl = overlay.querySelector('#hub-search-results');
+
+  const norm = (s) => (s || '').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+  const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const groupNames = {
+    dashboard: 'Home', scrivania: 'Scrivania', codici: 'Codici', atlante: 'Atlante',
+    ripasso: 'Ripasso esame', atti: 'Atti & Pareri', roadmap: 'Guide · Procedimenti',
+    glossario: 'Glossario', palestra: 'Palestra Esame', studio: 'Studio guidato'
+  };
+  let index = null;
+  let building = null;
+
+  const highlightIn = (root, query) => {
+    if (!root) return;
+    root.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    root.classList.add('hub-search-hit');
+    setTimeout(() => root.classList.remove('hub-search-hit'), 3200);
+    const q = norm(query);
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      const i = norm(node.textContent).indexOf(q);
+      if (i < 0) continue;
+      const mark = document.createElement('mark');
+      mark.className = 'hub-search-mark';
+      const after = node.splitText(i);
+      after.splitText(query.length);
+      mark.append(after.cloneNode());
+      after.replaceWith(mark);
+      setTimeout(() => mark.replaceWith(document.createTextNode(mark.textContent)), 3200);
+      break;
+    }
+  };
+
+  const buildIndex = async () => {
+    const entries = [];
+    // 1) Sezioni già nel DOM
+    document.querySelectorAll('.tab-panel').forEach((section) => {
+      const tab = section.id.replace(/^tab-/, '');
+      if (tab === 'udienze') return; // dati personali utente
+      const group = groupNames[tab] || tab;
+      const blocks = [...section.querySelectorAll('summary, h3, h4, .proc-card, .proc-chip, .proc-box, .practice-card, li, p, td')];
+      const seen = new Set();
+      blocks.forEach((el) => {
+        if (el.closest('form, button, nav, #agent-chat, [id*="elaborati"], .hub-section-header')) return;
+        const text = (el.innerText || '').replace(/([a-zàèéìòù0-9])([A-ZÀÈÉÌÒÙ])/g, '$1 $2').replace(/\s+/g, ' ').trim();
+        if (text.length < 15 || text.length > 900 || seen.has(text)) return;
+        // salta contenitori che duplicano un figlio già indicizzato
+        if ([...el.querySelectorAll('p, li, .proc-chip, .proc-box')].some((c) => (c.innerText || '').trim().length > text.length * 0.85)) return;
+        seen.add(text);
+        const details = el.closest('details');
+        const title = (details?.querySelector('summary')?.innerText || section.querySelector('h2')?.innerText || group).replace(/\s+/g, ' ').trim().slice(0, 90);
+        entries.push({ group, title, text, norm: norm(text), go: (q) => {
+          if (typeof window.switchTab === 'function') window.switchTab(tab);
+          let d = el.closest('details');
+          while (d) { d.open = true; d = d.parentElement?.closest('details'); }
+          setTimeout(() => highlightIn(el, q), 120);
+        } });
+      });
+    });
+    // 2) Schede Atlante (tutte le fasi, anche mai aperte) + guide Scrivania
+    try {
+      const [{ percorsi, lezioni }, { guides }] = await Promise.all([
+        import('./percorsi-dati.js?v=20261229-atlante'),
+        import('./scrivania-dati.js?v=20261229-atlante')
+      ]);
+      percorsi.forEach((percorso) => percorso.fasi.forEach((fase) => {
+        const fields = [
+          ['guida', fase.guida?.senso], ['guida', fase.guida?.udienza], ['guida', fase.guida?.esempio],
+          ['guida', fase.guida?.seguito], ['guida', fase.percorso], ['guida', fase.atto],
+          ...(fase.verifica || []).map((v) => ['guida', v]),
+          ['documento', fase.documento?.titolo + ' — ' + fase.documento?.testo],
+          ...(fase.fonti || []).map((f) => ['norme', `Art. ${f.art} — ${f.uso}`]),
+          ...(fase.prossime || []).map((p) => ['guida', p.testo || p.esito])
+        ];
+        fields.forEach(([view, text]) => {
+          if (!text) return;
+          entries.push({
+            group: 'Atlante · ' + percorso.titolo, title: fase.titolo, text, norm: norm(text),
+            go: (q) => {
+              location.hash = `#atlante/${percorso.id}/${fase.id}`;
+              setTimeout(() => {
+                document.querySelector(`[data-phase-view="${view}"]`)?.click();
+                const root = document.getElementById('atlante-contenuto');
+                const target = [...root.querySelectorAll('.proc-card, .proc-chip, .proc-box, .proc-step, .atlas-doc-frame')]
+                  .find((el) => norm(el.innerText).includes(norm(q)));
+                highlightIn(target || root, q);
+              }, 180);
+            }
+          });
+        });
+      }));
+      lezioni.forEach((lezione, i) => entries.push({
+        group: 'Atlante · Parti da zero', title: lezione.titolo,
+        text: `${lezione.testo} ${lezione.domanda}`, norm: norm(`${lezione.testo} ${lezione.domanda}`),
+        go: (q) => { location.hash = `#atlante/da-zero/${i + 1}`; setTimeout(() => highlightIn(document.getElementById('atlante-contenuto'), q), 180); }
+      }));
+      guides.forEach((guide) => {
+        const text = [guide.title, guide.context, guide.action, guide.example, ...(guide.checks || [])].join(' ');
+        entries.push({
+          group: 'Studio guidato', title: guide.title, text, norm: norm(text),
+          go: (q) => { location.hash = guide.route || `#studio/scheda/${guide.id}`; setTimeout(() => highlightIn(document.querySelector('main'), q), 250); }
+        });
+      });
+    } catch (e) { /* l'indice DOM resta comunque utilizzabile */ }
+    return entries;
+  };
+
+  const snippet = (entry, q) => {
+    const i = entry.norm.indexOf(q);
+    const start = Math.max(0, i - 55);
+    const raw = entry.text.slice(start, i + q.length + 75);
+    const j = norm(raw).indexOf(q);
+    return `${start > 0 ? '…' : ''}${esc(raw.slice(0, j))}<mark>${esc(raw.slice(j, j + q.length))}</mark>${esc(raw.slice(j + q.length))}…`;
+  };
+
+  let timer = null;
+  const runSearch = async () => {
+    const q = norm(input.value.trim());
+    if (q.length < 2) {
+      resultsEl.innerHTML = '<p class="hub-search-hint">Scrivi almeno 2 lettere: cerco in Glossario, Codici, Procedimenti, Atlante, Atti &amp; Pareri, Guide ed Esame.</p>';
+      return;
+    }
+    if (!index) { building = building || buildIndex(); index = await building; }
+    const words = q.split(/\s+/).filter(Boolean);
+    const hits = index
+      .filter((e) => words.every((w) => e.norm.includes(w)))
+      .sort((a, b) => (b.norm.startsWith(q) - a.norm.startsWith(q)) || a.text.length - b.text.length)
+      .slice(0, 36);
+    if (!hits.length) {
+      resultsEl.innerHTML = `<p class="hub-search-hint">Nessun risultato per “${esc(input.value.trim())}”. Prova con una parola più corta o con il numero dell’articolo.</p>`;
+      return;
+    }
+    const byGroup = new Map();
+    hits.forEach((h) => { if (!byGroup.has(h.group)) byGroup.set(h.group, []); byGroup.get(h.group).push(h); });
+    resultsEl.innerHTML = [...byGroup.entries()].map(([group, items]) => `
+      <div class="hub-search-group">${esc(group)}</div>
+      ${items.map((h) => `<button type="button" class="hub-search-item" data-idx="${index.indexOf(h)}">
+        <strong>${esc(h.title)}</strong><span>${snippet(h, words[0])}</span></button>`).join('')}`).join('');
+  };
+
+  const open = () => { overlay.hidden = false; document.body.classList.add('hub-search-open'); input.focus(); input.select(); if (input.value.trim().length >= 2) runSearch(); };
+  const close = () => { overlay.hidden = true; document.body.classList.remove('hub-search-open'); btn.focus(); };
+  btn.addEventListener('click', open);
+  overlay.querySelector('#hub-search-close').addEventListener('click', close);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !overlay.hidden) close();
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); open(); }
+  });
+  input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(runSearch, 160); });
+  resultsEl.addEventListener('click', (e) => {
+    const item = e.target.closest('.hub-search-item');
+    if (!item || !index) return;
+    const entry = index[Number(item.dataset.idx)];
+    const q = input.value.trim();
+    close();
+    entry?.go(q);
+  });
+};
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initGlobalSearch, { once: true });
+} else {
+  initGlobalSearch();
+}
