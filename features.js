@@ -401,7 +401,7 @@ Avv. [NOME DOMINUS]`
     const items = activeMat === 'Tutti' ? EXAM_TRACCE : EXAM_TRACCE.filter(t => t.materia === activeMat);
     lEl.innerHTML = items.map(t => {
       const matCls = t.materia === 'Penale'
-        ? 'bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300'
+        ? 'bg-indigo-100 text-indigo-800 dark:bg-indigo-500/20 dark:text-indigo-300'
         : (t.materia === 'Amministrativo' ? 'bg-purple-100 text-purple-800 dark:bg-purple-500/20 dark:text-purple-300' : 'bg-blue-100 text-blue-800 dark:bg-blue-500/20 dark:text-blue-300');
       return `
         <div class="rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 p-5 space-y-3">

@@ -20,33 +20,35 @@ document.addEventListener('pf-palestra-ready', () => {
   }
 
   function showPage() {
+    // Card complete come le tracce Palestra (29 dic 2026): chip materia,
+    // sessione, titolo serif, testo traccia in box. Niente righe collassate.
     const fragment = document.createDocumentFragment();
     for (const item of matches.slice(visible, visible + pageSize)) {
-      const details = appendText(fragment, 'details', '', 'rounded-xl border border-slate-200 dark:border-slate-700 p-3');
-      const preview = item.traccia.replace(/\s+/g, ' ');
-      const title = preview.length > 126 ? preview.slice(0, 123) + '…' : preview;
-      appendText(details, 'summary', `${item.materia} · ${item.anno} — ${title}`, 'cursor-pointer font-semibold');
-      details.addEventListener('toggle', () => {
-        if (!details.open || details.childElementCount > 1) return;
-        const meta = [item.storico ? '23 anni di Atti' : 'Database Tracce Esame Avvocato', item.corte, item.atto].filter(Boolean);
-        appendText(details, 'p', meta.join(' · '), 'mt-3 text-xs text-slate-500 dark:text-slate-400');
-        appendText(details, 'p', item.traccia, 'mt-2 whitespace-pre-wrap break-words text-sm');
-        for (const [label, value] of [
-          ['Commenti e soluzioni riportate', item.soluzione], ['Domande sulle altre materie', item.domande],
-          ['Soluzione 1', item['Soluzione 1']], ['Soluzione 2', item['Soluzione 2']]
-        ]) {
-          if (!value) continue;
-          const part = appendText(details, 'details', '', 'mt-3 text-sm');
-          appendText(part, 'summary', label, 'cursor-pointer font-semibold');
-          appendText(part, 'p', value, 'mt-2 whitespace-pre-wrap break-words');
-        }
-        for (const link of item.link || []) {
-          const anchor = appendText(details, 'a', link.etichetta, 'mt-2 mr-3 inline-block underline text-sm');
-          anchor.href = link.url;
-          anchor.target = '_blank';
-          anchor.rel = 'noopener noreferrer';
-        }
-      });
+      const card = appendText(fragment, 'article', '', 'pf-traccia-card');
+      const head = appendText(card, 'div', '', 'pf-traccia-head');
+      appendText(head, 'span', item.materia, `pf-traccia-chip ${item.materia === 'Penale' ? 'pf-chip-penale' : item.materia === 'Amministrativo' ? 'pf-chip-amm' : 'pf-chip-civile'}`);
+      const sessione = [`Sessione ${item.anno}`, item.atto ? `(${item.atto})` : '', item.corte ? `· ${item.corte}` : ''].filter(Boolean).join(' ');
+      appendText(head, 'span', sessione, 'pf-traccia-meta');
+      const titolo = item.atto || `Traccia ${item.materia} ${item.anno}${item.corte ? ' — ' + item.corte : ''}`;
+      appendText(card, 'h3', titolo, 'pf-traccia-title');
+      appendText(card, 'p', item.traccia, 'pf-traccia-text');
+      const meta = [item.storico ? '23 anni di Atti' : 'Database Tracce Esame Avvocato'].filter(Boolean);
+      appendText(card, 'p', meta.join(' · '), 'pf-traccia-source');
+      for (const [label, value] of [
+        ['Commenti e soluzioni riportate', item.soluzione], ['Domande sulle altre materie', item.domande],
+        ['Soluzione 1', item['Soluzione 1']], ['Soluzione 2', item['Soluzione 2']]
+      ]) {
+        if (!value) continue;
+        const part = appendText(card, 'details', '', 'pf-traccia-sol');
+        appendText(part, 'summary', label, 'pf-traccia-sol-summary');
+        appendText(part, 'p', value, 'pf-traccia-sol-text');
+      }
+      for (const link of item.link || []) {
+        const anchor = appendText(card, 'a', link.etichetta, 'mr-3 inline-block underline text-sm');
+        anchor.href = link.url;
+        anchor.target = '_blank';
+        anchor.rel = 'noopener noreferrer';
+      }
     }
     results.append(fragment);
     visible = Math.min(visible + pageSize, matches.length);

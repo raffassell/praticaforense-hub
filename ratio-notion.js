@@ -377,3 +377,78 @@ if (document.readyState === 'loading') {
 } else {
   initGlobalSearch();
 }
+
+/* Header compatto (29 dic 2026): tutti i controlli utility in un unico
+   dropdown "Impostazioni". Sposta i nodi esistenti (handler/stati intatti);
+   Esci e backup precedente, iniettati dopo il login, vengono raccolti
+   dall'observer nei gruppi Dati/Account. */
+const initSettingsMenu = () => {
+  const utilityBar = document.querySelector('#hub-toolbar > div > div:first-child > div:last-child');
+  if (!utilityBar || document.getElementById('hub-settings-btn')) return;
+
+  const wrap = document.createElement('div');
+  wrap.id = 'hub-settings';
+  wrap.className = 'hub-settings';
+  wrap.innerHTML = `
+    <button type="button" id="hub-settings-btn" aria-haspopup="true" aria-expanded="false" aria-controls="hub-settings-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Impostazioni</span><span aria-hidden="true">▾</span>
+    </button>
+    <div id="hub-settings-menu" role="menu" aria-label="Impostazioni" hidden>
+      <div class="hub-settings-group" data-group="aspetto"><p>Aspetto</p><div class="hub-settings-items"></div></div>
+      <div class="hub-settings-group" data-group="lettura"><p>Lettura</p><div class="hub-settings-items"></div></div>
+      <div class="hub-settings-group" data-group="dati"><p>Dati</p><div class="hub-settings-items"></div></div>
+      <div class="hub-settings-group" data-group="account" hidden><p>Account</p><div class="hub-settings-items"></div></div>
+    </div>`;
+  utilityBar.append(wrap);
+  const btn = wrap.querySelector('#hub-settings-btn');
+  const menu = wrap.querySelector('#hub-settings-menu');
+  const items = (group) => menu.querySelector(`[data-group="${group}"] .hub-settings-items`);
+  const groupEl = (group) => menu.querySelector(`[data-group="${group}"]`);
+
+  const place = (node, group) => {
+    if (!node) return;
+    items(group).append(node);
+    groupEl(group).hidden = false;
+  };
+  const collect = () => {
+    place(document.getElementById('hub-accent-controls'), 'aspetto');
+    place(document.getElementById('theme-toggle-btn'), 'aspetto');
+    place(document.getElementById('hub-reading-controls'), 'lettura');
+    utilityBar.querySelectorAll(':scope > button').forEach((b) => {
+      const oc = b.getAttribute('onclick') || '';
+      if (oc.includes('exportBackupJSON') || oc.includes('restore-json-input')) place(b, 'dati');
+    });
+    place(document.getElementById('pf-legacy-backup'), 'dati');
+    place(document.getElementById('pf-logout-btn'), 'account');
+    const input = document.getElementById('restore-json-input');
+    if (input && input.parentElement === utilityBar) items('dati').append(input);
+  };
+  collect();
+  // Esci / backup precedente arrivano dopo il login: raccoglili appena compaiono.
+  new MutationObserver(collect).observe(utilityBar, { childList: true });
+
+  const setOpen = (open) => {
+    menu.hidden = !open;
+    btn.setAttribute('aria-expanded', String(open));
+  };
+  btn.addEventListener('click', () => setOpen(menu.hidden));
+  document.addEventListener('click', (event) => {
+    if (!menu.hidden && !wrap.contains(event.target)) setOpen(false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !menu.hidden) { setOpen(false); btn.focus(); }
+  });
+  menu.addEventListener('click', (event) => {
+    const b = event.target.closest('button');
+    if (!b) return;
+    // Accento e dimensione testo: menu resta aperto per vedere l'effetto.
+    if (b.dataset.accent || b.id === 'hub-text-smaller' || b.id === 'hub-text-larger') return;
+    setOpen(false);
+  });
+};
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initSettingsMenu, { once: true });
+} else {
+  initSettingsMenu();
+}
