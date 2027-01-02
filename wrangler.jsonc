@@ -5,7 +5,7 @@
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/agent/*", "/api/elaborati", "/api/elaborati/*"]
+    "run_worker_first": ["/api/agent/*", "/api/elaborati", "/api/elaborati/*", "/api/casi", "/api/casi/*"]
   },
   "d1_databases": [
     {

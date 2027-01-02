@@ -1,0 +1,43 @@
+/* Gestione casi — Ratio blue, pannelli pale-blue, testo quasi-nero su avorio */
+.casi { color:#1c2430; }
+.casi-head { display:flex; justify-content:space-between; gap:16px; align-items:flex-start; flex-wrap:wrap; margin-bottom:14px; }
+.casi-eyebrow { display:inline-block; background:#e9eefb; color:#2f66b3; font-weight:700; font-size:12px; letter-spacing:.06em; text-transform:uppercase; padding:4px 10px; border-radius:99px; }
+.casi-head h2 { font-size:28px; margin:8px 0 4px; }
+.casi-head p { margin:0; max-width:640px; line-height:1.55; }
+.casi-primary { background:#2f66b3; color:#fff; border:0; border-radius:10px; padding:11px 18px; font-weight:700; cursor:pointer; font-size:14px; }
+.casi-primary:disabled { opacity:.55; cursor:wait; }
+.casi-privacy { background:#e9eefb; border-radius:12px; padding:12px 14px; line-height:1.55; margin-bottom:14px; font-size:14px; }
+.casi-message { color:#2f66b3; font-weight:600; min-height:20px; }
+.casi-error { color:#8a5a00; font-weight:600; min-height:20px; }
+.casi-layout { display:grid; grid-template-columns:300px 1fr; gap:16px; align-items:start; }
+@media (max-width:860px){ .casi-layout{grid-template-columns:1fr;} }
+.casi-archive { background:#fdfaf2; border:1px solid #d7e1f5; border-radius:14px; padding:14px; }
+.casi-archive h3 { margin:0 0 10px; color:#2f66b3; }
+.casi-archive label, .casi-form label { display:block; font-size:13px; font-weight:600; margin-bottom:10px; }
+.casi input, .casi select, .casi textarea { width:100%; box-sizing:border-box; margin-top:4px; padding:9px 10px; border:1px solid #c9d6f2; border-radius:9px; background:#fff; color:#1c2430; font:inherit; font-size:14px; }
+.casi-list { display:flex; flex-direction:column; gap:8px; margin-top:10px; }
+.casi-card { text-align:left; background:#fff; border:1px solid #d7e1f5; border-radius:12px; padding:11px 12px; cursor:pointer; display:flex; flex-direction:column; gap:3px; font:inherit; color:#1c2430; }
+.casi-card.is-current { border-color:#2f66b3; background:#e9eefb; }
+.casi-badge { color:#2f66b3; font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; }
+.casi-card small { opacity:.75; }
+.casi-card em { font-style:normal; font-size:12px; font-weight:700; color:#2f66b3; }
+.casi-empty { opacity:.75; line-height:1.5; }
+.casi-editor { background:#fdfaf2; border:1px solid #d7e1f5; border-radius:14px; padding:16px; }
+.casi-grid { display:grid; grid-template-columns:1fr 1fr; gap:0 14px; }
+@media (max-width:640px){ .casi-grid{grid-template-columns:1fr;} }
+.casi-key { background:#e9eefb; border-radius:12px; padding:12px 14px; margin:6px 0 14px; font-size:14px; line-height:1.5; }
+.casi-key button, .casi-actions button, .casi-plan button { border:1px solid #2f66b3; color:#2f66b3; background:#fff; border-radius:9px; padding:8px 13px; font-weight:700; cursor:pointer; font-size:13px; }
+.casi-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+.casi-actions .casi-primary { flex:1; min-width:220px; padding:13px; font-size:15px; }
+.casi-danger { border-color:#b08968 !important; color:#7a4a21 !important; }
+.casi-plan { margin-top:18px; display:flex; flex-direction:column; gap:12px; }
+.casi-plan h3 { color:#2f66b3; margin:0; font-size:20px; }
+.casi-section { background:#e9eefb; border-radius:12px; padding:14px 16px; }
+.casi-section h4 { margin:0 0 8px; color:#2f66b3; font-size:15px; }
+.casi-section .casi-body { white-space:pre-wrap; line-height:1.65; font-size:15px; }
+.casi-section button { margin-top:10px; }
+.dark .casi { color:#e8ecf4; }
+.dark .casi-archive, .dark .casi-editor { background:#16233c; border-color:#2c4470; }
+.dark .casi-card { background:#1b2c4a; color:#e8ecf4; border-color:#2c4470; }
+.dark .casi-card.is-current, .dark .casi-privacy, .dark .casi-key, .dark .casi-section { background:#1e3560; }
+.dark .casi input, .dark .casi select, .dark .casi textarea { background:#101c31; color:#e8ecf4; border-color:#2c4470; }

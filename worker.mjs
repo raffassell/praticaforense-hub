@@ -641,9 +641,197 @@ async function elaboratiApi(request, env, url) {
   return reply({ error: 'Risorsa non trovata.' }, 404);
 }
 
+
+// ===== Gestione casi (consulenza sport + tech) =====
+const casiTypes = ['Account social bloccato', 'Contratto creator / sponsor', 'Privacy / GDPR', 'Diffamazione / reputazione', 'Altro'];
+const casiStatuses = ['bozza', 'in_corso', 'in_attesa', 'chiuso'];
+const casiPlanKeys = ['inquadramento', 'documenti', 'passi', 'tempi', 'preventivo', 'testi', 'limiti'];
+const casiSchemaReady = new WeakMap();
+
+async function ensureCasiSchema(db) {
+  if (!casiSchemaReady.has(db)) {
+    casiSchemaReady.set(db, (async () => {
+      await db.batch([
+        db.prepare(`CREATE TABLE IF NOT EXISTS gestione_casi (
+          id TEXT PRIMARY KEY, owner TEXT NOT NULL, client TEXT NOT NULL,
+          type TEXT NOT NULL, profile TEXT NOT NULL DEFAULT '',
+          event_date TEXT NOT NULL DEFAULT '', description TEXT NOT NULL,
+          status TEXT NOT NULL DEFAULT 'bozza', plan TEXT NOT NULL DEFAULT '',
+          created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)`),
+        db.prepare('CREATE INDEX IF NOT EXISTS gestione_casi_owner_updated ON gestione_casi (owner, updated_at DESC)')
+      ]);
+    })().catch(error => { casiSchemaReady.delete(db); throw error; }));
+  }
+  return casiSchemaReady.get(db);
+}
+
+function casoFields(data) {
+  const eventDate = readText(data.eventDate, 10);
+  return {
+    client: readText(data.client, 160),
+    type: casiTypes.includes(data.type) ? data.type : '',
+    profile: readText(data.profile, 200),
+    event_date: !eventDate || /^\d{4}-\d{2}-\d{2}$/.test(eventDate) ? eventDate : null,
+    description: readText(data.description, 8000),
+    status: casiStatuses.includes(data.status) ? data.status : 'bozza'
+  };
+}
+
+function publicCaso(row) {
+  if (!row) return null;
+  let plan = null;
+  if (row.plan) { try { plan = JSON.parse(row.plan); } catch {} }
+  return {
+    id: row.id, client: row.client, type: row.type, profile: row.profile,
+    eventDate: row.event_date, description: row.description, status: row.status,
+    plan, createdAt: row.created_at, updatedAt: row.updated_at
+  };
+}
+
+async function geminiCaso(key, caso) {
+  const properties = Object.fromEntries(casiPlanKeys.map(k => [k, { type: 'string' }]));
+  const prompt = `Sei l'assistente operativo di Raffaella Lo Presti, giurista e consulente legale d'impresa specializzata in diritto sportivo e diritto digitale. Raffaella NON è avvocato e NON è abilitata al patrocinio sostitutivo: svolge solo consulenza stragiudiziale (contratti, privacy, compliance, reclami alle piattaforme). Per diffide formali collegate a contenzioso e per ogni fase giudiziaria serve un avvocato partner che firma.
+
+Caso da gestire:
+- Cliente: ${caso.client}
+- Tipo: ${caso.type}
+- Profilo/username: ${caso.profile || 'non indicato'}
+- Data dell'evento: ${caso.event_date || 'non indicata'}
+- Descrizione: ${caso.description}
+
+Restituisci solo JSON conforme allo schema, in italiano, concreto e operativo, con elenchi puntati brevi dentro ogni campo:
+- inquadramento: inquadramento giuridico essenziale con norme applicabili (es. Digital Services Act art. 20 per account bloccati, GDPR, diritto d'immagine, contratti), punti di forza e criticità, cosa verificare prima di agire. Segnala [da verificare] le norme o i fatti incerti, non inventare riferimenti.
+- documenti: elenco dei documenti e delle informazioni da chiedere subito al cliente.
+- passi: passi in ordine numerato, dal primo all'ultimo, indicando per ciascuno chi lo fa (Raffaella, cliente, avvocato partner) e con quale canale (reclamo interno, PEC, email, piattaforma).
+- tempi: tempi stimati di ogni fase, scadenze e solleciti, cosa dire al cliente sui tempi.
+- preventivo: preventivo consigliato in euro con struttura base fissa + eventuale bonus di successo, acconto 50% prima di iniziare, saldo alla conclusione, regime forfettario senza IVA. Prezzi coerenti con una consulente all'inizio: revisione contratto 300-600, contratto da zero 600-1200, recupero account base 400 + bonus 400, pacchetto privacy 1500-3000, assistenza mensile 500-1500.
+- testi: testi pronti da copiare e adattare: bozza del reclamo o dell'atto principale, email al cliente con richiesta documenti e preventivo, checklist operativa. Usa segnaposto [tra parentesi quadre] per i dati mancanti.
+- limiti: limiti da comunicare al cliente prima di iniziare: obbligazione di mezzi e non di risultato, esito mai garantito perché decide un terzo, acconto non rimborsabile, fase giudiziaria solo con avvocato partner, eventuali rischi specifici del caso.
+Non promettere mai il risultato. Non presentare Raffaella come avvocato.`;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 90000);
+  let response;
+  try {
+    response = await fetch(geminiUrl, {
+      method: 'POST',
+      headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' },
+      redirect: 'manual', signal: controller.signal,
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: { type: 'object', properties, required: casiPlanKeys },
+          maxOutputTokens: 12000
+        }
+      })
+    });
+  } catch {
+    if (controller.signal.aborted) return { error: 'Gemini non ha risposto entro 90 secondi. Il caso resta salvato: riprova.', status: 504 };
+    return { error: 'Il Worker non è riuscito a connettersi a Gemini. Il caso resta salvato.', status: 502 };
+  } finally { clearTimeout(timer); }
+  if ([400, 401, 403].includes(response.status)) return { error: 'Google ha rifiutato la richiesta. Controlla che la chiave sia valida e abilitata per Gemini.', status: 403 };
+  if (response.status === 429) return { error: 'La tua chiave Gemini ha raggiunto un limite di utilizzo. Riprova più tardi.', status: 429 };
+  if (!response.ok) {
+    const data = await response.json().catch(() => null);
+    const message = typeof data?.error?.message === 'string'
+      ? data.error.message.replaceAll(key, '[chiave rimossa]').slice(0, 240) : 'Errore Gemini non dettagliato.';
+    return { error: `Generazione piano non riuscita. ${message}`, status: 502 };
+  }
+  const data = await response.json().catch(() => null);
+  const candidate = data?.candidates?.[0];
+  const finishReason = candidate?.finishReason || data?.promptFeedback?.blockReason;
+  if (finishReason === 'MAX_TOKENS') return { error: 'Piano troppo lungo per una singola generazione. Accorcia la descrizione e riprova.', status: 422 };
+  if (['SAFETY', 'BLOCKLIST', 'PROHIBITED_CONTENT', 'SPII'].includes(finishReason)) return { error: 'Gemini ha bloccato la generazione per questo caso.', status: 422 };
+  const text = (candidate?.content?.parts || []).filter(part => !part.thought).map(part => part.text || '').join('').trim()
+    .replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+  try {
+    const result = JSON.parse(text);
+    const plan = {};
+    for (const k of casiPlanKeys) plan[k] = readText(result[k], 20000);
+    if (!plan.inquadramento || !plan.passi) throw new Error('empty');
+    return { plan };
+  } catch {
+    return { error: 'Gemini non ha restituito un piano utilizzabile. Il caso resta salvato: riprova.', status: 502 };
+  }
+}
+
+async function casiApi(request, env, url) {
+  if (!env.EDITOR_DB) return reply({ error: 'Gestione casi non ancora configurata.' }, 503);
+  const user = await getUser(request, env);
+  if (!user) return reply({ error: 'Accedi con il tuo account per usare Gestione casi.' }, 401);
+  const db = env.EDITOR_DB;
+  await ensureCasiSchema(db);
+  const segments = url.pathname.split('/').filter(Boolean); // api, casi, id?, action?
+  const id = segments[2] || '';
+  const action = segments[3] || '';
+
+  if (!id && request.method === 'GET') {
+    const { results } = await db.prepare(
+      'SELECT * FROM gestione_casi WHERE owner = ? ORDER BY updated_at DESC LIMIT 200'
+    ).bind(user.id).all();
+    return reply({ items: results.map(publicCaso) });
+  }
+  if (!id && request.method === 'POST') {
+    const parsed = await readJsonBody(request, 30000);
+    if (parsed.error) return parsed.error;
+    const f = casoFields(parsed.body);
+    if (!f.client || !f.type || !f.description || f.event_date === null) {
+      return reply({ error: 'Compila cliente, tipo di caso e descrizione con valori validi.' }, 400);
+    }
+    const newId = crypto.randomUUID();
+    await db.prepare(`INSERT INTO gestione_casi (id, owner, client, type, profile, event_date, description, status)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
+      .bind(newId, user.id, f.client, f.type, f.profile, f.event_date, f.description, f.status).run();
+    const row = await db.prepare('SELECT * FROM gestione_casi WHERE id = ? AND owner = ?').bind(newId, user.id).first();
+    return reply({ item: publicCaso(row) }, 201);
+  }
+  if (!uuid.test(id)) return reply({ error: 'Caso non trovato.' }, 404);
+  const existing = await db.prepare('SELECT * FROM gestione_casi WHERE id = ? AND owner = ?').bind(id, user.id).first();
+  if (!existing) return reply({ error: 'Caso non trovato.' }, 404);
+
+  if (!action && request.method === 'GET') return reply({ item: publicCaso(existing) });
+  if (!action && request.method === 'PUT') {
+    const parsed = await readJsonBody(request, 30000);
+    if (parsed.error) return parsed.error;
+    const f = casoFields(parsed.body);
+    if (!f.client || !f.type || !f.description || f.event_date === null) {
+      return reply({ error: 'Compila cliente, tipo di caso e descrizione con valori validi.' }, 400);
+    }
+    await db.prepare(`UPDATE gestione_casi SET client = ?, type = ?, profile = ?, event_date = ?,
+      description = ?, status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND owner = ?`)
+      .bind(f.client, f.type, f.profile, f.event_date, f.description, f.status, id, user.id).run();
+    const row = await db.prepare('SELECT * FROM gestione_casi WHERE id = ? AND owner = ?').bind(id, user.id).first();
+    return reply({ item: publicCaso(row) });
+  }
+  if (!action && request.method === 'DELETE') {
+    await db.prepare('DELETE FROM gestione_casi WHERE id = ? AND owner = ?').bind(id, user.id).run();
+    return reply({ ok: true });
+  }
+  if (action === 'generate' && request.method === 'POST') {
+    const key = request.headers.get('X-Gemini-Key') || '';
+    if (!/^[!-~]{20,200}$/.test(key)) return reply({ error: 'Collega la tua chiave API Gemini per generare il piano.' }, 400);
+    const result = await geminiCaso(key, existing);
+    if (result.error) return reply({ error: result.error }, result.status);
+    await db.prepare(`UPDATE gestione_casi SET plan = ?, status = CASE WHEN status = 'bozza' THEN 'in_corso' ELSE status END,
+      updated_at = CURRENT_TIMESTAMP WHERE id = ? AND owner = ?`)
+      .bind(JSON.stringify(result.plan), id, user.id).run();
+    const row = await db.prepare('SELECT * FROM gestione_casi WHERE id = ? AND owner = ?').bind(id, user.id).first();
+    return reply({ item: publicCaso(row) });
+  }
+  return reply({ error: 'Risorsa non trovata.' }, 404);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith('/api/casi')) {
+      try { return await casiApi(request, env, url); }
+      catch (error) {
+        console.error('Casi request failed', error?.name);
+        return reply({ error: 'Gestione casi temporaneamente non disponibile.' }, 502);
+      }
+    }
     if (url.pathname.startsWith('/api/elaborati')) {
       try { return await elaboratiApi(request, env, url); }
       catch (error) {

@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="scrivania.css" />
   <link rel="stylesheet" href="agente.css" />
   <link rel="stylesheet" href="elaborati.css?v=20261218-elaborati-fix" />
+  <link rel="stylesheet" href="casi.css?v=20270102-gestione-casi" />
   <link rel="stylesheet" href="ratio-notion.css?v=20261229-header-palestra" />
 
   <!-- Tailwind CSS CDN -->
@@ -127,6 +128,10 @@
         <button type="button" data-tab="roadmap" onclick="switchTab('roadmap')" class="nav-pill shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 0 1 3 16.382V5.618a1 1 0 0 1 1.447-.894L9 7m0 13 6-3m-6 3V7m6 10 5.447 2.724A1 1 0 0 0 21 18.382V7.618a1 1 0 0 0-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
           Guide
+        </button>
+        <button type="button" data-tab="casi" onclick="switchTab('casi')" class="nav-pill shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>
+          Gestione casi
         </button>
       </nav>
     </div>
@@ -942,6 +947,13 @@
     <!-- =================================================================== -->
     <!-- SEZIONE 6: ROADMAP & GUIDE                                          -->
     <!-- =================================================================== -->
+    <!-- =================================================================== -->
+    <!-- SEZIONE: GESTIONE CASI (consulenza sport + tech)                    -->
+    <!-- =================================================================== -->
+    <section id="tab-casi" class="tab-panel hidden animate-fade hub-section" aria-labelledby="casi-title">
+      <div id="casi-root" aria-live="polite"></div>
+    </section>
+
     <section id="tab-roadmap" class="tab-panel hidden animate-fade hub-section" aria-labelledby="roadmap-title">
       <header class="hub-section-header">
         <h2 id="roadmap-title">Guide</h2>
@@ -3569,6 +3581,7 @@ ${avv}
   <script src="ripasso.js"></script>
   <script src="agente.js"></script>
   <script src="elaborati.js?v=20261218-elaborati-fix"></script>
+  <script src="casi.js?v=20270102-gestione-casi"></script>
   <script type="module" src="percorsi.js?v=20261229-atlante"></script>
   <script type="module" src="scrivania.js"></script>
   <script src="ratio-notion.js?v=20261229-header-palestra" defer></script>
