@@ -115,7 +115,10 @@
   function mount() {
     if (document.getElementById('differenze-section')) return true;
     const glossario = document.getElementById('full-glossary-section');
-    if (!glossario || !glossario.parentElement) return false;
+    // upgrade.js sposta il Glossario Completo dentro #tab-glossario a
+    // DOMContentLoaded: montare prima lascerebbe Differenze nel vecchio
+    // contenitore (tab Roadmap), invisibile dal Glossario. Aspetta lo spostamento.
+    if (!glossario || !glossario.parentElement || !glossario.closest('#tab-glossario')) return false;
     const sec = document.createElement('div');
     sec.id = 'differenze-section';
     sec.className = 'diff-section';
