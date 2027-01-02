@@ -1,0 +1,41 @@
+/* Differenze (Glossario) — Ratio blue / arancio pallido, testo quasi-nero su avorio */
+.diff-section { background:#fdfaf2; border:1px solid #d7e1f5; border-radius:16px; padding:20px; margin-bottom:20px; color:#1c2430; }
+.diff-head h2 { font-size:26px; margin:8px 0 4px; }
+.diff-head p { margin:0; max-width:680px; line-height:1.55; }
+.diff-eyebrow { display:inline-block; background:#e9eefb; color:#2f66b3; font-weight:700; font-size:12px; letter-spacing:.06em; text-transform:uppercase; padding:4px 10px; border-radius:99px; }
+.diff-search { display:block; font-size:13px; font-weight:600; margin-top:14px; max-width:420px; }
+.diff-search input { width:100%; box-sizing:border-box; margin-top:4px; padding:9px 10px; border:1px solid #c9d6f2; border-radius:9px; background:#fff; color:#1c2430; font:inherit; font-size:14px; }
+.diff-filters { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+.diff-filter { border:1px solid #2f66b3; color:#2f66b3; background:#fff; border-radius:99px; padding:6px 14px; font-weight:700; cursor:pointer; font-size:13px; }
+.diff-filter.is-active { background:#2f66b3; color:#fff; }
+.diff-layout { display:grid; grid-template-columns:320px 1fr; gap:16px; align-items:start; }
+@media (max-width:900px){ .diff-layout{grid-template-columns:1fr;} }
+.diff-list { display:flex; flex-direction:column; gap:8px; }
+.diff-item { background:#fff; border:1px solid #d7e1f5; border-radius:12px; padding:12px 14px; cursor:pointer; }
+.diff-item:hover, .diff-item:focus-visible { border-color:#2f66b3; outline:none; }
+.diff-item.is-current { border-color:#2f66b3; background:#e9eefb; }
+.diff-item h3 { margin:4px 0; font-size:16px; }
+.diff-item p { margin:0; font-size:13px; line-height:1.5; opacity:.85; }
+.diff-badge { color:#2f66b3; font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; }
+.diff-detail { background:#fff; border:1px solid #d7e1f5; border-radius:14px; padding:18px; }
+.diff-title { font-size:24px; margin:10px 0 4px; }
+.diff-intro { margin:0 0 14px; line-height:1.55; opacity:.9; }
+.diff-step { font-size:12px; letter-spacing:.14em; text-transform:uppercase; font-weight:800; color:#b8860b; margin-bottom:10px; }
+.diff-cards { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+@media (max-width:640px){ .diff-cards{grid-template-columns:1fr;} }
+.diff-card { border-radius:14px; padding:14px; line-height:1.55; font-size:15px; }
+.diff-card p { margin:10px 0 0; }
+.diff-card-left { background:#e9eefb; }
+.diff-card-right { background:#fdeeda; }
+.diff-chip { display:inline-block; color:#fff; font-weight:800; font-size:13px; padding:4px 12px; border-radius:99px; }
+.diff-chip-left { background:#2f66b3; }
+.diff-chip-right { background:#e08a1e; }
+.diff-example { font-style:italic; opacity:.9; }
+.diff-nav { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:16px; flex-wrap:wrap; }
+.diff-nav > button { border:1px solid #2f66b3; color:#2f66b3; background:#fff; border-radius:9px; padding:8px 14px; font-weight:700; cursor:pointer; font-size:13px; }
+.diff-nav > button:disabled { opacity:.4; cursor:default; }
+.diff-dots { display:inline-flex; gap:7px; }
+.diff-dot { width:11px; height:11px; border-radius:99px; border:0; background:#c9d6f2; cursor:pointer; padding:0; }
+.diff-dot.is-active { background:#2f66b3; }
+.diff-sintesi { margin:16px 0 0; background:#e9eefb; border-radius:12px; padding:12px 14px; line-height:1.55; font-size:14px; }
+.diff-empty { opacity:.75; line-height:1.5; }
